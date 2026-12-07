@@ -622,7 +622,9 @@ async function handleApi(req, res, pathname) {
     } else {
       return sendJson(res, 400, { error: 'Kirim initData (Telegram) atau {demo:true} (demo).' });
     }
+    const isNewUser = !db.users[String(tgUser.id)];
     const user = getOrCreateUser(tgUser, startParam);
+    console.log('AUTH user=' + tgUser.id + ' new=' + isNewUser + ' startParam=' + (startParam || '-') + ' referredBy=' + (user.referredBy || '-'));
     await refreshOnchain(user);
     const token = crypto.randomBytes(24).toString('hex');
     db.sessions[token] = { userId: user.id, createdAt: Date.now() };
