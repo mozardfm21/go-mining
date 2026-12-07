@@ -551,6 +551,7 @@
       <div class="setRow" data-goto="dompet"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span> <span data-i18n="tab_wallet">Wallet</span> <span class="arr" style="margin-left:auto">›</span></div>
       <div class="setRow" id="gotoPengaturan"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span> <span data-i18n="settings">Settings</span> <span class="arr" style="margin-left:auto">›</span></div>
       <div class="setRow" id="profLangRow"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></span> <span data-i18n="language">Language</span> <span class="val" id="profLangVal">English</span><span class="arr">›</span></div>
+      <div class="setRow" id="gotoOwner" style="display:none"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5Z"/><path d="M9 11.5l2 2 4-4.5"/></svg></span> <span data-i18n="owner_panel">Owner Panel</span> <span class="arr" style="margin-left:auto">›</span></div>
       <div class="setRow" data-textpage="bantuan"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.2v1.3"/><path d="M12 17h.01"/></svg></span> <span data-i18n="help">Help</span> <span class="arr" style="margin-left:auto">›</span></div>
     </div>
   </section>
@@ -576,6 +577,35 @@
     <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span data-i18n="notifications">Notifications</span></h2>
       <div id="noticeList"></div>
+    </div>
+  </section>
+  <section id="scr-owner" class="page" hidden>
+    <button class="backBtn" data-back data-i18n="back">‹ Back</button>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5Z"/><path d="M9 11.5l2 2 4-4.5"/></svg><span data-i18n="owner_panel">Owner Panel</span></h2>
+      <div class="tiles">
+        <div class="tile"><div class="v" id="ownUsers">0</div><div class="k" data-i18n="owner_users">Total Users</div></div>
+        <div class="tile"><div class="v" id="ownVerified">0</div><div class="k" data-i18n="verified_badge">Verified</div></div>
+        <div class="tile"><div class="v" id="ownBalance">0</div><div class="k" data-i18n="owner_total_balance">Total Balances</div></div>
+        <div class="tile"><div class="v" id="ownPending">0</div><div class="k" data-i18n="pending_payouts">Pending Payouts</div></div>
+      </div>
+      <div class="note" id="ownPendingNote" style="margin-top:10px"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button class="btn ghost small" id="exportUsersBtn" data-i18n="export_users_csv">Export Users CSV</button>
+        <button class="btn ghost small" id="exportPayoutsBtn" data-i18n="export_payouts_csv">Export Payouts CSV</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg><span data-i18n="pending_payouts">Pending Payouts</span></h2>
+      <div id="ownerPending"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg><span data-i18n="recent_payouts">Recent Payouts</span></h2>
+      <div id="ownerRecent"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="all_users">All Users</span></h2>
+      <div id="ownerUsers"></div>
     </div>
   </section>
   <section id="scr-teks" class="page" hidden>
@@ -1486,7 +1516,7 @@ function setLang(code) {
   lang = code;
   try { localStorage.setItem('gm_lang', code); } catch (e) {}
   applyStaticI18n();
-  if (STATE) { renderAll(); if (!$('scr-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); }
+  if (STATE) { renderAll(); if (!$('scr-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); if (!$('scr-owner').hidden) renderOwner(); }
 }
 /* ========================================================================== */
 Object.assign(STRINGS.en, { active_chip: 'Active ✓', plain_balance: 'App Balance' });
@@ -1499,6 +1529,16 @@ Object.assign(STRINGS.pt, { active_chip: 'Ativos ✓', plain_balance: 'Saldo do 
 Object.assign(STRINGS.es, { active_chip: 'Activos ✓', plain_balance: 'Saldo de la App' });
 Object.assign(STRINGS.de, { active_chip: 'Aktiv ✓', plain_balance: 'App-Guthaben' });
 Object.assign(STRINGS.fr, { active_chip: 'Actifs ✓', plain_balance: 'Solde de l’App' });
+Object.assign(STRINGS.en, { owner_panel: 'Owner Panel', owner_users: 'Total Users', owner_total_balance: 'Total Balances', pending_payouts: 'Pending Payouts', recent_payouts: 'Recent Payouts', all_users: 'All Users', mark_paid: 'Mark Paid', paid_label: 'Paid', export_users_csv: 'Export Users CSV', export_payouts_csv: 'Export Payouts CSV', verified_badge: 'Verified', no_pending_payouts: 'No pending payouts.', confirm_mark_paid: 'Mark the {amount} $GOMINING payout as paid?', owner_paid_done: 'Payout marked as paid.' });
+Object.assign(STRINGS.id, { owner_panel: 'Panel Pemilik', owner_users: 'Total Pengguna', owner_total_balance: 'Total Saldo', pending_payouts: 'Penarikan Menunggu', recent_payouts: 'Penarikan Terakhir', all_users: 'Semua Pengguna', mark_paid: 'Tandai Lunas', paid_label: 'Lunas', export_users_csv: 'Ekspor CSV Pengguna', export_payouts_csv: 'Ekspor CSV Penarikan', verified_badge: 'Terverifikasi', no_pending_payouts: 'Tidak ada penarikan menunggu.', confirm_mark_paid: 'Tandai penarikan {amount} $GOMINING sebagai lunas?', owner_paid_done: 'Penarikan ditandai lunas.' });
+Object.assign(STRINGS.ru, { owner_panel: 'Панель владельца', owner_users: 'Всего пользователей', owner_total_balance: 'Общий баланс', pending_payouts: 'Ожидающие выплаты', recent_payouts: 'Недавние выплаты', all_users: 'Все пользователи', mark_paid: 'Отметить оплаченным', paid_label: 'Оплачено', export_users_csv: 'Экспорт CSV пользователей', export_payouts_csv: 'Экспорт CSV выплат', verified_badge: 'Подтверждено', no_pending_payouts: 'Нет ожидающих выплат.', confirm_mark_paid: 'Отметить выплату {amount} $GOMINING как оплаченную?', owner_paid_done: 'Выплата отмечена как оплаченная.' });
+Object.assign(STRINGS.hi, { owner_panel: 'मालिक पैनल', owner_users: 'कुल उपयोगकर्ता', owner_total_balance: 'कुल शेष', pending_payouts: 'लंबित भुगतान', recent_payouts: 'हाल के भुगतान', all_users: 'सभी उपयोगकर्ता', mark_paid: 'भुगतान किया गया चिह्नित करें', paid_label: 'भुगतान हो गया', export_users_csv: 'उपयोगकर्ता CSV निर्यात करें', export_payouts_csv: 'भुगतान CSV निर्यात करें', verified_badge: 'सत्यापित', no_pending_payouts: 'कोई लंबित भुगतान नहीं।', confirm_mark_paid: '{amount} $GOMINING भुगतान को भुगतान किया गया चिह्नित करें?', owner_paid_done: 'भुगतान को भुगतान किया गया चिह्नित किया गया।' });
+Object.assign(STRINGS.bn, { owner_panel: 'মালিক প্যানেল', owner_users: 'মোট ব্যবহারকারী', owner_total_balance: 'মোট ব্যালেন্স', pending_payouts: 'মুলতুবি পেআউট', recent_payouts: 'সাম্প্রতিক পেআউট', all_users: 'সব ব্যবহারকারী', mark_paid: 'পরিশোধিত চিহ্নিত করুন', paid_label: 'পরিশোধিত', export_users_csv: 'ব্যবহারকারী CSV রপ্তানি', export_payouts_csv: 'পেআউট CSV রপ্তানি', verified_badge: 'যাচাইকৃত', no_pending_payouts: 'কোনো মুলতুবি পেআউট নেই।', confirm_mark_paid: '{amount} $GOMINING পেআউট পরিশোধিত হিসেবে চিহ্নিত করবেন?', owner_paid_done: 'পেআউট পরিশোধিত চিহ্নিত হয়েছে।' });
+Object.assign(STRINGS.pl, { owner_panel: 'Panel właściciela', owner_users: 'Łączna liczba użytkowników', owner_total_balance: 'Łączne salda', pending_payouts: 'Oczekujące wypłaty', recent_payouts: 'Ostatnie wypłaty', all_users: 'Wszyscy użytkownicy', mark_paid: 'Oznacz jako wypłacone', paid_label: 'Wypłacono', export_users_csv: 'Eksportuj CSV użytkowników', export_payouts_csv: 'Eksportuj CSV wypłat', verified_badge: 'Zweryfikowano', no_pending_payouts: 'Brak oczekujących wypłat.', confirm_mark_paid: 'Oznaczyć wypłatę {amount} $GOMINING jako wypłaconą?', owner_paid_done: 'Wypłata oznaczona jako wypłacona.' });
+Object.assign(STRINGS.pt, { owner_panel: 'Painel do Proprietário', owner_users: 'Total de Usuários', owner_total_balance: 'Saldos Totais', pending_payouts: 'Saques Pendentes', recent_payouts: 'Saques Recentes', all_users: 'Todos os Usuários', mark_paid: 'Marcar como Pago', paid_label: 'Pago', export_users_csv: 'Exportar CSV de Usuários', export_payouts_csv: 'Exportar CSV de Saques', verified_badge: 'Verificado', no_pending_payouts: 'Nenhum saque pendente.', confirm_mark_paid: 'Marcar o saque de {amount} $GOMINING como pago?', owner_paid_done: 'Saque marcado como pago.' });
+Object.assign(STRINGS.es, { owner_panel: 'Panel del Propietario', owner_users: 'Usuarios Totales', owner_total_balance: 'Saldos Totales', pending_payouts: 'Retiros Pendientes', recent_payouts: 'Retiros Recientes', all_users: 'Todos los Usuarios', mark_paid: 'Marcar como Pagado', paid_label: 'Pagado', export_users_csv: 'Exportar CSV de Usuarios', export_payouts_csv: 'Exportar CSV de Retiros', verified_badge: 'Verificado', no_pending_payouts: 'No hay retiros pendientes.', confirm_mark_paid: '¿Marcar el retiro de {amount} $GOMINING como pagado?', owner_paid_done: 'Retiro marcado como pagado.' });
+Object.assign(STRINGS.de, { owner_panel: 'Besitzer-Panel', owner_users: 'Benutzer gesamt', owner_total_balance: 'Gesamtguthaben', pending_payouts: 'Ausstehende Auszahlungen', recent_payouts: 'Letzte Auszahlungen', all_users: 'Alle Benutzer', mark_paid: 'Als bezahlt markieren', paid_label: 'Bezahlt', export_users_csv: 'Benutzer-CSV exportieren', export_payouts_csv: 'Auszahlungs-CSV exportieren', verified_badge: 'Verifiziert', no_pending_payouts: 'Keine ausstehenden Auszahlungen.', confirm_mark_paid: 'Auszahlung von {amount} $GOMINING als bezahlt markieren?', owner_paid_done: 'Auszahlung als bezahlt markiert.' });
+Object.assign(STRINGS.fr, { owner_panel: 'Panneau du Propriétaire', owner_users: 'Utilisateurs au Total', owner_total_balance: 'Soldes Totaux', pending_payouts: 'Retraits en Attente', recent_payouts: 'Retraits Récents', all_users: 'Tous les Utilisateurs', mark_paid: 'Marquer comme Payé', paid_label: 'Payé', export_users_csv: 'Exporter le CSV des Utilisateurs', export_payouts_csv: 'Exporter le CSV des Retraits', verified_badge: 'Vérifié', no_pending_payouts: 'Aucun retrait en attente.', confirm_mark_paid: 'Marquer le retrait de {amount} $GOMINING comme payé ?', owner_paid_done: 'Retrait marqué comme payé.' });
 const tr = t;
 
 
@@ -1768,7 +1808,7 @@ function setState(st) { STATE = st; clockOffset = (st.serverNow || Date.now()) -
 
 /* -------------------------------- Navigasi -------------------------------- */
 const TAB_IDS = ['beranda', 'mining', 'tambang', 'pasar', 'teman', 'dompet'];
-const SCR_IDS = ['scr-misi', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif'];
+const SCR_IDS = ['scr-misi', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif', 'scr-owner'];
 function hideAll() {
   TAB_IDS.forEach(t => { $('tab-' + t).hidden = true; });
   SCR_IDS.forEach(s => { $(s).hidden = true; });
@@ -1808,6 +1848,9 @@ $('gotoMining').onclick = () => showTab('mining');
 $('gotoMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('profileChip').onclick = () => { renderProfil(); openScreen('scr-profil'); };
 $('bellBtn').onclick = () => { renderNotices(); openScreen('scr-notif'); };
+$('gotoOwner').onclick = () => { renderOwner(); openScreen('scr-owner'); };
+$('exportUsersBtn').onclick = () => downloadCsv('/api/admin/export', 'gomining-users.csv');
+$('exportPayoutsBtn').onclick = () => downloadCsv('/api/admin/export-payouts', 'gomining-payouts.csv');
 $('gotoPengaturan').onclick = () => openScreen('scr-atur');
 $('setMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('setBahasa').onclick = () => { buzz(); const l = $('langList'); l.hidden = !l.hidden; };
@@ -2231,6 +2274,7 @@ function renderProfil() {
   $('profAvatar').textContent = initial;
   $('profName').textContent = s.user.firstName || s.user.username || t('miner');
   $('profMeta').textContent = (s.user.username ? '@' + s.user.username + ' • ' : '') + 'ID ' + s.user.id + ' • ' + t('joined_label') + ' ' + (s.user.joinedAt ? new Date(s.user.joinedAt).toLocaleDateString(LOCALES[lang]) : '-');
+  $('gotoOwner').style.display = s.isAdmin ? '' : 'none';
   $('profLvl').textContent = s.level.level;
   $('profLeague').textContent = leagueName(s.level.level);
   $('profMult').textContent = 'x' + fmt(s.level.mult);
@@ -2271,6 +2315,110 @@ function renderNotices() {
     row.appendChild(ic); row.appendChild(inf);
     box.appendChild(row);
   });
+}
+/* ------------------------------ Panel Pemilik ------------------------------ */
+function truncAddr(a) { if (!a) return '—'; return a.length > 18 ? a.slice(0, 10) + '…' + a.slice(-6) : a; }
+function fmtDT(ts) { return ts ? new Date(ts).toLocaleString(LOCALES[lang], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'; }
+function fmtD(ts) { return ts ? new Date(ts).toLocaleDateString(LOCALES[lang]) : '—'; }
+function confirmDialog(msg) {
+  return new Promise(resolve => {
+    if (tg && tg.showConfirm) { try { tg.showConfirm(msg, ok => resolve(!!ok)); return; } catch (e) {} }
+    resolve(window.confirm(msg));
+  });
+}
+async function downloadCsv(path, filename) {
+  try {
+    const headers = {};
+    if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+    const r = await fetch(path, { headers });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) { toast(t('error_generic')); }
+}
+function ownerPayoutRow(p, withButton) {
+  const row = document.createElement('div');
+  row.className = 'ledRow';
+  const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon(withButton ? 'banknote' : 'check');
+  const inf = document.createElement('div'); inf.className = 'inf';
+  const nt = document.createElement('div'); nt.className = 'nt';
+  nt.textContent = (p.firstName || p.username || '—') + (p.username ? ' @' + p.username : '') + ' • ID ' + p.userId;
+  const dt = document.createElement('div'); dt.className = 'dt';
+  dt.textContent = truncAddr(p.tonAddress) + ' • ' + (withButton ? fmtDT(p.createdAt) : (t('paid_label') + ' • ' + fmtDT(p.paidAt || p.createdAt)));
+  inf.appendChild(nt); inf.appendChild(dt);
+  row.appendChild(ic); row.appendChild(inf);
+  const right = document.createElement('div'); right.style.textAlign = 'right';
+  const am = document.createElement('div'); am.className = 'am'; am.textContent = fmt(p.amount);
+  right.appendChild(am);
+  if (withButton) {
+    const b = document.createElement('button');
+    b.className = 'btn small'; b.style.marginTop = '6px'; b.textContent = t('mark_paid');
+    b.onclick = () => markPaid(p);
+    right.appendChild(b);
+  }
+  row.appendChild(right);
+  return row;
+}
+async function markPaid(p) {
+  const ok = await confirmDialog(t('confirm_mark_paid', { amount: fmt(p.amount) }));
+  if (!ok) return;
+  try {
+    await api('/api/admin/payouts/' + encodeURIComponent(p.id) + '/paid', { method: 'POST', body: {} });
+    toast(t('owner_paid_done')); buzz('success');
+    renderOwner();
+  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+}
+async function renderOwner() {
+  const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
+  if (!pend) return;
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) {
+    pend.innerHTML = '<div class="empty">' + t('error_generic') + '</div>'; rec.innerHTML = ''; usr.innerHTML = '';
+    return;
+  }
+  pend.innerHTML = '<div class="empty">' + t('loading') + '</div>'; rec.innerHTML = ''; usr.innerHTML = '';
+  try {
+    const d = await api('/api/admin/users');
+    const tt = d.totals || {};
+    $('ownUsers').textContent = tt.users != null ? tt.users : 0;
+    $('ownVerified').textContent = tt.verifiedUsers != null ? tt.verifiedUsers : 0;
+    $('ownBalance').textContent = fmt(tt.totalBalance);
+    $('ownPending').textContent = tt.pendingPayouts != null ? tt.pendingPayouts : 0;
+    $('ownPendingNote').textContent = t('pending_payouts') + ': ' + fmt(tt.pendingPayoutAmount) + ' $GOMINING';
+    const payouts = d.payouts || [];
+    const pending = payouts.filter(p => p.status === 'pending');
+    const paid = payouts.filter(p => p.status !== 'pending');
+    pend.innerHTML = '';
+    if (!pending.length) pend.innerHTML = '<div class="empty">' + t('no_pending_payouts') + '</div>';
+    pending.forEach(p => pend.appendChild(ownerPayoutRow(p, true)));
+    rec.innerHTML = '';
+    if (!paid.length) rec.innerHTML = '<div class="empty">—</div>';
+    paid.forEach(p => rec.appendChild(ownerPayoutRow(p, false)));
+    usr.innerHTML = '';
+    const users = d.users || [];
+    if (!users.length) usr.innerHTML = '<div class="empty">—</div>';
+    users.forEach(u => {
+      const row = document.createElement('div');
+      row.className = 'ledRow';
+      const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon('users');
+      const inf = document.createElement('div'); inf.className = 'inf';
+      const nt = document.createElement('div'); nt.className = 'nt';
+      nt.textContent = (u.firstName || u.username || '—') + (u.username ? ' @' + u.username : '');
+      const dt = document.createElement('div'); dt.className = 'dt';
+      dt.textContent = 'ID ' + u.id + ' • ' + t('joined_label') + ' ' + fmtD(u.joinedAt) + (u.verified ? ' • ' + t('verified_badge') : '') + ' • Ref ' + (u.referrals || 0);
+      const dt2 = document.createElement('div'); dt2.className = 'dt';
+      dt2.textContent = truncAddr(u.tonAddress);
+      inf.appendChild(nt); inf.appendChild(dt); inf.appendChild(dt2);
+      const am = document.createElement('div'); am.className = 'am'; am.textContent = fmt(u.balance);
+      row.appendChild(ic); row.appendChild(inf); row.appendChild(am);
+      usr.appendChild(row);
+    });
+  } catch (e) {
+    pend.innerHTML = '<div class="empty">' + t('error_generic') + '</div>'; rec.innerHTML = ''; usr.innerHTML = '';
+  }
 }
 async function loadMarket() {
   try {
