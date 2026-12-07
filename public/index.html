@@ -2532,7 +2532,7 @@ applyStaticI18n();
                      (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
   try {
     if (tg && tg.initData) {
-      const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData } });
+      const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData, startParam } });
       TOKEN = r.token; setState(r.state);
     } else {
       const demoId = getDemoId();
