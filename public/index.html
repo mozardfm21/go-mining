@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Go Mining — $GOMINING</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#0b0e13; --bg2:#10141d;
+    --card:rgba(255,255,255,.045); --card-brd:rgba(255,255,255,.09);
+    --text:#f2f5fa; --hint:#93a0b4;
+    --gold:#f5b942; --gold2:#ffcf5c; --gold-deep:#c07f13;
+    --green:#35c759; --red:#ff5a5a; --blue:#4da3ff;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:radial-gradient(120% 60% at 50% -10%, rgba(245,185,66,.13), transparent 60%),linear-gradient(180deg, var(--bg2), var(--bg) 30%);
+    background-color:var(--bg); color:var(--text); min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    padding-bottom:94px;
+  }
+  header{display:flex;align-items:center;gap:9px;padding:14px 16px 4px;max-width:560px;margin:0 auto}
+  .logo{width:42px;height:42px;border-radius:50%;flex:none;background:radial-gradient(circle at 30% 30%, #ffe6ab, var(--gold) 55%, var(--gold-deep));display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(245,185,66,.45), inset 0 -3px 6px rgba(0,0,0,.25)}
+  header h1{font-size:18px;margin:0;line-height:1.1}
+  header .sub{font-size:11px;color:var(--hint)}
+  .iconBtn{position:relative;margin-left:auto;background:rgba(255,255,255,.06);border:1px solid var(--card-brd);width:40px;height:40px;border-radius:50%;font-size:18px;cursor:pointer;color:var(--text);flex:none}
+  .iconBtn .bdg{position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  .profileChip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid var(--card-brd);border-radius:999px;padding:4px 10px 4px 4px;cursor:pointer;color:var(--text);flex:none}
+  .avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold-deep));color:#2a1c00;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .profileChip .pn{font-size:12px;font-weight:700;max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .profileChip .pl{font-size:10px;color:var(--gold2);text-align:left}
+  #demoBanner{display:none;margin:8px 16px 0;padding:8px 12px;border-radius:10px;background:rgba(245,185,66,.14);color:var(--gold2);font-size:12px;text-align:center;border:1px solid rgba(245,185,66,.3);max-width:528px}
+  @media(min-width:592px){#demoBanner{margin-left:auto;margin-right:auto}}
+  main{padding:10px 16px 0;max-width:560px;margin:0 auto}
+  .page{animation:pageIn .3s ease both}
+  @keyframes pageIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card{background:var(--card);border:1px solid var(--card-brd);border-radius:var(--radius);padding:16px;margin-bottom:12px;backdrop-filter:blur(8px);box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  h2.sec{font-size:15px;margin:2px 0 10px}
+  .note{font-size:12px;color:var(--hint);line-height:1.55}
+  .note b{color:var(--text)}
+  .backBtn{background:none;border:none;color:var(--gold2);font-size:14px;font-weight:700;cursor:pointer;padding:4px 0 10px}
+  /* Hero & scene */
+  .scene{position:relative;border-radius:var(--radius);overflow:hidden;margin-bottom:12px;border:1px solid var(--card-brd);box-shadow:0 14px 30px rgba(0,0,0,.45);background:#0a0c10}
+  .scene svg{display:block;width:100%;height:auto}
+  .heroTag{position:absolute;left:14px;bottom:10px;right:14px;font-weight:800;font-size:15px;text-shadow:0 2px 8px rgba(0,0,0,.8);line-height:1.35}
+  .heroTag span{display:block;font-size:11.5px;font-weight:600;color:var(--gold2)}
+  .coinWrap{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:128px;height:128px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p,0)*1%), rgba(255,255,255,.09) 0);display:flex;align-items:center;justify-content:center;box-shadow:0 0 40px rgba(245,185,66,.35)}
+  .coin{width:108px;height:108px;border-radius:50%;background:radial-gradient(circle at 32% 28%, #ffedb8, var(--gold2) 38%, var(--gold) 62%, var(--gold-deep));display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset 0 -8px 14px rgba(120,66,0,.45), inset 0 6px 10px rgba(255,255,255,.5), 0 10px 24px rgba(0,0,0,.5);color:#4a2f00}
+  .coin .pick{font-size:36px;line-height:1}
+  .coin .gname{font-weight:900;font-size:12px;letter-spacing:.14em;margin-top:2px}
+  body.mining-on .coin{animation:bob 2.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+  .glowRing{position:absolute;left:50%;top:52%;width:158px;height:158px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:0;transition:opacity .5s;background:conic-gradient(from 0deg, transparent 0 40%, rgba(255,207,92,.5) 50%, transparent 60% 100%);filter:blur(6px)}
+  body.mining-on .glowRing{opacity:1;animation:spin 5s linear infinite}
+  @keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+  #particles{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
+  body.mining-on #particles{opacity:1}
+  #particles span{position:absolute;bottom:12%;width:5px;height:5px;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px var(--gold);animation:floatUp linear infinite}
+  @keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(-110px);opacity:0}}
+  #burst{position:absolute;left:50%;top:52%;width:0;height:0;pointer-events:none;z-index:5}
+  #burst span{position:absolute;font-size:20px;left:-10px;top:-10px}
+  /* Saldo & mining */
+  .balanceLabel{font-size:11px;color:var(--hint);text-transform:uppercase;letter-spacing:.1em}
+  .balance{font-size:34px;font-weight:800;line-height:1.05;margin:2px 0}
+  .balance .coinSym{font-size:15px;color:var(--gold);font-weight:700}
+  .statusChip{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:800}
+  .statusChip.aktif{background:rgba(53,199,89,.15);color:#7be495}
+  .statusChip.penuh{background:rgba(255,90,90,.15);color:#ff9c9c}
+  .statusChip.belum{background:rgba(255,255,255,.09);color:var(--hint)}
+  .accruedBig{font-size:30px;font-weight:800;color:var(--gold2);margin:4px 0}
+  .chipRow{display:flex;gap:8px;flex-wrap:wrap}
+  .statChip{flex:1;min-width:70px;background:rgba(255,255,255,.05);border:1px solid var(--card-brd);border-radius:12px;padding:9px 10px;text-align:center}
+  .statChip .v{font-weight:800;font-size:14px}
+  .statChip .k{font-size:10.5px;color:var(--hint);text-transform:uppercase;letter-spacing:.05em}
+  .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+  .bar>div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--gold2));transition:width .6s ease;position:relative;overflow:hidden}
+  .bar>div::after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);background-size:200% 100%;animation:shine 2.2s linear infinite}
+  @keyframes shine{from{background-position:180% 0}to{background-position:-80% 0}}
+  .bar.full>div{background:linear-gradient(90deg,#d33,var(--red))}
+  .bar.thin{height:8px}
+  .bigbtn{width:100%;border:none;border-radius:14px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#241a02;margin-top:12px;box-shadow:0 6px 20px rgba(245,185,66,.35)}
+  .bigbtn:active{transform:scale(.98)}
+  .bigbtn:disabled{opacity:.45;box-shadow:none}
+  .bigbtn.claim{background:linear-gradient(180deg,#5be584,var(--green));color:#06280f;box-shadow:0 6px 20px rgba(53,199,89,.3)}
+  .bigbtn.pulse{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+  .bigbtn.locked{background:rgba(255,255,255,.1);color:var(--text);box-shadow:none}
+  .statusLine{text-align:center;font-size:12.5px;color:var(--hint);margin-top:8px;min-height:15px}
+  .statusLine.warn{color:var(--red);font-weight:700}
+  .breakRow{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .breakRow:last-child{border-bottom:none}
+  .breakRow b{color:var(--gold2)}
+  .breakRow.total{font-weight:800;font-size:14px}
+  /* Streak */
+  .dots{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
+  .dots .dot{flex:1;min-width:38px;text-align:center}
+  .dots i{width:36px;height:36px;border-radius:50%;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:13px;background:rgba(255,255,255,.07);color:var(--hint);border:1px solid rgba(255,255,255,.1);margin:0 auto}
+  .dots i.on{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2a1c00;font-weight:800;border-color:transparent;box-shadow:0 0 12px rgba(245,185,66,.5)}
+  .dots i.today{border-color:var(--gold);color:var(--gold2);animation:pulse 1.6s infinite}
+  .dots .rw{font-size:9.5px;color:var(--hint);margin-top:3px}
+  /* Misi */
+  .filterRow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+  .fchip{border:1px solid var(--card-brd);background:rgba(255,255,255,.05);color:var(--hint);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;cursor:pointer}
+  .fchip.active{background:var(--gold);color:#241a02;border-color:transparent}
+  .task{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .task:last-child{border-bottom:none}
+  .task .top{display:flex;gap:10px;align-items:center}
+  .task .info{flex:1;min-width:0}
+  .task .t{font-weight:700;font-size:14px}
+  .task .d{font-size:12px;color:var(--hint)}
+  .reward{font-size:12px;color:var(--gold2);font-weight:800;white-space:nowrap}
+  .taskBtns{display:flex;flex-direction:column;gap:6px}
+  .progText{font-size:11px;color:var(--hint);margin-top:6px}
+  /* Form */
+  label.flabel{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+  .rowflex{display:flex;gap:8px}
+  input[type=text],input[type=number]{flex:1;min-width:0;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:11px 12px;color:var(--text);font-size:13px}
+  .btn{border:none;border-radius:10px;padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer;background:var(--gold);color:#241a02;white-space:nowrap}
+  .btn:disabled{opacity:.4}
+  .btn.ghost{background:rgba(255,255,255,.09);color:var(--text)}
+  .btn.green{background:var(--green);color:#06280f}
+  .btn.small{padding:8px 10px;font-size:12px}
+  .verifiedBadge{display:flex;align-items:center;gap:8px;background:rgba(53,199,89,.13);border:1px solid rgba(53,199,89,.4);color:#7be495;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
+  .steps{background:rgba(245,185,66,.07);border:1px dashed rgba(245,185,66,.4);border-radius:12px;padding:12px;margin-top:10px}
+  .steps .rowflex{margin:6px 0}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;word-break:break-all}
+  .chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+  .chip.pending{background:rgba(245,185,66,.16);color:var(--gold2)}
+  .chip.paid{background:rgba(53,199,89,.16);color:#7be495}
+  .payRow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+  .payRow:last-child{border-bottom:none}
+  /* Ledger */
+  .ledRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+  .ledRow:last-child{border-bottom:none}
+  .ledRow .ic{font-size:18px;width:30px;text-align:center;flex:none}
+  .ledRow .inf{flex:1;min-width:0}
+  .ledRow .nt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ledRow .dt{font-size:11px;color:var(--hint)}
+  .ledRow .am{font-weight:800}
+  .am.pos{color:#7be495}.am.neg{color:#ff9c9c}
+  /* Upgrade & alat */
+  .upg{display:flex;gap:12px;align-items:center}
+  .upg .ic{font-size:30px;width:50px;height:50px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(245,185,66,.1);border-radius:14px}
+  .upg .info{flex:1;min-width:0}
+  .upg .t{font-weight:800;font-size:15px}
+  .upg .d{font-size:12px;color:var(--hint);line-height:1.45}
+  .upg .lvl{font-size:12px;color:var(--gold2);font-weight:800}
+  .invGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .invCard{background:rgba(255,255,255,.05);border:1px solid var(--card-brd);border-radius:14px;padding:12px;text-align:center}
+  .invCard .ic{font-size:30px}
+  .invCard .nm{font-weight:800;font-size:13px;margin-top:4px}
+  .invCard .ct{color:var(--gold2);font-weight:800;font-size:15px}
+  .invCard .ef{font-size:11px;color:var(--hint)}
+  /* Teman */
+  .friend{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px}
+  .friend:last-child{border-bottom:none}
+  .friend .st{font-size:11px}
+  /* Entry cards */
+  .entryCard{display:flex;align-items:center;gap:12px;cursor:pointer}
+  .entryCard .ic{font-size:26px;width:48px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(245,185,66,.1);border-radius:14px}
+  .entryCard .tt{font-weight:800;font-size:15px}
+  .entryCard .dd{font-size:12px;color:var(--hint)}
+  .entryCard .bdg{margin-left:auto;background:var(--red);color:#fff;font-weight:800;font-size:12px;border-radius:999px;min-width:24px;height:24px;display:flex;align-items:center;justify-content:center;padding:0 7px}
+  .entryCard .arr{margin-left:auto;color:var(--hint);font-size:20px}
+  .twoCol{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .twoCol .card{margin-bottom:0}
+  /* Profil & pengaturan */
+  .avatarBig{width:74px;height:74px;border-radius:50%;background:linear-gradient(180deg,var(--gold2),var(--gold-deep));color:#2a1c00;font-weight:900;font-size:32px;display:flex;align-items:center;justify-content:center;margin:4px auto 8px;box-shadow:0 8px 22px rgba(245,185,66,.35)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:rgba(255,255,255,.05);border:1px solid var(--card-brd);border-radius:14px;padding:12px;text-align:center}
+  .tile .v{font-weight:800;font-size:16px}
+  .tile .k{font-size:11px;color:var(--hint)}
+  .leagueRow{display:flex;gap:7px;flex-wrap:wrap}
+  .leagueBdg{flex:1;min-width:58px;text-align:center;border-radius:12px;padding:9px 4px;font-size:11px;font-weight:800;background:rgba(255,255,255,.05);border:1px solid var(--card-brd);color:var(--hint)}
+  .leagueBdg.on{background:rgba(245,185,66,.16);color:var(--gold2);border-color:rgba(245,185,66,.45)}
+  .setRow{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:14px}
+  .setRow:last-child{border-bottom:none}
+  .setRow .val{margin-left:auto;color:var(--hint);font-size:13px}
+  .setRow .arr{color:var(--hint)}
+  .empty{color:var(--hint);font-size:13px;text-align:center;padding:16px 0;line-height:1.6}
+  .priceBig{font-size:30px;font-weight:800}
+  .chgPos{color:#7be495;font-weight:800}.chgNeg{color:#ff9c9c;font-weight:800}
+  nav#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(16,20,29,.94);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.09);display:flex;padding:6px 2px calc(6px + env(safe-area-inset-bottom))}
+  nav#tabbar button{flex:1;background:none;border:none;color:var(--hint);cursor:pointer;font-size:10px;padding:6px 0 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav#tabbar button .ic{font-size:20px;line-height:1}
+  nav#tabbar button.active{color:var(--gold)}
+  #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#232c3f;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:88%;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #loading{text-align:center;color:var(--hint);padding:44px 0}
+  .shimmer{height:110px;border-radius:var(--radius);margin-bottom:12px;background:linear-gradient(100deg,rgba(255,255,255,.04) 40%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 60%);background-size:200% 100%;animation:shine 1.4s linear infinite}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">⛏️</div>
+  <div>
+    <h1>Go Mining</h1>
+    <div class="sub">Tambang emas digital kamu</div>
+  </div>
+  <button class="iconBtn" id="bellBtn">🔔<span class="bdg" id="bellBadge" hidden>0</span></button>
+  <button class="profileChip" id="profileChip">
+    <span class="avatar" id="avatarInit">?</span>
+    <span><span class="pn" id="chipName">…</span><br><span class="pl" id="chipLevel">Lv 1</span></span>
+  </button>
+</header>
+<div id="demoBanner">MODE DEMO — ini pratinjau, data bukan dari bot sungguhan.</div>
+
+<main>
+  <div id="loading"><div class="shimmer"></div><div class="shimmer"></div>⏳ Menyiapkan tambang kamu…</div>
+
+  <!-- ============ BERANDA ============ -->
+  <section id="tab-beranda" class="page" hidden>
+    <div class="scene">
+      <svg viewBox="0 0 340 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="tunnel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1409"/><stop offset="1" stop-color="#050505"/></linearGradient>
+        <radialGradient id="lampGlow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf5c" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf5c" stop-opacity="0"/></radialGradient></defs>
+        <rect width="340" height="150" fill="#0a0c10"/>
+        <path d="M40 150 L40 76 Q40 18 170 18 Q300 18 300 76 L300 150 Z" fill="url(#tunnel)" stroke="#3a2c12" stroke-width="6"/>
+        <rect x="58" y="52" width="10" height="98" fill="#5a4020"/><rect x="272" y="52" width="10" height="98" fill="#5a4020"/>
+        <rect x="52" y="46" width="236" height="10" rx="4" fill="#6b4c22"/>
+        <line x1="30" y1="136" x2="310" y2="136" stroke="#4c3a1c" stroke-width="4"/>
+        <g><path d="M238 134 l6 -16 h34 l6 16 z" fill="#7a5a24" stroke="#a87f2e" stroke-width="2"/><circle cx="252" cy="112" r="6" fill="#f5b942"/><circle cx="264" cy="108" r="7" fill="#ffcf5c"/><circle cx="272" cy="113" r="5" fill="#e09c1a"/></g>
+        <g fill="#ffd977"><polygon points="30,134 40,114 50,134" opacity="0.9"/><polygon points="292,134 300,118 308,134" opacity="0.8"/></g>
+        <circle cx="170" cy="30" r="28" fill="url(#lampGlow)"/><path d="M162 18 h16 l-3 9 h-10 z" fill="#c07f13"/><circle cx="170" cy="26" r="4" fill="#ffe9a8"/>
+      </svg>
+      <div class="heroTag">Gali poinmu, bangun stasiunmu ⛏️<span>Panen $GOMINING tiap hari — mulai dari 0,5/hari</span></div>
+    </div>
+
+    <div class="card">
+      <div class="balanceLabel">💰 Saldo Aplikasi</div>
+      <div class="balance"><span id="balanceVal">0</span> <span class="coinSym">$GOMINING</span></div>
+      <div class="note">Total ditambang seumur akun: <b id="totalMinedVal">0</b> • Peringkat liga: <b id="leagueVal">Perunggu</b></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:8px">
+        <h2 class="sec" style="margin:0">⛏️ Mining</h2>
+        <span class="statusChip belum" id="mineStatusChip" style="margin-left:auto">Belum mulai</span>
+      </div>
+      <div class="accruedBig" id="homeAccrued">0</div>
+      <div class="note">Hasil mining yang belum diklaim • Boost aktif <b id="boostBadge">x1</b></div>
+      <button class="bigbtn mineAction" id="homeMineBtn">⛏️ Mulai Mining</button>
+      <div class="statusLine" id="homeMineStatus"></div>
+      <button class="btn ghost" id="gotoMining" style="width:100%;margin-top:6px">Detail Mining →</button>
+    </div>
+
+    <div class="card">
+      <div class="chipRow">
+        <div class="statChip"><div class="v" id="chipPerHour">0</div><div class="k">Per Jam</div></div>
+        <div class="statChip"><div class="v" id="chipPerDay">0</div><div class="k">Per Hari</div></div>
+        <div class="statChip"><div class="v" id="chipBoost">x1</div><div class="k">Boost</div></div>
+        <div class="statChip"><div class="v" id="chipLiga">Perunggu</div><div class="k">Liga • Lv <span id="chipLigaLv">1</span></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">🔥 Perjalanan Streak 30 Hari</h2>
+      <div style="font-size:14px">Kamu di hari ke-<b id="streakDayVal">0</b> • Streak terjaga = hadiah makin besar (hari ke-30: <b>1,5</b>)</div>
+      <div class="dots" id="streakDots"></div>
+      <div class="note">Klaim sekali sehari. Lewat satu hari saja, perjalanan mulai lagi dari hari ke-1 — jangan sampai putus!</div>
+      <button class="bigbtn" id="streakBtn" style="margin-top:10px">🔥 Klaim Hadiah Streak</button>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">🏅 Level Berikutnya</h2>
+      <div style="font-size:14px">Level <b id="lvlNow">1</b> • Liga <b id="lvlLeague">Perunggu</b> • Boost level <b id="lvlMult">x1</b></div>
+      <div class="note" id="lvlProgText" style="margin:6px 0">Pegang GOMINING on-chain di wallet kamu untuk naik level.</div>
+      <div class="bar thin"><div id="lvlProgFill" style="width:0%"></div></div>
+      <div class="note" style="margin-top:6px">Level dihitung dari saldo $GOMINING asli (on-chain) di wallet TON kamu — makin besar peganganmu, makin kencang boost mining-nya (+2% per level).</div>
+    </div>
+
+    <div class="card entryCard" id="gotoMisi">
+      <div class="ic">🎯</div>
+      <div><div class="tt">Pusat Misi</div><div class="dd">Selesaikan misi, panen poin tambahan</div></div>
+      <span class="bdg" id="misiBadge" hidden>0</span><span class="arr">›</span>
+    </div>
+
+    <div class="twoCol">
+      <div class="card entryCard" data-goto="tambang">
+        <div><div style="font-size:26px">🏗️</div><div class="tt" style="font-weight:800">Stasiun Tambang</div><div class="dd">Upgrade alat tambangmu</div></div>
+      </div>
+      <div class="card entryCard" data-goto="tambang" data-scroll="crateCard">
+        <div><div style="font-size:26px">🎁</div><div class="tt" style="font-weight:800">Peti Alat</div><div class="dd">Buka peti, dapat alat boost permanen</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MINING ============ -->
+  <section id="tab-mining" class="page" hidden>
+    <div class="scene">
+      <svg viewBox="0 0 340 168" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs><linearGradient id="tunnel2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1409"/><stop offset="1" stop-color="#050505"/></linearGradient>
+        <radialGradient id="lampGlow2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffcf5c" stop-opacity="0.55"/><stop offset="1" stop-color="#ffcf5c" stop-opacity="0"/></radialGradient></defs>
+        <rect width="340" height="168" fill="#0a0c10"/>
+        <path d="M40 168 L40 84 Q40 22 170 22 Q300 22 300 84 L300 168 Z" fill="url(#tunnel2)" stroke="#3a2c12" stroke-width="6"/>
+        <rect x="58" y="60" width="10" height="108" fill="#5a4020"/><rect x="272" y="60" width="10" height="108" fill="#5a4020"/>
+        <rect x="52" y="54" width="236" height="10" rx="4" fill="#6b4c22"/>
+        <line x1="30" y1="152" x2="310" y2="152" stroke="#4c3a1c" stroke-width="4"/>
+        <g><path d="M238 150 l6 -18 h34 l6 18 z" fill="#7a5a24" stroke="#a87f2e" stroke-width="2"/><circle cx="252" cy="128" r="6" fill="#f5b942"/><circle cx="264" cy="124" r="7" fill="#ffcf5c"/><circle cx="272" cy="129" r="5" fill="#e09c1a"/></g>
+        <g fill="#ffd977"><polygon points="30,150 40,128 50,150" opacity="0.9"/><polygon points="292,150 300,134 308,150" opacity="0.8"/></g>
+        <circle cx="170" cy="34" r="30" fill="url(#lampGlow2)"/><path d="M162 22 h16 l-3 10 h-10 z" fill="#c07f13"/><circle cx="170" cy="30" r="4" fill="#ffe9a8"/>
+      </svg>
+      <div class="glowRing"></div>
+      <div id="particles"></div>
+      <div class="coinWrap" id="coinRing" style="--p:0"><div class="coin"><div class="pick">⛏️</div><div class="gname">GOMINING</div></div></div>
+      <div id="burst"></div>
+    </div>
+
+    <div class="card">
+      <div class="balanceLabel">Hasil mining belum diklaim</div>
+      <div class="accruedBig" id="mineAccrued">0</div>
+      <div class="storageHead" style="display:flex;justify-content:space-between;font-size:13px"><span>📦 Penyimpanan</span><b id="storageText" style="color:var(--gold2)">0 / 0,5</b></div>
+      <div class="bar" id="storageBar"><div id="storageFill"></div></div>
+      <button class="bigbtn mineAction" id="mineBtn">⛏️ Mulai Mining</button>
+      <div class="statusLine" id="mineStatus"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">⚡ Rincian Kecepatan</h2>
+      <div id="breakdown"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">🕘 Riwayat Mining</h2>
+      <div id="miningHistory"><div class="empty">Memuat…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ TAMBANG ============ -->
+  <section id="tab-tambang" class="page" hidden>
+    <div class="card" style="text-align:center">
+      <div style="font-size:34px">🏗️⛏️</div>
+      <h2 class="sec" style="margin-bottom:4px">Stasiun Tambang Kamu</h2>
+      <div class="note">Bangun stasiunmu makin kuat: beliung lebih tajam, gudang lebih besar, kereta lebih ngebut. Upgrade dibayar dari saldo poin kamu.</div>
+    </div>
+    <div id="upgradeList"></div>
+    <div class="card">
+      <h2 class="sec">🧰 Koleksi Alat</h2>
+      <div class="invGrid" id="invGrid"></div>
+      <div class="note" style="margin-top:8px">Alat didapat dari Peti Alat. Efeknya permanen dan menumpuk sesuai jumlah yang kamu punya.</div>
+    </div>
+    <div class="card" id="crateCard">
+      <h2 class="sec">🎁 Peti Alat</h2>
+      <div style="font-size:14px;line-height:1.55">Buka peti seharga <b style="color:var(--gold2)" id="crateCostText">0,5 $GOMINING</b> dan dapatkan 1 alat acak dengan boost permanen: Beliung Besi (+2% kecepatan), Lampu Tambang (+2% bonus), Kipas Lorong / Gerobak (+5% storage).</div>
+      <div id="crateResult" style="text-align:center;font-size:15px;font-weight:800;margin-top:10px;min-height:20px"></div>
+      <button class="bigbtn" id="crateBtn">🎁 Buka Peti Alat</button>
+    </div>
+  </section>
+
+  <!-- ============ PASAR ============ -->
+  <section id="tab-pasar" class="page" hidden>
+    <div class="card">
+      <h2 class="sec">📈 Harga Pasar $GOMINING</h2>
+      <div class="note" id="marketPair">Pasangan: GOMINING/TON (TON)</div>
+      <div class="priceBig" id="marketPrice" style="margin-top:8px">—</div>
+      <div style="font-size:14px;margin-top:2px"><span id="marketChange">—</span> <span class="note">(24 jam)</span></div>
+      <div class="chipRow" style="margin-top:12px">
+        <div class="statChip"><div class="v" id="marketLiq">—</div><div class="k">Likuiditas</div></div>
+        <div class="statChip"><div class="v" id="marketVol">—</div><div class="k">Volume 24j</div></div>
+        <div class="statChip"><div class="v" id="marketUpd">—</div><div class="k">Diperbarui</div></div>
+      </div>
+      <div class="rowflex" style="margin-top:12px">
+        <button class="btn green" id="buySton" style="flex:1">🛒 Beli di STON.fi</button>
+        <button class="btn ghost" id="openDex" style="flex:1">📊 DexScreener</button>
+      </div>
+      <button class="btn ghost" id="marketRefresh" style="width:100%;margin-top:8px">🔄 Segarkan Harga</button>
+    </div>
+    <div class="card">
+      <div class="note">Harga di atas adalah <b>harga pasar</b> token GOMINING on-chain dari DexScreener. Poin di aplikasi ini <b>bukan</b> token dan tidak punya nilai tukar yang dijanjikan — halaman ini hanya informasi pasar. Beli/jual token selalu lewat aplikasi eksternal (STON.fi) dengan wallet kamu sendiri.</div>
+    </div>
+  </section>
+
+  <!-- ============ TEMAN ============ -->
+  <section id="tab-teman" class="page" hidden>
+    <div class="card" style="text-align:center">
+      <div style="font-size:15px">🤝 Undang &amp; Hasilkan</div>
+      <div style="font-size:34px;font-weight:800;color:var(--gold2)">Komisi 5%</div>
+      <div class="note">Dari setiap klaim mining teman yang <b>terverifikasi</b> lewat link kamu — otomatis masuk ke saldo kamu, selamanya.</div>
+      <div class="chipRow" style="margin-top:12px">
+        <div class="statChip"><div class="v" id="refCountVal">0</div><div class="k">Diundang</div></div>
+        <div class="statChip"><div class="v" id="refActiveVal">0</div><div class="k">Aktif ✓</div></div>
+        <div class="statChip"><div class="v" id="refEarnVal">0</div><div class="k">Dihasilkan</div></div>
+      </div>
+      <div class="rowflex" style="margin-top:12px">
+        <input type="text" id="inviteInput" readonly>
+        <button class="btn" id="copyInvite">Salin</button>
+      </div>
+      <button class="bigbtn" id="shareInvite">📤 Bagikan Link Undangan</button>
+      <div class="note" style="margin-top:8px">Temanmu juga langsung dapat +0,1 $GOMINING bonus selamat datang.</div>
+    </div>
+    <div class="card">
+      <h2 class="sec">👥 Kru Tambang Kamu</h2>
+      <div id="friendList"><div class="empty">Belum ada teman yang bergabung.<br>Bagikan link kamu dan bangun kru tambangmu! 🌱</div></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">💰 Riwayat Komisi</h2>
+      <div id="commissionList"><div class="empty">Belum ada komisi masuk.</div></div>
+    </div>
+  </section>
+
+  <!-- ============ DOMPET ============ -->
+  <section id="tab-dompet" class="page" hidden>
+    <div class="card">
+      <h2 class="sec">👛 Wallet TON</h2>
+      <div style="display:flex;align-items:center;gap:8px;font-size:14px">
+        <span id="walletStatusDot">🔴</span><b id="walletStatusText">Belum terhubung</b>
+      </div>
+      <div style="margin-top:10px">
+        <div class="balanceLabel">Saldo GOMINING on-chain</div>
+        <div style="font-size:24px;font-weight:800"><span id="ocGomi">—</span> <span style="font-size:13px;color:var(--gold)">$GOMINING</span></div>
+        <div class="note">GRAM: <b id="ocGram">—</b> • <span id="ocUpdated">belum pernah diperbarui</span></div>
+      </div>
+      <label class="flabel" for="walletInput" style="margin-top:12px">Alamat wallet TON kamu</label>
+      <div class="rowflex">
+        <input type="text" id="walletInput" placeholder="EQ… / UQ… atau 0:…" autocomplete="off" spellcheck="false">
+        <button class="btn" id="walletSave">Simpan</button>
+      </div>
+      <button class="btn ghost" id="walletRefresh" style="width:100%;margin-top:8px">🔄 Segarkan Saldo On-chain</button>
+    </div>
+
+    <div class="card" id="verifyCard">
+      <h2 class="sec">🔐 Verifikasi Wallet</h2>
+      <div id="verifiedBox" hidden>
+        <div class="verifiedBadge">✅ Wallet Terverifikasi</div>
+        <div class="note" id="verifyRecord"></div>
+      </div>
+      <div id="verifySteps" hidden>
+        <div class="steps">
+          <div style="font-weight:800;font-size:14px">Verifikasi sekali saja (anti-bot)</div>
+          <div class="note" style="margin-top:4px">Kirim <b>tepat <span id="verifyAmount">0,08 GRAM</span></b> (koin TON) dari wallet yang kamu simpan di atas, ke alamat verifikasi proyek:</div>
+          <div class="rowflex"><input type="text" id="verifyWalletInput" class="mono" readonly><button class="btn ghost small" data-copy="verifyWalletInput">Salin</button></div>
+          <div class="note">dengan komentar / memo persis:</div>
+          <div class="rowflex"><input type="text" id="verifyCommentInput" class="mono" readonly><button class="btn ghost small" data-copy="verifyCommentInput">Salin</button></div>
+          <div class="note">Setelah transfer terkirim, tunggu ±1 menit lalu tekan tombol di bawah.</div>
+          <button class="bigbtn" id="verifyCheckBtn" style="margin-top:10px">🔍 Cek Verifikasi</button>
+          <button class="bigbtn locked" id="verifySimBtn" style="margin-top:8px" hidden>🧪 Simulasi Verifikasi (khusus Demo)</button>
+        </div>
+      </div>
+      <div class="note" style="margin-top:10px">Reward GOMINING asli (jetton di TON) nantinya dikirim pemilik ke alamat wallet ini saat distribusi. Besaran reward ditentukan saat distribusi — tidak ada janji kurs tertentu.</div>
+    </div>
+
+    <div class="card">
+      <div class="balanceLabel">💰 Saldo Aplikasi</div>
+      <div class="balance"><span id="balanceVal2">0</span> <span class="coinSym">$GOMINING</span></div>
+      <h2 class="sec" style="margin-top:12px">💸 Tarik Saldo</h2>
+      <div class="note">Minimal penarikan <b id="minWdText">10 $GOMINING</b>. Penarikan dibuat sebagai permintaan lalu dibayar manual oleh pemilik ke wallet TON kamu.</div>
+      <div class="rowflex" style="margin-top:10px">
+        <input type="number" id="wdInput" placeholder="Jumlah, mis. 10" min="0" step="0.1">
+        <button class="btn green" id="wdBtn">Tarik</button>
+      </div>
+      <div id="payoutList" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="sec">🧾 Riwayat</h2>
+      <div id="fullHistory"><div class="empty">Memuat…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ LAYAR: PUSAT MISI ============ -->
+  <section id="scr-misi" class="page" hidden>
+    <button class="backBtn" data-back>‹ Kembali</button>
+    <div class="card">
+      <h2 class="sec">🎯 Pusat Misi</h2>
+      <div class="filterRow" id="misiFilters">
+        <button class="fchip active" data-filter="semua">Semua</button>
+        <button class="fchip" data-filter="sosial">Sosial</button>
+        <button class="fchip" data-filter="tonggak">Tonggak</button>
+        <button class="fchip" data-filter="siap">Siap Klaim</button>
+      </div>
+      <div id="taskList"></div>
+      <div class="note" style="margin-top:8px">Misi sosial bersifat klaim mandiri — selesaikan dulu, lalu tekan Klaim. Misi tonggak terisi otomatis dari aktivitasmu.</div>
+    </div>
+  </section>
+
+  <!-- ============ LAYAR: PROFIL ============ -->
+  <section id="scr-profil" class="page" hidden>
+    <button class="backBtn" data-back>‹ Kembali</button>
+    <div class="card" style="text-align:center">
+      <div class="avatarBig" id="profAvatar">?</div>
+      <div style="font-size:19px;font-weight:800" id="profName">—</div>
+      <div class="note" id="profMeta">—</div>
+    </div>
+    <div class="card">
+      <h2 class="sec">🏅 Level &amp; Liga</h2>
+      <div style="font-size:14px">Level <b id="profLvl">1</b> • Liga <b id="profLeague">Perunggu</b> • Boost <b id="profMult">x1</b></div>
+      <div class="note" id="profLvlText" style="margin:6px 0"></div>
+      <div class="bar thin"><div id="profLvlFill" style="width:0%"></div></div>
+      <div class="leagueRow" id="leagueBadges" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">📊 Statistik</h2>
+      <div class="tiles">
+        <div class="tile"><div class="v" id="tileSaldo">0</div><div class="k">Saldo Aplikasi</div></div>
+        <div class="tile"><div class="v" id="tilePerDay">0</div><div class="k">Per Hari</div></div>
+        <div class="tile"><div class="v" id="tileAlat">0</div><div class="k">Alat Dimiliki</div></div>
+        <div class="tile"><div class="v" id="tileKru">0</div><div class="k">Kru Tambang</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">🔥 Streak: hari ke-<b id="tileStreak">0</b> • Klaim hari ini: <b id="tileStreakToday">belum</b></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">🧰 Koleksi Alat (pratinjau)</h2>
+      <div id="profInv" class="note">—</div>
+    </div>
+    <div class="card">
+      <div class="setRow" data-goto="dompet"><span>👛</span> Dompet <span class="arr" style="margin-left:auto">›</span></div>
+      <div class="setRow" id="gotoPengaturan"><span>⚙️</span> Pengaturan <span class="arr" style="margin-left:auto">›</span></div>
+      <div class="setRow" data-textpage="bantuan"><span>❓</span> Bantuan <span class="arr" style="margin-left:auto">›</span></div>
+    </div>
+  </section>
+
+  <!-- ============ LAYAR: PENGATURAN ============ -->
+  <section id="scr-atur" class="page" hidden>
+    <button class="backBtn" data-back>‹ Kembali</button>
+    <div class="card">
+      <h2 class="sec">⚙️ Pengaturan</h2>
+      <div class="setRow" id="setMisi"><span>🎯</span> Tugas &amp; Hadiah <span class="arr" style="margin-left:auto">›</span></div>
+      <div class="setRow" id="setBahasa"><span>🌐</span> Bahasa <span class="val">Indonesia</span></div>
+      <div class="setRow" data-goto="dompet"><span>👛</span> Dompet <span class="val" id="setWalletVal">Belum terhubung</span><span class="arr">›</span></div>
+      <div class="setRow" data-textpage="dukungan"><span>💬</span> Dukungan <span class="arr" style="margin-left:auto">›</span></div>
+      <div class="setRow" data-textpage="syarat"><span>📜</span> Syarat &amp; Ketentuan <span class="arr" style="margin-left:auto">›</span></div>
+      <div class="setRow" data-textpage="privasi"><span>🔒</span> Kebijakan Privasi <span class="arr" style="margin-left:auto">›</span></div>
+    </div>
+  </section>
+
+  <!-- ============ LAYAR: NOTIFIKASI & TEKS ============ -->
+  <section id="scr-notif" class="page" hidden>
+    <button class="backBtn" data-back>‹ Kembali</button>
+    <div class="card">
+      <h2 class="sec">🔔 Pemberitahuan</h2>
+      <div id="noticeList"></div>
+    </div>
+  </section>
+  <section id="scr-teks" class="page" hidden>
+    <button class="backBtn" data-back>‹ Kembali</button>
+    <div class="card">
+      <h2 class="sec" id="teksTitle">—</h2>
+      <div class="note" id="teksBody" style="font-size:13px;white-space:pre-line"></div>
+    </div>
+  </section>
+</main>
+
+<nav id="tabbar">
+  <button data-tab="beranda" class="active"><span class="ic">🏠</span>Beranda</button>
+  <button data-tab="mining"><span class="ic">⛏️</span>Mining</button>
+  <button data-tab="tambang"><span class="ic">🏗️</span>Tambang</button>
+  <button data-tab="pasar"><span class="ic">📈</span>Pasar</button>
+  <button data-tab="teman"><span class="ic">👥</span>Teman</button>
+  <button data-tab="dompet"><span class="ic">👛</span>Dompet</button>
+</nav>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= KONFIGURASI (samakan dengan server.js) ================= */
+const CFG = {
+  RATE_DAY: 0.5, CAP: 0.5, MIN_WITHDRAW: 10, CRATE_COST: 0.5, COMMISSION: 0.05,
+  VERIFY_WALLET: 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
+  REWARD_TOKEN: 'EQD0laik0FgHV8aNfRhebi8GDG2rpDyKGXem0MBfya_Ew1-8',
+  STREAK_REWARDS: [0.05,0.06,0.08,0.10,0.15,0.20,0.30,0.32,0.35,0.38,0.42,0.46,0.50,0.60,0.64,0.68,0.72,0.78,0.84,0.90,1.00,1.05,1.10,1.15,1.22,1.28,1.35,1.40,1.45,1.50],
+  UPGRADES: {
+    pickaxe: { name: 'Beliung', icon: '⛏️', max: 20, perLevel: 0.10 },
+    storage: { name: 'Gudang', icon: '🏠', max: 20, perLevel: 0.50 },
+    cart: { name: 'Kereta Tambang', icon: '🚂', max: 10, perLevel: 0.05 },
+  },
+  EQUIPMENT: {
+    beliung_besi: { name: 'Beliung Besi', icon: '⛏️', kind: 'rate', per: 0.02 },
+    lampu_tambang: { name: 'Lampu Tambang', icon: '🔦', kind: 'bonus', per: 0.02 },
+    kipas_lorong: { name: 'Kipas Lorong', icon: '🌀', kind: 'storage', per: 0.05 },
+    gerobak: { name: 'Gerobak Tambang', icon: '🛒', kind: 'storage', per: 0.05 },
+  },
+  MISSIONS: [
+    { id: 'join_channel', title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman Go Mining.', reward: 0.1, link: 'https://t.me/', kind: 'self', cat: 'sosial', target: 1 },
+    { id: 'follow_x', title: 'Follow X @woipokee1', desc: 'Ikuti akun X resmi Go Mining.', reward: 0.1, link: 'https://x.com/woipokee1', kind: 'self', cat: 'sosial', target: 1 },
+    { id: 'verify_wallet', title: 'Verifikasi wallet', desc: 'Selesaikan verifikasi wallet TON kamu.', reward: 0.1, link: null, kind: 'auto', cat: 'tonggak', target: 1 },
+    { id: 'invite_3', title: 'Undang 3 teman aktif', desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 0.25, link: null, kind: 'auto', cat: 'tonggak', target: 3 },
+    { id: 'invite_10', title: 'Undang 10 teman aktif', desc: '10 teman bergabung & terverifikasi.', reward: 1, link: null, kind: 'auto', cat: 'tonggak', target: 10 },
+    { id: 'invite_25', title: 'Undang 25 teman aktif', desc: '25 teman bergabung & terverifikasi.', reward: 2.5, link: null, kind: 'auto', cat: 'tonggak', target: 25 },
+    { id: 'reach_level2', title: 'Capai Level 2', desc: 'Pegang minimal 1 GOMINING on-chain di wallet kamu.', reward: 0.2, link: null, kind: 'auto', cat: 'tonggak', target: 2 },
+    { id: 'first_withdraw', title: 'Withdraw pertama', desc: 'Lakukan penarikan pertamamu (min 10).', reward: 0.2, link: null, kind: 'auto', cat: 'tonggak', target: 1 },
+  ],
+  HOLDING_LEVELS: [0, 1, 5, 10, 25, 50, 100, 250, 500, 1000],
+  LEAGUES: [['Perunggu', 1], ['Perak', 3], ['Emas', 5], ['Platina', 7], ['Legenda', 9]],
+};
+/* ========================================================================== */
+
+const tg = (window.Telegram && window.Telegram.WebApp) || null;
+if (tg) { try { tg.ready(); tg.expand(); } catch (e) {} }
+
+let MODE = 'server';
+let TOKEN = null;
+let STATE = null;
+let FRIENDS = null;
+let HISTORY = null;
+let MARKET = null;
+let clockOffset = 0;
+let displayedBalance = 0;
+let misiFilter = 'semua';
+let currentTab = 'beranda';
+
+const $ = id => document.getElementById(id);
+const fmt = n => (Math.round((+n || 0) * 10000) / 10000).toLocaleString('id-ID', { maximumFractionDigits: 4 });
+const fmtUsd = n => n == null ? '—' : '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 6 });
+function buzz(kind) {
+  try {
+    if (!tg || !tg.HapticFeedback) return;
+    if (kind === 'success') tg.HapticFeedback.notificationOccurred('success');
+    else if (kind === 'error') tg.HapticFeedback.notificationOccurred('error');
+    else tg.HapticFeedback.impactOccurred('light');
+  } catch (e) {}
+}
+let toastTimer = null;
+function toast(msg) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+function animateBalance(to) {
+  const els = [$('balanceVal'), $('balanceVal2')];
+  const from = displayedBalance, start = performance.now(), dur = 650;
+  function step(t) {
+    const p = Math.min(1, (t - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const v = fmt(from + (to - from) * eased);
+    els.forEach(el => { if (el) el.textContent = v; });
+    if (p < 1) requestAnimationFrame(step); else displayedBalance = to;
+  }
+  requestAnimationFrame(step);
+}
+function coinBurst() {
+  const box = $('burst'); if (!box) return;
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.textContent = '🪙';
+    box.appendChild(s);
+    const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.5;
+    const dist = 70 + Math.random() * 60;
+    s.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist - 40}px) scale(.4)`, opacity: 0 },
+    ], { duration: 750 + Math.random() * 350, easing: 'cubic-bezier(.17,.67,.35,1)' }).onfinish = () => s.remove();
+  }
+}
+
+/* ------------------------------- API server ------------------------------- */
+async function api(path, opts) {
+  opts = opts || {};
+  const headers = { 'Content-Type': 'application/json' };
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const err = new Error(j.error || ('HTTP ' + r.status)); err.state = j.state; err.payload = j; throw err; }
+  return j;
+}
+
+/* --------------------- Mesin demo lokal (tanpa server) --------------------- */
+const Local = {
+  KEY: 'gomining_local_v3',
+  db: null,
+  init(demoId) {
+    let db = null;
+    try { db = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) {}
+    if (!db || !db.user || String(db.user.id) !== String(demoId)) {
+      db = {
+        user: {
+          id: String(demoId), username: 'demo_' + demoId, firstName: 'Penambang Demo', joinedAt: Date.now(),
+          balance: 0, totalMined: 0, miningStartedAt: null, referredBy: null, commissionEarnings: 0,
+          tonAddress: '', verified: false, verifyTx: null, verifiedAt: null,
+          upgrades: { pickaxe: 0, storage: 0, cart: 0 },
+          inventory: { beliung_besi: 0, lampu_tambang: 0, kipas_lorong: 0, gerobak: 0 },
+          onchain: { gomining: 0, gram: null, fetchedAt: 0 },
+          streakDay: 0, lastStreakDate: null, tasksClaimed: {},
+        },
+        payouts: [], ledger: [],
+      };
+      this.db = db; this.save();
+    }
+    this.db = db;
+  },
+  save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.db)); } catch (e) {} },
+  jakartaDate(ts) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts)); },
+  r4(n) { return Math.round(n * 10000) / 10000; },
+  ledger(type, amount, note) { this.db.ledger.push({ id: 'lg_' + Date.now(), userId: this.db.user.id, type, amount: this.r4(amount), note, createdAt: Date.now() }); },
+  level() {
+    const b = this.db.user.onchain.gomining || 0, TH = CFG.HOLDING_LEVELS;
+    let lvl = 1; for (let i = 0; i < TH.length; i++) if (b >= TH[i]) lvl = i + 1;
+    const league = lvl <= 2 ? 'Perunggu' : lvl <= 4 ? 'Perak' : lvl <= 6 ? 'Emas' : lvl <= 8 ? 'Platina' : 'Legenda';
+    const next = lvl < 10 ? TH[lvl] : null, cur = TH[lvl - 1];
+    return { level: lvl, league, balance: this.r4(b), threshold: cur, nextThreshold: next, mult: 1 + 0.02 * (lvl - 1), progress: next ? Math.min(1, (b - cur) / (next - cur)) : 1 };
+  },
+  equipMult(kind) { let m = 1; for (const [id, it] of Object.entries(CFG.EQUIPMENT)) if (it.kind === kind) m += it.per * (this.db.user.inventory[id] || 0); return m; },
+  effRate() { return CFG.RATE_DAY / 24 * (1 + 0.10 * this.db.user.upgrades.pickaxe) * this.equipMult('rate') * this.level().mult; },
+  effCap() { return CFG.CAP * (1 + 0.50 * this.db.user.upgrades.storage) * this.equipMult('storage'); },
+  bonusMult() { return (1 + 0.05 * this.db.user.upgrades.cart) * this.equipMult('bonus'); },
+  accrued(now) { const u = this.db.user; if (!u.miningStartedAt) return 0; return Math.min(this.effCap(), Math.max(0, (now - u.miningStartedAt) / 3600000 * this.effRate())); },
+  streakNext(now) {
+    const u = this.db.user, today = this.jakartaDate(now);
+    if (u.lastStreakDate === today) return { claimedToday: true, nextDay: u.streakDay };
+    const y = this.jakartaDate(now - 86400000);
+    return { claimedToday: false, nextDay: u.lastStreakDate === y ? (u.streakDay >= 30 ? 1 : u.streakDay + 1) : 1 };
+  },
+  missionProgress(m) {
+    const u = this.db.user;
+    if (m.kind === 'self') return u.tasksClaimed[m.id] ? 1 : 0;
+    if (m.id === 'verify_wallet') return u.verified ? 1 : 0;
+    if (m.id === 'reach_level2') return this.level().level;
+    if (m.id === 'first_withdraw') return this.db.payouts.length ? 1 : 0;
+    return 0;
+  },
+  state() {
+    const u = this.db.user, now = Date.now(), r4 = this.r4.bind(this);
+    const lvl = this.level(), cap = this.effCap(), rate = this.effRate(), storage = this.accrued(now), sn = this.streakNext(now), mult = this.bonusMult();
+    const tasks = CFG.MISSIONS.map(m => {
+      const progress = this.missionProgress(m), claimed = !!u.tasksClaimed[m.id];
+      return { id: m.id, title: m.title, desc: m.desc, reward: r4(m.reward * mult), baseReward: m.reward, link: m.link, cat: m.cat, progress: Math.min(progress, m.target), target: m.target, claimed, canClaim: !claimed && (m.kind === 'self' || progress >= m.target) };
+    });
+    const claimable = tasks.filter(t => t.canClaim).length;
+    const notices = [{ kind: 'info', text: 'Selamat datang di Go Mining! Tambang poin, bangun stasiunmu, dan kumpulkan GOMINING.' }];
+    if (!u.verified) notices.push({ kind: 'verify', text: 'Wallet kamu belum terverifikasi — verifikasi dulu di tab Dompet untuk mulai mining.' });
+    if (this.db.payouts.some(p => p.status === 'pending')) notices.push({ kind: 'payout', text: 'Ada penarikan yang sedang menunggu pembayaran dari pemilik.' });
+    if (!sn.claimedToday) notices.push({ kind: 'streak', text: 'Hadiah streak hari ke-' + sn.nextDay + ' menunggu diklaim di Beranda.' });
+    if (claimable > 0) notices.push({ kind: 'misi', text: 'Ada ' + claimable + ' misi yang siap diklaim di Pusat Misi.' });
+    return {
+      coin: 'GOMINING', serverNow: now, demoMode: true,
+      user: { id: u.id, username: u.username, firstName: u.firstName, joinedAt: u.joinedAt },
+      balance: r4(u.balance), totalMined: r4(u.totalMined), level: lvl,
+      boosts: {
+        basePerDay: CFG.RATE_DAY, ratePerHour: rate, ratePerDay: r4(rate * 24),
+        pickaxeMult: Math.round((1 + 0.10 * u.upgrades.pickaxe) * 1000) / 1000,
+        equipRateMult: Math.round(this.equipMult('rate') * 1000) / 1000,
+        levelMult: Math.round(lvl.mult * 1000) / 1000,
+        bonusMult: Math.round(mult * 1000) / 1000,
+        storageMult: Math.round((1 + 0.50 * u.upgrades.storage) * this.equipMult('storage') * 1000) / 1000,
+      },
+      storage: r4(storage), storageCap: r4(cap), mining: !!u.miningStartedAt, miningStartedAt: u.miningStartedAt,
+      storageFull: storage >= cap, miningStatus: !u.miningStartedAt ? 'belum' : (storage >= cap ? 'penuh' : 'aktif'),
+      wallet: { address: u.tonAddress || '', connected: !!u.tonAddress, gomining: r4(u.onchain.gomining || 0), gram: u.onchain.gram, fetchedAt: u.onchain.fetchedAt || 0 },
+      verified: !!u.verified, verifiedAt: u.verifiedAt, verifyTx: u.verifyTx,
+      verifyWallet: CFG.VERIFY_WALLET, verifyAmountLabel: '0,08 GRAM', verifyComment: 'GM-' + u.id,
+      streak: { day: u.streakDay, nextDay: sn.nextDay, claimedToday: sn.claimedToday, nextReward: sn.claimedToday ? 0 : r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * mult), rewards: CFG.STREAK_REWARDS },
+      tasks, claimableCount: claimable,
+      upgrades: Object.fromEntries(Object.entries(CFG.UPGRADES).map(([k, d]) => [k, { type: k, name: d.name, level: u.upgrades[k], max: d.max, nextCost: u.upgrades[k] >= d.max ? null : r4(0.5 * (u.upgrades[k] + 1)) }])),
+      inventory: Object.entries(CFG.EQUIPMENT).map(([id, it]) => ({ id, name: it.name, icon: it.icon, kind: it.kind, per: it.per, count: u.inventory[id] || 0 })),
+      equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
+      crateCost: CFG.CRATE_COST,
+      referralsCount: 0, activeFriends: 0, commissionEarnings: 0, commissionRate: CFG.COMMISSION,
+      inviteLink: 'https://t.me/GoMiningBot/app?startapp=ref_' + u.id,
+      minWithdraw: CFG.MIN_WITHDRAW,
+      payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
+      notices, totalUsers: 1,
+    };
+  },
+  act(action, payload) {
+    const u = this.db.user, now = Date.now(), r4 = this.r4.bind(this);
+    if (action === 'start') {
+      if (!u.verified) throw new Error('Akun belum terverifikasi. Simpan wallet TON lalu selesaikan verifikasi dulu ya.');
+      if (u.miningStartedAt) throw new Error('Mining sudah berjalan.');
+      u.miningStartedAt = now;
+    } else if (action === 'claim') {
+      const amt = this.accrued(now);
+      if (!u.miningStartedAt || amt <= 0) throw new Error('Belum ada hasil mining untuk diklaim.');
+      const credited = r4(amt);
+      u.balance += credited; u.totalMined += credited;
+      this.ledger('mining', credited, 'Klaim hasil mining');
+      u.miningStartedAt = amt >= this.effCap() ? null : now;
+      this.save(); return { claimed: credited, state: this.state() };
+    } else if (action === 'streak') {
+      const sn = this.streakNext(now);
+      if (sn.claimedToday) throw new Error('Hadiah streak hari ini sudah diklaim. Besok lagi ya!');
+      const reward = r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * this.bonusMult());
+      u.streakDay = sn.nextDay; u.lastStreakDate = this.jakartaDate(now); u.balance += reward;
+      this.ledger('streak', reward, 'Hadiah streak hari ke-' + sn.nextDay);
+      this.save(); return { reward, day: sn.nextDay, state: this.state() };
+    } else if (action === 'task') {
+      const m = CFG.MISSIONS.find(x => x.id === (payload && payload.taskId));
+      if (!m) throw new Error('Misi tidak ditemukan.');
+      if (u.tasksClaimed[m.id]) throw new Error('Misi ini sudah diklaim.');
+      const row = this.state().tasks.find(x => x.id === m.id);
+      if (!row.canClaim) throw new Error('Syarat misi belum terpenuhi.');
+      const reward = r4(m.reward * this.bonusMult());
+      u.tasksClaimed[m.id] = now; u.balance += reward;
+      this.ledger('misi', reward, 'Misi: ' + m.title);
+      this.save(); return { reward, state: this.state() };
+    } else if (action === 'wallet') {
+      u.tonAddress = (payload && payload.address || '').trim();
+      u.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
+    } else if (action === 'verifySimulate') {
+      if (!u.tonAddress) throw new Error('Simpan alamat wallet TON kamu dulu sebelum verifikasi.');
+      u.verified = true; u.verifyTx = 'demo-simulasi'; u.verifiedAt = now;
+    } else if (action === 'verifyCheck') {
+      throw new Error('Mode demo lokal: gunakan tombol "Simulasi Verifikasi".');
+    } else if (action === 'withdraw') {
+      const amount = r4(Number(payload && payload.amount));
+      if (!u.verified) throw new Error('Akun belum terverifikasi.');
+      if (!u.tonAddress) throw new Error('Simpan alamat wallet TON dulu.');
+      if (!isFinite(amount) || amount <= 0) throw new Error('Jumlah penarikan tidak valid.');
+      if (amount < CFG.MIN_WITHDRAW) throw new Error('Minimal penarikan ' + CFG.MIN_WITHDRAW + ' $GOMINING.');
+      if (amount > u.balance) throw new Error('Saldo tidak cukup.');
+      u.balance = r4(u.balance - amount);
+      const p = { id: 'po_local_' + now, userId: u.id, amount, tonAddress: u.tonAddress, status: 'pending', createdAt: now, paidAt: null };
+      this.db.payouts.push(p);
+      this.ledger('withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)');
+      this.save(); return { payout: p, state: this.state() };
+    } else if (action === 'buyUpgrade') {
+      const type = payload && payload.type, def = CFG.UPGRADES[type];
+      if (!def) throw new Error('Jenis upgrade tidak dikenal.');
+      const level = u.upgrades[type];
+      if (level >= def.max) throw new Error(def.name + ' sudah level maksimal.');
+      const cost = r4(0.5 * (level + 1));
+      if (u.balance < cost) throw new Error('Saldo tidak cukup. Butuh ' + fmt(cost) + ' $GOMINING.');
+      u.balance = r4(u.balance - cost); u.upgrades[type] = level + 1;
+      this.ledger('upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1));
+      this.save(); return { type, newLevel: level + 1, cost, state: this.state() };
+    } else if (action === 'buyCrate') {
+      if (u.balance < CFG.CRATE_COST) throw new Error('Saldo tidak cukup. Peti Alat berharga ' + CFG.CRATE_COST + ' $GOMINING.');
+      u.balance = r4(u.balance - CFG.CRATE_COST);
+      const ids = Object.keys(CFG.EQUIPMENT);
+      const itemId = ids[Math.floor(Math.random() * ids.length)];
+      u.inventory[itemId] += 1;
+      this.ledger('peti', -CFG.CRATE_COST, 'Buka Peti Alat: dapat ' + CFG.EQUIPMENT[itemId].name);
+      this.save(); return { item: { id: itemId, ...CFG.EQUIPMENT[itemId] }, state: this.state() };
+    }
+    this.save();
+    return { state: this.state() };
+  },
+  friends() { return { friends: [], referralsCount: 0, activeFriends: 0, commissionEarnings: 0, commissions: [], inviteLink: this.state().inviteLink }; },
+  history() { return { entries: this.db.ledger.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 50) }; },
+  market() { return { ok: false, demo: true, error: 'Mode demo lokal — harga pasar tidak tersedia. Tautan pasar tetap bisa dibuka.' }; },
+};
+
+/* ------------------------------ Aksi gabungan ------------------------------ */
+async function act(action, payload) {
+  if (MODE === 'local') {
+    const map = { 'start': 'start', 'claim': 'claim', 'streak': 'streak', 'tasks/claim': 'task', 'wallet': 'wallet', 'verify/check': 'verifyCheck', 'verify/simulate': 'verifySimulate', 'withdraw': 'withdraw', 'upgrades/buy': 'buyUpgrade', 'crates/buy': 'buyCrate' };
+    return Local.act(map[action], payload);
+  }
+  const map = {
+    'start': '/api/mining/start', 'claim': '/api/mining/claim', 'streak': '/api/streak/claim',
+    'tasks/claim': '/api/tasks/claim', 'wallet': '/api/wallet', 'verify/check': '/api/verify/check',
+    'verify/simulate': '/api/verify/simulate', 'withdraw': '/api/withdraw',
+    'upgrades/buy': '/api/upgrades/buy', 'crates/buy': '/api/crates/buy',
+  };
+  return api(map[action], { method: 'POST', body: payload || {} });
+}
+async function fetchState() { if (MODE === 'local') return Local.state(); return (await api('/api/state')).state; }
+async function fetchFriends() { if (MODE === 'local') return Local.friends(); return api('/api/friends'); }
+async function fetchHistory() { if (MODE === 'local') return Local.history(); return api('/api/history'); }
+async function fetchMarket() { if (MODE === 'local') return Local.market(); return api('/api/market'); }
+function setState(st) { STATE = st; clockOffset = (st.serverNow || Date.now()) - Date.now(); }
+
+/* -------------------------------- Navigasi -------------------------------- */
+const TAB_IDS = ['beranda', 'mining', 'tambang', 'pasar', 'teman', 'dompet'];
+const SCR_IDS = ['scr-misi', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif'];
+function hideAll() {
+  TAB_IDS.forEach(t => { $('tab-' + t).hidden = true; });
+  SCR_IDS.forEach(s => { $(s).hidden = true; });
+}
+function showTab(name) {
+  buzz();
+  currentTab = name;
+  hideAll();
+  const sec = $('tab-' + name);
+  sec.hidden = false;
+  sec.classList.remove('page'); void sec.offsetWidth; sec.classList.add('page');
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  window.scrollTo(0, 0);
+  if (name === 'teman') { fetchFriends().then(f => { FRIENDS = f; renderFriends(); }).catch(() => {}); }
+  if (name === 'pasar') { loadMarket(); }
+  if (name === 'mining' || name === 'dompet') { fetchHistory().then(h => { HISTORY = h.entries; renderHistory(); }).catch(() => {}); }
+  if (name === 'beranda') { fetchState().then(st => { setState(st); renderAll(); }).catch(() => {}); }
+}
+function openScreen(id) {
+  buzz();
+  hideAll();
+  const sec = $(id);
+  sec.hidden = false;
+  sec.classList.remove('page'); void sec.offsetWidth; sec.classList.add('page');
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.remove('active'));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('#tabbar button').forEach(btn => { btn.onclick = () => showTab(btn.dataset.tab); });
+document.querySelectorAll('[data-back]').forEach(b => { b.onclick = () => showTab(currentTab === 'dompet' ? 'dompet' : 'beranda'); });
+document.querySelectorAll('[data-goto]').forEach(el => {
+  el.onclick = () => {
+    showTab(el.dataset.goto);
+    if (el.dataset.scroll) setTimeout(() => { const t = $(el.dataset.scroll); if (t) t.scrollIntoView({ behavior: 'smooth' }); }, 80);
+  };
+});
+$('gotoMining').onclick = () => showTab('mining');
+$('gotoMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
+$('profileChip').onclick = () => { renderProfil(); openScreen('scr-profil'); };
+$('bellBtn').onclick = () => { renderNotices(); openScreen('scr-notif'); };
+$('gotoPengaturan').onclick = () => openScreen('scr-atur');
+$('setMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
+$('setBahasa').onclick = () => toast('🌐 Bahasa aplikasi saat ini: Indonesia.');
+const TEKS_PAGES = {
+  bantuan: ['❓ Bantuan', 'Cara bermain:\n1) Simpan alamat wallet TON kamu di tab Dompet.\n2) Verifikasi wallet (kirim 0,08 GRAM dengan komentar kode unikmu) — sekali saja.\n3) Mulai mining dari Beranda; hasil masuk penyimpanan dan bisa diklaim kapan saja.\n4) Kumpulkan poin dari streak harian, misi, komisi teman, dan buka Peti Alat untuk boost permanen.\n5) Tarik saldo mulai 10 $GOMINING — dibayar manual oleh pemilik ke wallet kamu.\n\nMining berhenti saat penyimpanan penuh; klaim dulu untuk lanjut. Level & liga dihitung dari saldo GOMINING on-chain di wallet kamu.'],
+  dukungan: ['💬 Dukungan', 'Butuh bantuan atau menemukan masalah?\n\nHubungi pemilik proyek lewat kanal resmi Go Mining (channel Telegram / akun X @woipokee1). Sertakan ID Telegram kamu (ada di Profil) dan ceritakan masalahnya — misalnya verifikasi belum terbaca atau penarikan belum dibayar.\n\nCatatan: tim tidak pernah meminta seed phrase / kata sandi wallet kamu. Jangan pernah membagikannya ke siapa pun.'],
+  syarat: ['📜 Syarat & Ketentuan', '1. Poin di aplikasi Go Mining adalah poin permainan (saldo aplikasi), bukan token kripto dan bukan alat pembayaran.\n2. Reward token GOMINING on-chain dibagikan oleh pemilik atas kebijakannya sendiri; besaran dan waktunya ditentukan saat distribusi, tanpa janji nilai tukar.\n3. Penarikan poin dibuat sebagai permintaan dan dibayar manual oleh pemilik ke alamat wallet yang tersimpan; pastikan alamatnya benar — kesalahan alamat adalah tanggung jawab pengguna.\n4. Dilarang memakai bot, banyak akun untuk menyalahgunakan referral/komisi, atau cara curang lain. Pelanggaran dapat berakibat saldo dan akun dibatalkan.\n5. Verifikasi wallet memakai transfer 0,08 GRAM yang tidak dikembalikan; transfer ini adalah bukti kepemilikan wallet.\n6. Layanan disediakan apa adanya dan dapat berubah sewaktu-waktu.'],
+  privasi: ['🔒 Kebijakan Privasi', 'Data yang disimpan aplikasi:\n• Identitas Telegram dasar (ID, username, nama) dari Telegram Mini App.\n• Alamat wallet TON yang kamu simpan.\n• Aktivitas dalam aplikasi: saldo poin, riwayat transaksi (ledger), referral, dan status verifikasi.\n\nData dipakai hanya untuk menjalankan aplikasi (mining, misi, komisi, penarikan, dan panel pemilik untuk distribusi reward). Kami tidak menjual data kamu. Alamat wallet dan transaksi on-chain pada dasarnya bersifat publik di blockchain TON.\n\nKamu dapat meminta penghapusan akun lewat kanal Dukungan.'],
+};
+document.querySelectorAll('[data-textpage]').forEach(el => {
+  el.onclick = () => {
+    const p = TEKS_PAGES[el.dataset.textpage];
+    if (!p) return;
+    $('teksTitle').textContent = p[0];
+    $('teksBody').textContent = p[1];
+    openScreen('scr-teks');
+  };
+});
+
+/* -------------------------------- Rendering -------------------------------- */
+function renderHeader() {
+  const s = STATE; if (!s) return;
+  const initial = (s.user.firstName || s.user.username || 'P').trim().charAt(0).toUpperCase() || 'P';
+  $('avatarInit').textContent = initial;
+  $('chipName').textContent = s.user.firstName || s.user.username || 'Penambang';
+  $('chipLevel').textContent = 'Lv ' + s.level.level + ' • ' + s.level.league;
+  const n = (s.notices || []).length;
+  $('bellBadge').hidden = n === 0;
+  $('bellBadge').textContent = n;
+}
+function renderHome() {
+  const s = STATE; if (!s) return;
+  animateBalance(s.balance);
+  $('totalMinedVal').textContent = fmt(s.totalMined);
+  $('leagueVal').textContent = s.level.league + ' (Lv ' + s.level.level + ')';
+  $('chipPerHour').textContent = fmt(s.boosts.ratePerHour);
+  $('chipPerDay').textContent = fmt(s.boosts.ratePerDay);
+  const totalBoost = s.boosts.pickaxeMult * s.boosts.equipRateMult * s.boosts.levelMult;
+  $('chipBoost').textContent = 'x' + fmt(totalBoost);
+  $('boostBadge').textContent = 'x' + fmt(totalBoost);
+  $('chipLiga').textContent = s.level.league;
+  $('chipLigaLv').textContent = s.level.level;
+  $('lvlNow').textContent = s.level.level;
+  $('lvlLeague').textContent = s.level.league;
+  $('lvlMult').textContent = 'x' + fmt(s.level.mult);
+  $('lvlProgFill').style.width = Math.round((s.level.progress || 0) * 100) + '%';
+  $('lvlProgText').textContent = s.level.nextThreshold
+    ? 'Saldo on-chain kamu: ' + fmt(s.wallet.gomining) + ' / ' + fmt(s.level.nextThreshold) + ' $GOMINING menuju Level ' + (s.level.level + 1) + '.'
+    : 'Kamu di level tertinggi. Sultan tambang sejati! 👑';
+  const mb = $('misiBadge');
+  mb.hidden = !s.claimableCount;
+  mb.textContent = s.claimableCount;
+  renderStreak();
+  tick();
+}
+function renderStreak() {
+  const s = STATE; if (!s) return;
+  $('streakDayVal').textContent = s.streak.day;
+  const dots = $('streakDots');
+  dots.innerHTML = '';
+  const day = s.streak.day;
+  const weekStart = day === 0 ? 1 : Math.floor((day - 1) / 7) * 7 + 1;
+  for (let i = 0; i < 7; i++) {
+    const dnum = weekStart + i;
+    if (dnum > 30) break;
+    const wrap = document.createElement('div');
+    wrap.className = 'dot';
+    const dot = document.createElement('i');
+    const claimed = dnum < s.streak.nextDay || (s.streak.claimedToday && dnum === day);
+    const isNext = !s.streak.claimedToday && dnum === s.streak.nextDay;
+    if (s.streak.claimedToday ? dnum <= day : dnum < s.streak.nextDay) { dot.className = 'on'; dot.textContent = '🔥'; }
+    else if (isNext) { dot.className = 'today'; dot.textContent = dnum; }
+    else dot.textContent = dnum;
+    const rw = document.createElement('div');
+    rw.className = 'rw'; rw.textContent = '+' + fmt(s.streak.rewards[dnum - 1]);
+    wrap.appendChild(dot); wrap.appendChild(rw);
+    dots.appendChild(wrap);
+  }
+  const btn = $('streakBtn');
+  if (s.streak.claimedToday) {
+    btn.disabled = true;
+    btn.textContent = '✅ Streak Hari ke-' + day + ' Sudah Diklaim';
+  } else {
+    btn.disabled = false;
+    btn.textContent = '🔥 Klaim Hari ke-' + s.streak.nextDay + ' • +' + fmt(s.streak.nextReward) + ' $GOMINING';
+  }
+}
+function displayStorage() {
+  const s = STATE;
+  if (!s || !s.mining || !s.miningStartedAt) return s ? s.storage : 0;
+  const nowServer = Date.now() + clockOffset;
+  return Math.min(s.storageCap, Math.max(0, (nowServer - s.miningStartedAt) / 3600000 * s.boosts.ratePerHour));
+}
+function mineButtonState(btn, statusEl) {
+  const s = STATE; if (!s || !btn) return;
+  const storage = displayStorage();
+  if (!s.verified) {
+    btn.textContent = '🔒 Verifikasi Dulu untuk Mining';
+    btn.className = 'bigbtn locked mineAction';
+    btn.disabled = false;
+    if (statusEl) { statusEl.textContent = 'Selesaikan verifikasi wallet di tab Dompet 👛'; statusEl.className = 'statusLine'; }
+  } else if (!s.mining) {
+    btn.textContent = '⛏️ Mulai Mining';
+    btn.className = 'bigbtn mineAction';
+    btn.disabled = false;
+    if (statusEl) { statusEl.textContent = 'Tekan tombol untuk mulai menambang.'; statusEl.className = 'statusLine'; }
+  } else if (storage >= s.storageCap) {
+    btn.textContent = '💰 Klaim +' + fmt(storage) + ' $GOMINING';
+    btn.className = 'bigbtn claim pulse mineAction';
+    btn.disabled = false;
+    if (statusEl) { statusEl.textContent = '⏸️ Jeda: penyimpanan penuh — klaim untuk lanjut mining.'; statusEl.className = 'statusLine warn'; }
+  } else {
+    btn.textContent = storage > 0 ? '💰 Klaim +' + fmt(storage) + ' $GOMINING' : '⛏️ Sedang Mining…';
+    btn.className = 'bigbtn claim mineAction' + (storage > 0.01 ? ' pulse' : '');
+    btn.disabled = storage <= 0;
+    if (statusEl) { statusEl.textContent = '🟢 Aktif — hasil masuk penyimpanan, klaim kapan saja.'; statusEl.className = 'statusLine'; }
+  }
+}
+function tick() {
+  const s = STATE; if (!s) return;
+  const storage = displayStorage();
+  const acc = fmt(storage) + ' $GOMINING';
+  if ($('homeAccrued')) $('homeAccrued').textContent = acc;
+  if ($('mineAccrued')) $('mineAccrued').textContent = acc;
+  const chip = $('mineStatusChip');
+  if (chip) {
+    if (!s.mining) { chip.className = 'statusChip belum'; chip.textContent = 'Belum mulai'; }
+    else if (storage >= s.storageCap) { chip.className = 'statusChip penuh'; chip.textContent = '⏸️ Jeda — penuh'; }
+    else { chip.className = 'statusChip aktif'; chip.textContent = '🟢 Aktif'; }
+  }
+  const pct = s.storageCap > 0 ? Math.min(100, storage / s.storageCap * 100) : 0;
+  if ($('storageFill')) $('storageFill').style.width = pct + '%';
+  if ($('storageBar')) $('storageBar').classList.toggle('full', storage >= s.storageCap);
+  if ($('storageText')) $('storageText').textContent = fmt(storage) + ' / ' + fmt(s.storageCap);
+  if ($('coinRing')) $('coinRing').style.setProperty('--p', pct.toFixed(1));
+  document.body.classList.toggle('mining-on', !!s.mining && storage < s.storageCap);
+  mineButtonState($('homeMineBtn'), $('homeMineStatus'));
+  mineButtonState($('mineBtn'), $('mineStatus'));
+}
+function renderMining() {
+  const s = STATE; if (!s) return;
+  const b = s.boosts;
+  const rows = [
+    ['Dasar', fmt(b.basePerDay) + ' /hari'],
+    ['Beliung (upgrade stasiun)', 'x' + fmt(b.pickaxeMult)],
+    ['Alat (koleksi peti)', 'x' + fmt(b.equipRateMult)],
+    ['Level on-chain Lv ' + s.level.level, 'x' + fmt(b.levelMult)],
+  ];
+  const box = $('breakdown');
+  box.innerHTML = '';
+  rows.forEach(([k, v]) => {
+    const r = document.createElement('div');
+    r.className = 'breakRow';
+    r.innerHTML = '<span></span><b></b>';
+    r.querySelector('span').textContent = k;
+    r.querySelector('b').textContent = v;
+    box.appendChild(r);
+  });
+  const tot = document.createElement('div');
+  tot.className = 'breakRow total';
+  tot.innerHTML = '<span>Total kecepatan</span><b></b>';
+  tot.querySelector('b').textContent = fmt(b.ratePerDay) + ' /hari • ' + fmt(b.ratePerHour) + ' /jam';
+  box.appendChild(tot);
+  const capRow = document.createElement('div');
+  capRow.className = 'breakRow';
+  capRow.innerHTML = '<span>Kapasitas penyimpanan</span><b></b>';
+  capRow.querySelector('b').textContent = fmt(s.storageCap) + ' $GOMINING';
+  box.appendChild(capRow);
+  tick();
+}
+const LEDGER_META = {
+  mining: ['⛏️', 'Klaim mining'], streak: ['🔥', 'Hadiah streak'], misi: ['🎯', 'Misi'],
+  komisi: ['👥', 'Komisi teman'], sambutan: ['🎁', 'Bonus selamat datang'],
+  withdraw: ['💸', 'Penarikan'], upgrade: ['⬆️', 'Upgrade stasiun'], peti: ['🎁', 'Peti Alat'],
+};
+function ledgerRow(e) {
+  const meta = LEDGER_META[e.type] || ['•', e.type];
+  const row = document.createElement('div');
+  row.className = 'ledRow';
+  const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = meta[0];
+  const inf = document.createElement('div'); inf.className = 'inf';
+  const nt = document.createElement('div'); nt.className = 'nt'; nt.textContent = e.note || meta[1];
+  const dt = document.createElement('div'); dt.className = 'dt'; dt.textContent = new Date(e.createdAt).toLocaleString('id-ID');
+  inf.appendChild(nt); inf.appendChild(dt);
+  const am = document.createElement('div');
+  am.className = 'am ' + (e.amount >= 0 ? 'pos' : 'neg');
+  am.textContent = (e.amount >= 0 ? '+' : '') + fmt(e.amount);
+  row.appendChild(ic); row.appendChild(inf); row.appendChild(am);
+  return row;
+}
+function renderHistory() {
+  const entries = HISTORY || [];
+  const mh = $('miningHistory');
+  if (mh) {
+    const mine = entries.filter(e => e.type === 'mining');
+    mh.innerHTML = '';
+    if (!mine.length) mh.innerHTML = '<div class="empty">Belum ada klaim mining. Mulai mining pertamamu ⛏️</div>';
+    mine.slice(0, 10).forEach(e => mh.appendChild(ledgerRow(e)));
+  }
+  const fh = $('fullHistory');
+  if (fh) {
+    fh.innerHTML = '';
+    if (!entries.length) fh.innerHTML = '<div class="empty">Belum ada riwayat. Semua aktivitas saldo kamu akan tercatat di sini.</div>';
+    entries.forEach(e => fh.appendChild(ledgerRow(e)));
+  }
+}
+const UPG_DESC = {
+  pickaxe: lv => 'Kecepatan mining +10% per level. Sekarang: <b>' + fmt(STATE.boosts.ratePerDay) + ' /hari</b>',
+  storage: lv => 'Kapasitas storage +50% per level. Sekarang: <b>' + fmt(STATE.storageCap) + ' $GOMINING</b>',
+  cart: lv => 'Semua bonus (streak, misi) +5% per level. Sekarang: <b>x' + fmt(STATE.boosts.bonusMult) + '</b>',
+};
+function renderTambang() {
+  const s = STATE; if (!s) return;
+  const box = $('upgradeList');
+  box.innerHTML = '';
+  ['pickaxe', 'storage', 'cart'].forEach(type => {
+    const u = s.upgrades[type], def = CFG.UPGRADES[type];
+    const card = document.createElement('div');
+    card.className = 'card';
+    const wrap = document.createElement('div');
+    wrap.className = 'upg';
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.textContent = def.icon;
+    const info = document.createElement('div'); info.className = 'info';
+    const t = document.createElement('div'); t.className = 't'; t.textContent = 'Modul ' + def.name;
+    const lvl = document.createElement('div'); lvl.className = 'lvl'; lvl.textContent = 'Level ' + u.level + ' / ' + u.max;
+    const d = document.createElement('div'); d.className = 'd'; d.innerHTML = UPG_DESC[type](u.level);
+    info.appendChild(t); info.appendChild(lvl); info.appendChild(d);
+    wrap.appendChild(ic); wrap.appendChild(info);
+    const btn = document.createElement('button');
+    if (u.nextCost == null) { btn.className = 'btn ghost'; btn.textContent = '⭐ MAX'; btn.disabled = true; }
+    else {
+      btn.className = 'btn' + (s.balance < u.nextCost ? ' ghost' : '');
+      btn.textContent = '⬆️ ' + fmt(u.nextCost);
+      btn.onclick = () => buyUpgrade(type);
+    }
+    wrap.appendChild(btn);
+    card.appendChild(wrap);
+    box.appendChild(card);
+  });
+  const grid = $('invGrid');
+  grid.innerHTML = '';
+  s.inventory.forEach(it => {
+    const c = document.createElement('div');
+    c.className = 'invCard';
+    const ef = it.kind === 'rate' ? 'Kecepatan +' + fmt(it.per * 100) + '%/alat' : it.kind === 'storage' ? 'Storage +' + fmt(it.per * 100) + '%/alat' : 'Bonus +' + fmt(it.per * 100) + '%/alat';
+    c.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="ct"></div><div class="ef"></div>';
+    c.querySelector('.ic').textContent = it.icon;
+    c.querySelector('.nm').textContent = it.name;
+    c.querySelector('.ct').textContent = 'x' + it.count;
+    c.querySelector('.ef').textContent = ef;
+    grid.appendChild(c);
+  });
+  $('crateCostText').textContent = fmt(s.crateCost) + ' $GOMINING';
+}
+function renderMisi() {
+  const s = STATE; if (!s) return;
+  document.querySelectorAll('#misiFilters .fchip').forEach(ch => ch.classList.toggle('active', ch.dataset.filter === misiFilter));
+  const list = $('taskList');
+  list.innerHTML = '';
+  const items = s.tasks.filter(t => {
+    if (misiFilter === 'semua') return true;
+    if (misiFilter === 'siap') return t.canClaim;
+    return t.cat === misiFilter;
+  });
+  if (!items.length) { list.innerHTML = '<div class="empty">Tidak ada misi di kategori ini.</div>'; return; }
+  items.forEach(t => {
+    const row = document.createElement('div');
+    row.className = 'task';
+    const top = document.createElement('div');
+    top.className = 'top';
+    const info = document.createElement('div');
+    info.className = 'info';
+    info.innerHTML = '<div class="t"></div><div class="d"></div>';
+    info.querySelector('.t').textContent = t.title;
+    info.querySelector('.d').textContent = t.desc;
+    top.appendChild(info);
+    const rw = document.createElement('div');
+    rw.className = 'reward'; rw.textContent = '+' + fmt(t.reward);
+    top.appendChild(rw);
+    const btns = document.createElement('div');
+    btns.className = 'taskBtns';
+    if (t.link && !t.claimed) {
+      const b = document.createElement('button');
+      b.className = 'btn ghost small'; b.textContent = 'Buka';
+      b.onclick = () => { buzz(); if (tg && tg.openLink) tg.openLink(t.link); else window.open(t.link, '_blank'); };
+      btns.appendChild(b);
+    }
+    const c = document.createElement('button');
+    if (t.claimed) { c.className = 'btn ghost small'; c.textContent = 'Selesai ✓'; c.disabled = true; }
+    else if (t.canClaim) { c.className = 'btn green small'; c.textContent = 'Klaim'; c.onclick = () => claimTask(t.id); }
+    else { c.className = 'btn ghost small'; c.textContent = 'Belum Bisa'; c.disabled = true; }
+    btns.appendChild(c);
+    top.appendChild(btns);
+    row.appendChild(top);
+    if (t.target > 1 || t.cat === 'tonggak') {
+      const bar = document.createElement('div');
+      bar.className = 'bar thin'; bar.style.marginTop = '8px';
+      const fill = document.createElement('div');
+      fill.style.width = Math.round(t.progress / t.target * 100) + '%';
+      bar.appendChild(fill);
+      row.appendChild(bar);
+      const pt = document.createElement('div');
+      pt.className = 'progText';
+      pt.textContent = 'Kemajuan: ' + fmt(t.progress) + ' / ' + fmt(t.target);
+      row.appendChild(pt);
+    }
+    list.appendChild(row);
+  });
+}
+document.querySelectorAll('#misiFilters .fchip').forEach(ch => {
+  ch.onclick = () => { misiFilter = ch.dataset.filter; renderMisi(); };
+});
+function renderFriends() {
+  const s = STATE; if (!s) return;
+  $('inviteInput').value = s.inviteLink;
+  const data = FRIENDS || { friends: [], referralsCount: s.referralsCount, activeFriends: s.activeFriends, commissionEarnings: s.commissionEarnings, commissions: [] };
+  $('refCountVal').textContent = data.referralsCount;
+  $('refActiveVal').textContent = data.activeFriends;
+  $('refEarnVal').textContent = fmt(data.commissionEarnings);
+  const box = $('friendList');
+  box.innerHTML = '';
+  if (!data.friends.length) box.innerHTML = '<div class="empty">Belum ada teman yang bergabung.<br>Bagikan link kamu dan bangun kru tambangmu! 🌱</div>';
+  data.friends.forEach(f => {
+    const row = document.createElement('div');
+    row.className = 'friend';
+    const nm = document.createElement('span');
+    nm.textContent = '👤 ' + (f.firstName || f.username || ('ID ' + f.id)) + (f.username ? ' (@' + f.username + ')' : '') + ' • Lv ' + (f.level || 1);
+    const st = document.createElement('span');
+    st.className = 'st';
+    st.innerHTML = f.verified ? '<span class="chip paid">Aktif ✓</span>' : '<span class="chip pending">Belum aktif</span>';
+    row.appendChild(nm); row.appendChild(st);
+    box.appendChild(row);
+  });
+  const cl = $('commissionList');
+  cl.innerHTML = '';
+  if (!data.commissions || !data.commissions.length) cl.innerHTML = '<div class="empty">Belum ada komisi masuk. Komisi 5% otomatis masuk tiap teman aktifmu klaim mining.</div>';
+  (data.commissions || []).forEach(e => cl.appendChild(ledgerRow(e)));
+}
+function renderDompet() {
+  const s = STATE; if (!s) return;
+  const w = s.wallet;
+  $('walletStatusDot').textContent = w.connected ? '🟢' : '🔴';
+  $('walletStatusText').textContent = w.connected ? 'Terhubung' : 'Belum terhubung';
+  $('ocGomi').textContent = w.connected ? fmt(w.gomining) : '—';
+  $('ocGram').textContent = w.connected && w.gram != null ? fmt(w.gram) : '—';
+  $('ocUpdated').textContent = w.fetchedAt ? ('diperbarui ' + new Date(w.fetchedAt).toLocaleTimeString('id-ID')) : 'belum pernah diperbarui';
+  if (document.activeElement !== $('walletInput')) $('walletInput').value = w.address || '';
+  $('setWalletVal').textContent = w.connected ? 'Terhubung' : 'Belum terhubung';
+  $('verifiedBox').hidden = !s.verified;
+  $('verifySteps').hidden = s.verified || !w.connected;
+  if (s.verified) {
+    $('verifyRecord').textContent = 'Terverifikasi pada ' + (s.verifiedAt ? new Date(s.verifiedAt).toLocaleString('id-ID') : '-') + (s.verifyTx && s.verifyTx !== 'demo-simulasi' ? ' • Bukti transfer: ' + s.verifyTx : '') + (s.verifyTx === 'demo-simulasi' ? ' • (simulasi demo)' : '');
+  }
+  $('verifyWalletInput').value = s.verifyWallet;
+  $('verifyCommentInput').value = s.verifyComment;
+  $('verifyAmount').textContent = s.verifyAmountLabel;
+  $('verifySimBtn').hidden = !(s.demoMode && !s.verified && w.connected);
+  $('minWdText').textContent = fmt(s.minWithdraw) + ' $GOMINING';
+  renderPayouts();
+}
+function renderPayouts() {
+  const box = $('payoutList');
+  const list = (STATE && STATE.payouts) || [];
+  if (!list.length) { box.innerHTML = '<div class="note">Belum ada penarikan.</div>'; return; }
+  box.innerHTML = '';
+  list.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'payRow';
+    const left = document.createElement('span');
+    left.textContent = '💸 ' + fmt(p.amount) + ' $GOMINING • ' + new Date(p.createdAt).toLocaleDateString('id-ID');
+    const chip = document.createElement('span');
+    chip.className = 'chip ' + (p.status === 'paid' ? 'paid' : 'pending');
+    chip.textContent = p.status === 'paid' ? '✅ Lunas' : '⏳ Menunggu';
+    row.appendChild(left); row.appendChild(chip);
+    box.appendChild(row);
+  });
+}
+function renderProfil() {
+  const s = STATE; if (!s) return;
+  const initial = (s.user.firstName || s.user.username || 'P').trim().charAt(0).toUpperCase() || 'P';
+  $('profAvatar').textContent = initial;
+  $('profName').textContent = s.user.firstName || s.user.username || 'Penambang';
+  $('profMeta').textContent = (s.user.username ? '@' + s.user.username + ' • ' : '') + 'ID ' + s.user.id + ' • Bergabung ' + (s.user.joinedAt ? new Date(s.user.joinedAt).toLocaleDateString('id-ID') : '-');
+  $('profLvl').textContent = s.level.level;
+  $('profLeague').textContent = s.level.league;
+  $('profMult').textContent = 'x' + fmt(s.level.mult);
+  $('profLvlFill').style.width = Math.round((s.level.progress || 0) * 100) + '%';
+  $('profLvlText').textContent = s.level.nextThreshold
+    ? 'Saldo on-chain: ' + fmt(s.wallet.gomining) + ' / ' + fmt(s.level.nextThreshold) + ' $GOMINING menuju Level ' + (s.level.level + 1) + '.'
+    : 'Level tertinggi tercapai 👑';
+  const lb = $('leagueBadges');
+  lb.innerHTML = '';
+  CFG.LEAGUES.forEach(([name, min]) => {
+    const d = document.createElement('div');
+    d.className = 'leagueBdg' + (s.level.level >= min ? ' on' : '');
+    d.textContent = (s.level.level >= min ? '🏅 ' : '🔒 ') + name;
+    lb.appendChild(d);
+  });
+  $('tileSaldo').textContent = fmt(s.balance);
+  $('tilePerDay').textContent = fmt(s.boosts.ratePerDay);
+  $('tileAlat').textContent = s.equipCount;
+  $('tileKru').textContent = s.referralsCount;
+  $('tileStreak').textContent = s.streak.day;
+  $('tileStreakToday').textContent = s.streak.claimedToday ? 'sudah ✓' : 'belum';
+  const inv = s.inventory.filter(i => i.count > 0);
+  $('profInv').textContent = inv.length ? inv.map(i => i.icon + ' ' + i.name + ' x' + i.count).join(' • ') : 'Belum punya alat. Buka Peti Alat di tab Tambang!';
+}
+function renderNotices() {
+  const box = $('noticeList');
+  box.innerHTML = '';
+  const list = (STATE && STATE.notices) || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">Tidak ada pemberitahuan.</div>'; return; }
+  list.forEach(n => {
+    const row = document.createElement('div');
+    row.className = 'ledRow';
+    const ic = document.createElement('div'); ic.className = 'ic';
+    ic.textContent = n.kind === 'verify' ? '🔐' : n.kind === 'payout' ? '💸' : n.kind === 'streak' ? '🔥' : n.kind === 'misi' ? '🎯' : 'ℹ️';
+    const inf = document.createElement('div'); inf.className = 'inf';
+    const nt = document.createElement('div'); nt.textContent = n.text; nt.style.whiteSpace = 'normal';
+    inf.appendChild(nt);
+    row.appendChild(ic); row.appendChild(inf);
+    box.appendChild(row);
+  });
+}
+async function loadMarket() {
+  try {
+    MARKET = await fetchMarket();
+    const m = MARKET;
+    if (!m || !m.ok) {
+      $('marketPrice').textContent = '—';
+      $('marketChange').textContent = (m && m.error) || 'Harga belum tersedia.';
+      $('marketLiq').textContent = '—'; $('marketVol').textContent = '—'; $('marketUpd').textContent = '—';
+      return;
+    }
+    $('marketPair').textContent = 'Pasangan: ' + m.pairLabel + ' (TON)' + (m.stale ? ' • data terakhir (sedang gangguan)' : '');
+    $('marketPrice').textContent = fmtUsd(m.priceUsd ? parseFloat(m.priceUsd) : null);
+    const ch = $('marketChange');
+    if (m.change24h == null) ch.textContent = '—';
+    else {
+      ch.textContent = (m.change24h >= 0 ? '▲ +' : '▼ ') + m.change24h + '%';
+      ch.className = m.change24h >= 0 ? 'chgPos' : 'chgNeg';
+    }
+    $('marketLiq').textContent = m.liquidityUsd ? '$' + Math.round(m.liquidityUsd).toLocaleString('en-US') : '—';
+    $('marketVol').textContent = m.volume24h ? '$' + Math.round(m.volume24h).toLocaleString('en-US') : '—';
+    $('marketUpd').textContent = m.fetchedAt ? new Date(m.fetchedAt).toLocaleTimeString('id-ID') : '—';
+    $('openDex').onclick = () => { const url = m.dexUrl || ('https://dexscreener.com/search?q=' + CFG.REWARD_TOKEN); if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
+  } catch (e) {
+    $('marketPrice').textContent = '—';
+    $('marketChange').textContent = 'Harga belum bisa dimuat.';
+  }
+}
+$('buySton').onclick = () => { buzz(); const url = 'https://app.ston.fi'; if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
+$('openDex').onclick = () => { buzz(); const url = (MARKET && MARKET.dexUrl) || ('https://dexscreener.com/search?q=' + CFG.REWARD_TOKEN); if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
+$('marketRefresh').onclick = () => { buzz(); MARKET = null; loadMarket(); toast('🔄 Memuat harga terbaru…'); };
+function renderAll() {
+  renderHeader(); renderHome(); renderMining(); renderTambang(); renderFriends(); renderDompet(); renderHistory();
+}
+
+/* --------------------------------- Events --------------------------------- */
+function handleErr(e) {
+  buzz('error');
+  if (e.state) { setState(e.state); renderAll(); }
+  toast(e.message || 'Terjadi kesalahan.');
+}
+async function mineAction() {
+  buzz();
+  if (!STATE.verified) { showTab('dompet'); toast('🔒 Selesaikan verifikasi wallet dulu ya — semua petunjuk ada di tab Dompet.'); return; }
+  try {
+    if (!STATE.mining) {
+      const r = await act('start');
+      setState(r.state); renderAll();
+      toast('⛏️ Mining dimulai! Balik lagi untuk klaim hasilmu.');
+    } else {
+      const r = await act('claim');
+      setState(r.state); renderAll();
+      buzz('success'); coinBurst();
+      HISTORY = null;
+      fetchHistory().then(h => { HISTORY = h.entries; renderHistory(); }).catch(() => {});
+      toast('💰 +' + fmt(r.claimed) + ' $GOMINING masuk ke saldo!');
+    }
+  } catch (e) { handleErr(e); }
+}
+document.querySelectorAll('.mineAction').forEach(b => { b.onclick = mineAction; });
+$('streakBtn').onclick = async () => {
+  buzz();
+  try {
+    const r = await act('streak');
+    setState(r.state); renderAll();
+    buzz('success');
+    toast('🔥 Streak hari ke-' + r.day + ': +' + fmt(r.reward) + ' $GOMINING!');
+  } catch (e) { handleErr(e); }
+};
+async function claimTask(taskId) {
+  buzz();
+  try {
+    const r = await act('tasks/claim', { taskId });
+    setState(r.state); renderAll(); renderMisi();
+    buzz('success');
+    toast('🎉 Misi selesai: +' + fmt(r.reward) + ' $GOMINING!');
+  } catch (e) { handleErr(e); }
+}
+async function buyUpgrade(type) {
+  buzz();
+  try {
+    const r = await act('upgrades/buy', { type });
+    setState(r.state); renderAll();
+    buzz('success');
+    toast('⬆️ ' + CFG.UPGRADES[type].name + ' naik ke level ' + r.newLevel + '!');
+  } catch (e) { handleErr(e); }
+}
+$('crateBtn').onclick = async () => {
+  buzz();
+  try {
+    const r = await act('crates/buy');
+    setState(r.state); renderAll();
+    buzz('success'); coinBurst();
+    $('crateResult').textContent = '🎉 Kamu dapat: ' + r.item.icon + ' ' + r.item.name + '!';
+    toast('🎁 Peti dibuka: ' + r.item.name + ' masuk koleksimu!');
+  } catch (e) { handleErr(e); }
+};
+$('walletSave').onclick = async () => {
+  buzz();
+  const address = $('walletInput').value.trim();
+  try {
+    const r = await act('wallet', { address });
+    if (r.state) setState(r.state);
+    renderAll();
+    buzz('success');
+    toast(address ? '👛 Alamat wallet TON tersimpan!' : '👛 Alamat wallet dihapus.');
+  } catch (e) { handleErr(e); }
+};
+$('walletRefresh').onclick = async () => {
+  buzz();
+  try { setState(await fetchState()); renderAll(); toast('🔄 Saldo on-chain diperbarui.'); } catch (e) { handleErr(e); }
+};
+$('verifyCheckBtn').onclick = async () => {
+  buzz();
+  toast('🔍 Memeriksa transfer kamu di jaringan TON…');
+  try {
+    const r = await act('verify/check');
+    if (r.state) setState(r.state);
+    renderAll();
+    if (r.verified) { buzz('success'); coinBurst(); toast('🎉 Wallet terverifikasi! Selamat menambang!'); }
+    else toast(r.message || 'Transfer verifikasi belum ditemukan. Coba lagi sebentar.');
+  } catch (e) { handleErr(e); }
+};
+$('verifySimBtn').onclick = async () => {
+  buzz();
+  try {
+    const r = await act('verify/simulate');
+    if (r.state) setState(r.state);
+    renderAll();
+    buzz('success');
+    toast('🧪 Verifikasi disimulasikan (mode demo). Di mode sungguhan perlu transfer 0,08 GRAM.');
+  } catch (e) { handleErr(e); }
+};
+$('wdBtn').onclick = async () => {
+  buzz();
+  const amount = parseFloat($('wdInput').value);
+  if (!amount || amount <= 0) { toast('Isi jumlah penarikan dulu ya.'); return; }
+  try {
+    const r = await act('withdraw', { amount });
+    if (r.state) setState(r.state);
+    renderAll();
+    $('wdInput').value = '';
+    buzz('success');
+    toast('💸 Permintaan tarik ' + fmt(amount) + ' $GOMINING dibuat! Menunggu dibayar pemilik.');
+  } catch (e) { handleErr(e); }
+};
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.onclick = async () => {
+    buzz();
+    const el = $(btn.dataset.copy);
+    try { await navigator.clipboard.writeText(el.value); toast('📋 Tersalin!'); }
+    catch (e) { el.select(); if (document.execCommand) document.execCommand('copy'); toast('📋 Tersalin!'); }
+  };
+});
+$('copyInvite').onclick = async () => {
+  buzz();
+  const v = $('inviteInput').value;
+  try { await navigator.clipboard.writeText(v); toast('🔗 Link undangan disalin!'); }
+  catch (e) { $('inviteInput').select(); if (document.execCommand) document.execCommand('copy'); toast('🔗 Link undangan disalin!'); }
+};
+$('shareInvite').onclick = () => {
+  buzz();
+  const link = $('inviteInput').value;
+  const text = 'Yuk tambang $GOMINING bareng aku di Go Mining! ⛏️ Kamu langsung dapat bonus selamat datang +0,1.';
+  const shareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+  else window.open(shareUrl, '_blank');
+};
+
+/* ---------------------------------- Boot ---------------------------------- */
+function getDemoId() {
+  let id = null;
+  try { id = localStorage.getItem('gomining_demo_id'); } catch (e) {}
+  if (!id) {
+    id = String(100000000 + Math.floor(Math.random() * 899999999));
+    try { localStorage.setItem('gomining_demo_id', id); } catch (e) {}
+  }
+  return id;
+}
+(function makeParticles() {
+  const box = $('particles');
+  if (!box) return;
+  for (let i = 0; i < 12; i++) {
+    const s = document.createElement('span');
+    s.style.left = (8 + Math.random() * 84) + '%';
+    s.style.animationDuration = (2.6 + Math.random() * 3.4) + 's';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    box.appendChild(s);
+  }
+})();
+
+(async function boot() {
+  const startParam = new URLSearchParams(location.search).get('startapp') ||
+                     (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
+  try {
+    if (tg && tg.initData) {
+      const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData } });
+      TOKEN = r.token; setState(r.state);
+    } else {
+      const demoId = getDemoId();
+      const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
+      const r = await api('/api/auth', {
+        method: 'POST',
+        body: { demo: true, demoUser: { id: demoId, username: u.username || ('demo_' + demoId), first_name: u.first_name || 'Penambang Demo' }, startParam },
+      });
+      TOKEN = r.token; setState(r.state);
+    }
+  } catch (e) {
+    MODE = 'local';
+    Local.init(getDemoId());
+    setState(Local.state());
+  }
+  if (MODE === 'local' || (STATE && STATE.demoMode)) $('demoBanner').style.display = 'block';
+  displayedBalance = 0;
+  $('loading').hidden = true;
+  showTab('beranda');
+  renderAll();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
