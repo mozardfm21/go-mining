@@ -1,0 +1,919 @@
+'use strict';
+/*
+ * Go Mining — server Mini App Telegram (airdrop mining $GOMINING)
+ * Zero dependency: hanya modul bawaan Node.js (http, crypto, fs, path) + fetch bawaan.
+ * Satu server melayani frontend statis (public/) + API JSON.
+ *
+ * Alur aplikasi: Beranda • Mining • Tambang (stasiun + alat + peti) • Pasar •
+ * Teman (komisi 5%) • Dompet (wallet, verifikasi, withdraw, riwayat).
+ * Struktur "mining + bangun stasiun" adalah pola umum aplikasi mining;
+ * tema tambang emas, nama, teks, dan visual di sini karya orisinal.
+ *
+ * Mode:
+ *  - Mode Telegram : BOT_TOKEN terisi -> initData divalidasi kriptografis.
+ *  - Mode DEMO     : BOT_TOKEN kosong -> auth demo + verifikasi bisa disimulasikan.
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+/* ============================== KONFIGURASI ============================== */
+const CONFIG = {
+  COIN: 'GOMINING',
+  // Jetton GOMINING asli di TON. INFORMATIF SAJA: app ini TIDAK pernah mint /
+  // transfer token on-chain. Reward & withdraw dibayar MANUAL oleh pemilik
+  // dari wallet-nya sendiri (lihat payouts + export CSV).
+  REWARD_TOKEN: 'EQD0laik0FgHV8aNfRhebi8GDG2rpDyKGXem0MBfya_Ew1-8',
+
+  /* --- Mining --- */
+  RATE_PER_DAY: 0.5,                 // 0,5 GOMINING per hari (sebelum boost)
+  RATE_PER_HOUR: 0.5 / 24,
+  STORAGE_CAP: 0.5,                  // storage penuh ±24 jam (sebelum boost)
+
+  /* --- Streak harian: perjalanan 30 hari (pengganti check-in lama) --- */
+  STREAK_REWARDS: [
+    0.05, 0.06, 0.08, 0.10, 0.15, 0.20, 0.30,
+    0.32, 0.35, 0.38, 0.42, 0.46, 0.50, 0.60,
+    0.64, 0.68, 0.72, 0.78, 0.84, 0.90, 1.00,
+    1.05, 1.10, 1.15, 1.22, 1.28, 1.35, 1.40, 1.45, 1.50,
+  ],
+
+  /* --- Referral: komisi 5% dari klaim mining teman TERVERIFIKASI --- */
+  COMMISSION_RATE: 0.05,
+  REFERRAL_WELCOME_BONUS: 0.1,       // undangan +0,1 bonus selamat datang
+
+  /* --- Misi (Pusat Misi) --- */
+  MISSIONS: [
+    { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman Go Mining.',            reward: 0.1,  link: 'https://t.me/',           kind: 'self', cat: 'sosial',  target: 1 },
+    { id: 'follow_x',       title: 'Follow X @woipokee1',     desc: 'Ikuti akun X resmi Go Mining.',                   reward: 0.1,  link: 'https://x.com/woipokee1', kind: 'self', cat: 'sosial',  target: 1 },
+    { id: 'verify_wallet',  title: 'Verifikasi wallet',       desc: 'Selesaikan verifikasi wallet TON kamu.',            reward: 0.1,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
+    { id: 'invite_3',       title: 'Undang 3 teman aktif',    desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 0.25, link: null,                     kind: 'auto', cat: 'tonggak', target: 3 },
+    { id: 'invite_10',      title: 'Undang 10 teman aktif',   desc: '10 teman bergabung & terverifikasi.',               reward: 1,    link: null,                      kind: 'auto', cat: 'tonggak', target: 10 },
+    { id: 'invite_25',      title: 'Undang 25 teman aktif',   desc: '25 teman bergabung & terverifikasi.',               reward: 2.5,  link: null,                      kind: 'auto', cat: 'tonggak', target: 25 },
+    { id: 'reach_level2',   title: 'Capai Level 2',           desc: 'Pegang minimal 1 GOMINING on-chain di wallet kamu.', reward: 0.2, link: null,                     kind: 'auto', cat: 'tonggak', target: 2 },
+    { id: 'first_withdraw', title: 'Withdraw pertama',        desc: 'Lakukan penarikan pertamamu (min 10).',             reward: 0.2,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
+  ],
+
+  /* --- Withdraw --- */
+  MIN_WITHDRAW: 10,
+
+  /* --- Verifikasi wallet (anti-bot) --- */
+  VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
+  VERIFY_AMOUNT_NANO: 80000000,      // tepat 0,08 GRAM/TON (nano)
+  VERIFY_AMOUNT_LABEL: '0,08 GRAM',
+
+  /* --- Upgrade stasiun (penampung poin / points sink) --- */
+  UPGRADES: {
+    pickaxe: { name: 'Beliung',        max: 20, perLevel: 0.10 }, // +10% kecepatan / level
+    storage: { name: 'Gudang',         max: 20, perLevel: 0.50 }, // +50% storage / level
+    cart:    { name: 'Kereta Tambang', max: 10, perLevel: 0.05 }, // +5% semua bonus / level
+  },
+  upgradeCost: nextLevel => Math.round(0.5 * nextLevel * 10000) / 10000,
+
+  /* --- Alat dari Peti (boost permanen, menumpuk per jumlah) --- */
+  EQUIPMENT: {
+    beliung_besi:  { name: 'Beliung Besi',   icon: '⛏️', kind: 'rate',    per: 0.02 }, // +2% kecepatan
+    lampu_tambang: { name: 'Lampu Tambang',  icon: '🔦', kind: 'bonus',   per: 0.02 }, // +2% bonus
+    kipas_lorong:  { name: 'Kipas Lorong',   icon: '🌀', kind: 'storage', per: 0.05 }, // +5% storage
+    gerobak:       { name: 'Gerobak Tambang', icon: '🛒', kind: 'storage', per: 0.05 }, // +5% storage
+  },
+  CRATE_COST: 0.5,
+  CRATE_ITEMS: ['beliung_besi', 'lampu_tambang', 'kipas_lorong', 'gerobak'],
+
+  /* --- Level dari kepemilikan GOMINING on-chain --- */
+  HOLDING_LEVELS: [0, 1, 5, 10, 25, 50, 100, 250, 500, 1000], // ambang L1..L10
+  LEVEL_BONUS_PER: 0.02,             // +2% boost mining per level di atas 1
+  LEAGUES: [                          // liga berdasarkan level
+    { name: 'Perunggu', maxLevel: 2 }, { name: 'Perak', maxLevel: 4 },
+    { name: 'Emas', maxLevel: 6 }, { name: 'Platina', maxLevel: 8 },
+    { name: 'Legenda', maxLevel: 10 },
+  ],
+};
+/* ========================================================================= */
+
+const PORT = parseInt(process.env.PORT || '8080', 10);
+const BOT_TOKEN = process.env.BOT_TOKEN || '';
+const BOT_USERNAME = process.env.BOT_USERNAME || '';
+const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
+const DEMO_MODE = !BOT_TOKEN;
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
+const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
+
+/* ------------------------------ Penyimpanan ------------------------------ */
+let db = { users: {}, sessions: {}, payouts: [], ledger: [] };
+function loadDb() {
+  try {
+    const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+    if (parsed && parsed.users && parsed.sessions) {
+      db = {
+        users: parsed.users, sessions: parsed.sessions,
+        payouts: Array.isArray(parsed.payouts) ? parsed.payouts : [],
+        ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
+      };
+    }
+  } catch (_) { /* mulai kosong */ }
+  Object.values(db.users).forEach(ensureUserDefaults);
+}
+function saveDb() {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  const tmp = DB_FILE + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
+  fs.renameSync(tmp, DB_FILE);
+}
+function ensureUserDefaults(u) {
+  if (u.tonAddress === undefined) u.tonAddress = '';
+  if (u.verified === undefined) u.verified = false;
+  if (u.verifyTx === undefined) u.verifyTx = null;
+  if (u.verifiedAt === undefined) u.verifiedAt = null;
+  if (!u.upgrades) u.upgrades = { pickaxe: 0, storage: 0, cart: 0 };
+  ['pickaxe', 'storage', 'cart'].forEach(k => { if (u.upgrades[k] === undefined) u.upgrades[k] = 0; });
+  if (!u.inventory) u.inventory = {};
+  Object.keys(CONFIG.EQUIPMENT).forEach(k => { if (u.inventory[k] === undefined) u.inventory[k] = 0; });
+  if (!u.onchain) u.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
+  if (u.streakDay === undefined) u.streakDay = 0;
+  if (u.lastStreakDate === undefined) u.lastStreakDate = null;
+  if (u.commissionEarnings === undefined) u.commissionEarnings = 0;
+  if (!u.tasksClaimed) u.tasksClaimed = {};
+  return u;
+}
+loadDb();
+
+/* --------------------------------- Util ---------------------------------- */
+const TZ = 'Asia/Jakarta';
+const dtf = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+function jakartaDate(ts) { return dtf.format(new Date(ts)); }
+function round4(n) { return Math.round(n * 10000) / 10000; }
+function addLedger(userId, type, amount, note) {
+  db.ledger.push({
+    id: 'lg_' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'),
+    userId, type, amount: round4(amount), note: note || '', createdAt: Date.now(),
+  });
+  if (db.ledger.length > 20000) db.ledger = db.ledger.slice(-20000);
+}
+function ledgerOf(userId, type, limit) {
+  return db.ledger
+    .filter(e => e.userId === userId && (!type || e.type === type))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, limit || 50);
+}
+
+/* ------------------------- Level & boost (server-side) ------------------------- */
+function holdingsLevel(user) {
+  const b = (user.onchain && user.onchain.gomining) || 0;
+  const TH = CONFIG.HOLDING_LEVELS;
+  let lvl = 1;
+  for (let i = 0; i < TH.length; i++) if (b >= TH[i]) lvl = i + 1;
+  const league = CONFIG.LEAGUES.find(l => lvl <= l.maxLevel).name;
+  const next = lvl < TH.length ? TH[lvl] : null;
+  const cur = TH[lvl - 1];
+  return {
+    level: lvl, league, balance: round4(b),
+    threshold: cur, nextThreshold: next,
+    mult: 1 + CONFIG.LEVEL_BONUS_PER * (lvl - 1),
+    progress: next ? Math.round(Math.min(1, (b - cur) / (next - cur)) * 1000) / 1000 : 1,
+  };
+}
+function equipMult(user, kind) {
+  let m = 1;
+  for (const [id, it] of Object.entries(CONFIG.EQUIPMENT)) {
+    if (it.kind === kind) m += it.per * (user.inventory[id] || 0);
+  }
+  return m;
+}
+function pickaxeMult(user) { return 1 + CONFIG.UPGRADES.pickaxe.perLevel * user.upgrades.pickaxe; }
+function storageUpgradeMult(user) { return 1 + CONFIG.UPGRADES.storage.perLevel * user.upgrades.storage; }
+function cartMult(user) { return 1 + CONFIG.UPGRADES.cart.perLevel * user.upgrades.cart; }
+function effRate(user) { return CONFIG.RATE_PER_HOUR * pickaxeMult(user) * equipMult(user, 'rate') * holdingsLevel(user).mult; }
+function effCap(user) { return CONFIG.STORAGE_CAP * storageUpgradeMult(user) * equipMult(user, 'storage'); }
+function bonusMult(user) { return cartMult(user) * equipMult(user, 'bonus'); }
+
+function accrued(user, now) {
+  if (!user.miningStartedAt) return 0;
+  const hours = (now - user.miningStartedAt) / 3600000;
+  if (hours <= 0) return 0;
+  return Math.min(effCap(user), hours * effRate(user));
+}
+function referralsOf(userId) { return Object.values(db.users).filter(u => u.referredBy === String(userId)); }
+function activeFriendsOf(userId) { return referralsOf(userId).filter(u => u.verified); }
+function verifyCommentFor(user) { return 'GM-' + user.id; }
+
+function createUser(tgUser, startParam) {
+  const id = String(tgUser.id);
+  const now = Date.now();
+  const user = ensureUserDefaults({
+    id,
+    username: tgUser.username || '',
+    firstName: tgUser.first_name || tgUser.firstName || '',
+    joinedAt: now, lastActiveAt: now,
+    balance: 0, totalMined: 0, miningStartedAt: null,
+    referredBy: null, commissionEarnings: 0,
+    tonAddress: '', verified: false, verifyTx: null, verifiedAt: null,
+    upgrades: { pickaxe: 0, storage: 0, cart: 0 },
+    inventory: {}, onchain: { gomining: 0, gram: null, fetchedAt: 0 },
+    streakDay: 0, lastStreakDate: null, tasksClaimed: {},
+  });
+  if (startParam && typeof startParam === 'string' && startParam.startsWith('ref_')) {
+    const inviterId = startParam.slice(4);
+    if (inviterId && inviterId !== id && db.users[inviterId]) {
+      user.referredBy = inviterId;
+      user.balance += CONFIG.REFERRAL_WELCOME_BONUS;
+      addLedger(id, 'sambutan', CONFIG.REFERRAL_WELCOME_BONUS, 'Bonus selamat datang dari undangan teman');
+    }
+  }
+  db.users[id] = user;
+  return user;
+}
+function getOrCreateUser(tgUser, startParam) {
+  const id = String(tgUser.id);
+  let user = db.users[id];
+  if (!user) user = createUser(tgUser, startParam);
+  else {
+    ensureUserDefaults(user);
+    if (tgUser.username) user.username = tgUser.username;
+    if (tgUser.first_name || tgUser.firstName) user.firstName = tgUser.first_name || tgUser.firstName;
+  }
+  user.lastActiveAt = Date.now();
+  return user;
+}
+
+/* ------------------------- Validasi initData Telegram ------------------------- */
+function validateInitData(initData) {
+  const params = new URLSearchParams(initData);
+  const hash = params.get('hash');
+  if (!hash) return null;
+  params.delete('hash');
+  const dataCheckString = [...params.entries()]
+    .sort((a, b) => (a[0] < b[0] ? -1 : 1))
+    .map(([k, v]) => `${k}=${v}`)
+    .join('\n');
+  const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+  const calc = crypto.createHmac('sha256', secret).update(dataCheckString).digest('hex');
+  const a = Buffer.from(calc, 'utf8');
+  const b = Buffer.from(hash, 'utf8');
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  const authDate = parseInt(params.get('auth_date') || '0', 10);
+  if (!authDate || (Date.now() / 1000 - authDate) > 86400) return null;
+  let user = null;
+  try { user = JSON.parse(params.get('user') || 'null'); } catch (_) {}
+  if (!user || user.id == null) return null;
+  return { user, startParam: params.get('start_param') || null };
+}
+
+/* --------------------------------- TON ----------------------------------- */
+function isValidTonAddress(addr) {
+  if (typeof addr !== 'string') return false;
+  const s = addr.trim();
+  if (/^(EQ|UQ)[A-Za-z0-9_-]{46}$/.test(s)) return true;
+  if (/^-?\d+:[0-9a-fA-F]{64}$/.test(s)) return true;
+  return false;
+}
+function tonToRaw(addr) {
+  if (typeof addr !== 'string') return null;
+  const s = addr.trim();
+  const m = s.match(/^(-?\d+):([0-9a-fA-F]{64})$/);
+  if (m) return m[1] + ':' + m[2].toLowerCase();
+  try {
+    const buf = Buffer.from(s.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+    if (buf.length !== 36) return null;
+    const wc = buf[1] === 0xff ? '-1' : String(buf[1]);
+    return wc + ':' + buf.subarray(2, 34).toString('hex');
+  } catch (_) { return null; }
+}
+async function fetchJson(url, timeoutMs) {
+  const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs || 5000) });
+  return r;
+}
+// Segarkan saldo on-chain (GOMINING + GRAM) dari tonapi, maks tiap 60 detik.
+// Kegagalan jaringan -> pakai data terakhir yang diketahui (tidak pernah mengarang).
+async function refreshOnchain(user) {
+  if (DEMO_MODE || !user.tonAddress) return;
+  const now = Date.now();
+  if (user.onchain && user.onchain.fetchedAt && now - user.onchain.fetchedAt < 60000) return;
+  const raw = tonToRaw(user.tonAddress);
+  if (!raw) return;
+  try {
+    const [jr, ar] = await Promise.all([
+      fetchJson(`https://tonapi.io/v2/accounts/${raw}/jettons/${encodeURIComponent(CONFIG.REWARD_TOKEN)}/balance`, 4000).catch(() => null),
+      fetchJson(`https://tonapi.io/v2/accounts/${raw}`, 4000).catch(() => null),
+    ]);
+    let gomi = user.onchain.gomining || 0;
+    let gram = user.onchain.gram;
+    if (jr && jr.ok) { const j = await jr.json().catch(() => null); if (j && j.balance != null) gomi = parseInt(j.balance, 10) / 1e9; }
+    else if (jr && jr.status === 404) gomi = 0;
+    if (ar && ar.ok) { const a = await ar.json().catch(() => null); if (a && a.balance != null) gram = parseInt(a.balance, 10) / 1e9; }
+    user.onchain = {
+      gomining: Math.round(gomi * 1e6) / 1e6,
+      gram: gram == null ? null : Math.round(gram * 1e6) / 1e6,
+      fetchedAt: now,
+    };
+  } catch (_) { /* pakai data terakhir */ }
+}
+// Cari transfer verifikasi masuk ke VERIFY_WALLET. 'retry' = jangan pernah auto-approve.
+async function checkVerificationOnChain(user) {
+  const code = verifyCommentFor(user);
+  const myRaw = tonToRaw(user.tonAddress);
+  if (!myRaw) return { status: 'notfound' };
+  let resp;
+  try {
+    resp = await fetchJson(`https://tonapi.io/v2/accounts/${encodeURIComponent(CONFIG.VERIFY_WALLET)}/events?limit=50`, 6000);
+  } catch (_) { return { status: 'retry' }; }
+  if (!resp || !resp.ok) return { status: 'retry' };
+  let data = null;
+  try { data = await resp.json(); } catch (_) { return { status: 'retry' }; }
+  if (!data || !Array.isArray(data.events)) return { status: 'retry' };
+  for (const ev of data.events) {
+    for (const a of (ev.actions || [])) {
+      if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
+      const t = a.TonTransfer || {};
+      if (parseInt(t.amount || '0', 10) < CONFIG.VERIFY_AMOUNT_NANO) continue;
+      if (String(t.comment || '').trim() !== code) continue;
+      const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
+      if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
+    }
+  }
+  return { status: 'notfound' };
+}
+
+/* --------------------------------- Pasar --------------------------------- */
+let marketCache = { at: 0, data: null };
+async function getMarket() {
+  if (marketCache.data && Date.now() - marketCache.at < 60000) return marketCache.data;
+  try {
+    const r = await fetchJson(`https://api.dexscreener.com/latest/dex/tokens/${CONFIG.REWARD_TOKEN}`, 5000);
+    if (!r.ok) throw new Error('dex');
+    const j = await r.json();
+    const pairs = (j.pairs || []).filter(p => p.chainId === 'ton');
+    if (!pairs.length) throw new Error('nopair');
+    pairs.sort((a, b) => ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0));
+    const p = pairs[0];
+    const data = {
+      ok: true,
+      priceUsd: p.priceUsd || null,
+      priceNative: p.priceNative || null,
+      change24h: p.priceChange ? p.priceChange.h24 : null,
+      liquidityUsd: p.liquidity ? p.liquidity.usd : null,
+      volume24h: p.volume ? p.volume.h24 : null,
+      pairLabel: ((p.baseToken && p.baseToken.symbol) || 'GOMINING') + '/' + ((p.quoteToken && p.quoteToken.symbol) || 'TON'),
+      dexUrl: p.url || null,
+      fetchedAt: Date.now(),
+    };
+    marketCache = { at: Date.now(), data };
+    return data;
+  } catch (_) {
+    if (marketCache.data) return { ...marketCache.data, stale: true };
+    return { ok: false, error: 'Harga pasar belum bisa dimuat. Coba lagi sebentar ya.' };
+  }
+}
+
+/* ------------------------------- State API -------------------------------- */
+function inviteLinkFor(user) {
+  const uname = BOT_USERNAME || 'GoMiningBot';
+  return `https://t.me/${uname}/app?startapp=ref_${user.id}`;
+}
+function streakNext(user, now) {
+  const today = jakartaDate(now);
+  if (user.lastStreakDate === today) return { claimedToday: true, nextDay: user.streakDay };
+  const yesterday = jakartaDate(now - 86400000);
+  const nextDay = user.lastStreakDate === yesterday ? (user.streakDay >= 30 ? 1 : user.streakDay + 1) : 1;
+  return { claimedToday: false, nextDay };
+}
+function missionProgress(user, m) {
+  if (m.kind === 'self') return user.tasksClaimed[m.id] ? 1 : 0;
+  switch (m.id) {
+    case 'verify_wallet': return user.verified ? 1 : 0;
+    case 'invite_3': case 'invite_10': case 'invite_25': return activeFriendsOf(user.id).length;
+    case 'reach_level2': return holdingsLevel(user).level;
+    case 'first_withdraw': return db.payouts.some(p => p.userId === user.id) ? 1 : 0;
+    default: return 0;
+  }
+}
+function missionState(user, m) {
+  const progress = missionProgress(user, m);
+  const claimed = !!user.tasksClaimed[m.id];
+  const canClaim = !claimed && (m.kind === 'self' || progress >= m.target);
+  return {
+    id: m.id, title: m.title, desc: m.desc, reward: round4(m.reward * bonusMult(user)), baseReward: m.reward,
+    link: m.link, cat: m.cat, progress: Math.min(progress, m.target), target: m.target, claimed, canClaim,
+  };
+}
+function upgradeState(user, type) {
+  const def = CONFIG.UPGRADES[type];
+  const level = user.upgrades[type];
+  return { type, name: def.name, level, max: def.max, nextCost: level >= def.max ? null : CONFIG.upgradeCost(level + 1) };
+}
+function buildState(user) {
+  const now = Date.now();
+  const lvl = holdingsLevel(user);
+  const cap = effCap(user);
+  const rate = effRate(user);
+  const storage = accrued(user, now);
+  const streak = streakNext(user, now);
+  const missions = CONFIG.MISSIONS.map(m => missionState(user, m));
+  const claimableCount = missions.filter(m => m.canClaim).length;
+  const refs = referralsOf(user.id);
+  const myPayouts = db.payouts
+    .filter(p => p.userId === user.id)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 10)
+    .map(p => ({ id: p.id, amount: p.amount, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt }));
+  const notices = [];
+  notices.push({ kind: 'info', text: 'Selamat datang di Go Mining! Tambang poin, bangun stasiunmu, dan kumpulkan GOMINING.' });
+  if (!user.verified) notices.push({ kind: 'verify', text: 'Wallet kamu belum terverifikasi — verifikasi dulu di tab Dompet untuk mulai mining.' });
+  const pendingPo = db.payouts.find(p => p.userId === user.id && p.status === 'pending');
+  if (pendingPo) notices.push({ kind: 'payout', text: 'Penarikan ' + pendingPo.amount + ' $GOMINING sedang menunggu pembayaran dari pemilik.' });
+  if (!streak.claimedToday) notices.push({ kind: 'streak', text: 'Hadiah streak hari ke-' + streak.nextDay + ' menunggu diklaim di Beranda.' });
+  if (claimableCount > 0) notices.push({ kind: 'misi', text: 'Ada ' + claimableCount + ' misi yang siap diklaim di Pusat Misi.' });
+  return {
+    coin: CONFIG.COIN,
+    serverNow: now,
+    demoMode: DEMO_MODE,
+    user: { id: user.id, username: user.username, firstName: user.firstName, joinedAt: user.joinedAt },
+    balance: round4(user.balance),
+    totalMined: round4(user.totalMined),
+    level: lvl,
+    boosts: {
+      basePerDay: CONFIG.RATE_PER_DAY,
+      ratePerHour: rate, ratePerDay: round4(rate * 24),
+      pickaxeMult: Math.round(pickaxeMult(user) * 1000) / 1000,
+      equipRateMult: Math.round(equipMult(user, 'rate') * 1000) / 1000,
+      levelMult: Math.round(lvl.mult * 1000) / 1000,
+      bonusMult: Math.round(bonusMult(user) * 1000) / 1000,
+      storageMult: Math.round(storageUpgradeMult(user) * equipMult(user, 'storage') * 1000) / 1000,
+    },
+    storage: round4(storage),
+    storageCap: round4(cap),
+    mining: !!user.miningStartedAt,
+    miningStartedAt: user.miningStartedAt,
+    storageFull: storage >= cap,
+    miningStatus: !user.miningStartedAt ? 'belum' : (storage >= cap ? 'penuh' : 'aktif'),
+    wallet: {
+      address: user.tonAddress || '',
+      connected: !!user.tonAddress,
+      gomining: round4((user.onchain && user.onchain.gomining) || 0),
+      gram: user.onchain && user.onchain.gram != null ? Math.round(user.onchain.gram * 1e6) / 1e6 : null,
+      fetchedAt: (user.onchain && user.onchain.fetchedAt) || 0,
+    },
+    verified: !!user.verified,
+    verifiedAt: user.verifiedAt,
+    verifyTx: user.verifyTx,
+    verifyWallet: CONFIG.VERIFY_WALLET,
+    verifyAmountLabel: CONFIG.VERIFY_AMOUNT_LABEL,
+    verifyComment: verifyCommentFor(user),
+    streak: {
+      day: user.streakDay,
+      nextDay: streak.nextDay,
+      claimedToday: streak.claimedToday,
+      nextReward: streak.claimedToday ? 0 : round4(CONFIG.STREAK_REWARDS[streak.nextDay - 1] * bonusMult(user)),
+      rewards: CONFIG.STREAK_REWARDS,
+    },
+    tasks: missions,
+    claimableCount,
+    upgrades: { pickaxe: upgradeState(user, 'pickaxe'), storage: upgradeState(user, 'storage'), cart: upgradeState(user, 'cart') },
+    inventory: Object.entries(CONFIG.EQUIPMENT).map(([id, it]) => ({
+      id, name: it.name, icon: it.icon, kind: it.kind, per: it.per, count: user.inventory[id] || 0,
+    })),
+    equipCount: Object.values(user.inventory).reduce((s, n) => s + n, 0),
+    crateCost: CONFIG.CRATE_COST,
+    referralsCount: refs.length,
+    activeFriends: refs.filter(u => u.verified).length,
+    commissionEarnings: round4(user.commissionEarnings),
+    commissionRate: CONFIG.COMMISSION_RATE,
+    inviteLink: inviteLinkFor(user),
+    minWithdraw: CONFIG.MIN_WITHDRAW,
+    payouts: myPayouts,
+    notices,
+    totalUsers: Object.keys(db.users).length,
+  };
+}
+function publicUser(u, meId) {
+  return {
+    id: u.id, username: u.username, firstName: u.firstName,
+    balance: round4(u.balance), totalMined: round4(u.totalMined),
+    isMe: String(u.id) === String(meId), joinedAt: u.joinedAt,
+  };
+}
+function payoutPublic(p) {
+  const u = db.users[p.userId];
+  return {
+    id: p.id, userId: p.userId,
+    username: u ? u.username : p.username || '', firstName: u ? u.firstName : '',
+    amount: p.amount, tonAddress: p.tonAddress,
+    status: p.status, createdAt: p.createdAt, paidAt: p.paidAt,
+  };
+}
+
+/* --------------------------------- HTTP ----------------------------------- */
+function sendJson(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', chunk => {
+      data += chunk;
+      if (data.length > 1_000_000) { reject(new Error('Body terlalu besar')); req.destroy(); }
+    });
+    req.on('end', () => {
+      if (!data) return resolve({});
+      try { resolve(JSON.parse(data)); } catch (_) { reject(new Error('JSON tidak valid')); }
+    });
+    req.on('error', reject);
+  });
+}
+function authUser(req) {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7) : '';
+  const sess = token && db.sessions[token];
+  if (!sess) return null;
+  const u = db.users[sess.userId];
+  return u ? ensureUserDefaults(u) : null;
+}
+function requireAdmin(req, res) {
+  const user = authUser(req);
+  if (!user) { sendJson(res, 401, { error: 'Belum login.' }); return null; }
+  if (!ADMIN_TG_ID || String(user.id) !== String(ADMIN_TG_ID)) {
+    sendJson(res, 403, { error: 'Khusus pemilik.' });
+    return null;
+  }
+  return user;
+}
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
+function serveStatic(req, res, pathname) {
+  const rel = pathname === '/' ? '/index.html' : pathname;
+  const file = path.normalize(path.join(PUBLIC_DIR, rel));
+  if (!file.startsWith(PUBLIC_DIR)) { res.writeHead(403); return res.end('Forbidden'); }
+  fs.readFile(file, (err, buf) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Tidak ditemukan'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    res.end(buf);
+  });
+}
+
+async function handleApi(req, res, pathname) {
+  /* ---- POST /api/auth ---- */
+  if (req.method === 'POST' && pathname === '/api/auth') {
+    const body = await readBody(req);
+    let tgUser = null, startParam = null;
+    if (body && body.demo === true) {
+      if (!DEMO_MODE) return sendJson(res, 403, { error: 'Mode demo nonaktif (BOT_TOKEN terisi).' });
+      const d = body.demoUser || {};
+      if (d.id == null) return sendJson(res, 400, { error: 'demoUser.id wajib diisi.' });
+      tgUser = { id: d.id, username: d.username || 'demo', first_name: d.first_name || d.firstName || 'Demo' };
+      startParam = body.startParam || null;
+    } else if (body && typeof body.initData === 'string' && body.initData) {
+      if (DEMO_MODE) return sendJson(res, 400, { error: 'Server mode demo: BOT_TOKEN belum diisi.' });
+      const v = validateInitData(body.initData);
+      if (!v) return sendJson(res, 401, { error: 'initData tidak valid / kedaluwarsa.' });
+      tgUser = v.user;
+      startParam = v.startParam;
+    } else {
+      return sendJson(res, 400, { error: 'Kirim initData (Telegram) atau {demo:true} (demo).' });
+    }
+    const user = getOrCreateUser(tgUser, startParam);
+    await refreshOnchain(user);
+    const token = crypto.randomBytes(24).toString('hex');
+    db.sessions[token] = { userId: user.id, createdAt: Date.now() };
+    saveDb();
+    return sendJson(res, 200, { token, state: buildState(user) });
+  }
+
+  const user = authUser(req);
+  if (!user) return sendJson(res, 401, { error: 'Sesi tidak valid. Silakan login ulang.' });
+  user.lastActiveAt = Date.now();
+
+  if (req.method === 'GET' && pathname === '/api/state') {
+    await refreshOnchain(user);
+    saveDb();
+    return sendJson(res, 200, { state: buildState(user) });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/market') {
+    return sendJson(res, 200, await getMarket());
+  }
+
+  if (req.method === 'GET' && pathname === '/api/history') {
+    return sendJson(res, 200, { entries: ledgerOf(user.id, null, 50) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/wallet') {
+    const body = await readBody(req);
+    const addr = (body && typeof body.address === 'string') ? body.address.trim() : '';
+    if (addr && !isValidTonAddress(addr)) {
+      return sendJson(res, 400, { error: 'Format alamat TON tidak dikenal. Gunakan alamat EQ…/UQ… (48 karakter) atau format raw 0:…', state: buildState(user) });
+    }
+    user.tonAddress = addr;
+    user.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
+    await refreshOnchain(user);
+    saveDb();
+    return sendJson(res, 200, { ok: true, tonAddress: user.tonAddress, state: buildState(user) });
+  }
+
+  /* ---- Verifikasi ---- */
+  if (req.method === 'POST' && pathname === '/api/verify/check') {
+    if (user.verified) return sendJson(res, 200, { ok: true, verified: true, state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON kamu dulu sebelum cek verifikasi.', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol "Simulasi Verifikasi" ya.', state: buildState(user) });
+    const r = await checkVerificationOnChain(user);
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'found') {
+      user.verified = true;
+      user.verifyTx = r.tx;
+      user.verifiedAt = Date.now();
+      saveDb();
+      return sendJson(res, 200, { ok: true, verified: true, tx: r.tx, state: buildState(user) });
+    }
+    return sendJson(res, 200, { ok: false, verified: false, message: 'Transfer verifikasi belum ditemukan. Pastikan kamu mengirim tepat ' + CONFIG.VERIFY_AMOUNT_LABEL + ' dari wallet yang kamu simpan, dengan komentar ' + verifyCommentFor(user) + ', lalu tunggu ±1 menit dan coba lagi.', state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/verify/simulate') {
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi verifikasi hanya tersedia di mode demo.' });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON kamu dulu sebelum verifikasi.', state: buildState(user) });
+    user.verified = true;
+    user.verifyTx = 'demo-simulasi';
+    user.verifiedAt = Date.now();
+    saveDb();
+    return sendJson(res, 200, { ok: true, verified: true, simulated: true, state: buildState(user) });
+  }
+
+  /* ---- Mining (wajib terverifikasi) ---- */
+  if (req.method === 'POST' && pathname === '/api/mining/start') {
+    if (!user.verified) {
+      return sendJson(res, 403, { error: 'Akun belum terverifikasi. Simpan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', state: buildState(user) });
+    }
+    if (user.miningStartedAt) return sendJson(res, 400, { error: 'Mining sudah berjalan.', state: buildState(user) });
+    user.miningStartedAt = Date.now();
+    saveDb();
+    return sendJson(res, 200, { ok: true, state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/mining/claim') {
+    const now = Date.now();
+    const amount = accrued(user, now);
+    if (!user.miningStartedAt || amount <= 0) {
+      return sendJson(res, 400, { error: 'Belum ada hasil mining untuk diklaim.', state: buildState(user) });
+    }
+    const credited = round4(amount);
+    user.balance += credited;
+    user.totalMined += credited;
+    addLedger(user.id, 'mining', credited, 'Klaim hasil mining');
+    user.miningStartedAt = amount >= effCap(user) ? null : now;
+    // Komisi 5% untuk pengundang, dari klaim teman yang TERVERIFIKASI.
+    if (user.verified && user.referredBy) {
+      const inviter = db.users[user.referredBy];
+      if (inviter) {
+        ensureUserDefaults(inviter);
+        const comm = round4(credited * CONFIG.COMMISSION_RATE);
+        if (comm > 0) {
+          inviter.balance += comm;
+          inviter.commissionEarnings += comm;
+          addLedger(inviter.id, 'komisi', comm, 'Komisi 5% dari klaim ' + (user.firstName || user.username || ('ID ' + user.id)));
+        }
+      }
+    }
+    saveDb();
+    return sendJson(res, 200, { ok: true, claimed: credited, state: buildState(user) });
+  }
+
+  /* ---- Streak harian (perjalanan 30 hari) ---- */
+  if (req.method === 'POST' && pathname === '/api/streak/claim') {
+    const now = Date.now();
+    const info = streakNext(user, now);
+    if (info.claimedToday) {
+      return sendJson(res, 400, { error: 'Hadiah streak hari ini sudah diklaim. Besok lagi ya!', state: buildState(user) });
+    }
+    const reward = round4(CONFIG.STREAK_REWARDS[info.nextDay - 1] * bonusMult(user));
+    user.streakDay = info.nextDay;
+    user.lastStreakDate = jakartaDate(now);
+    user.balance += reward;
+    addLedger(user.id, 'streak', reward, 'Hadiah streak hari ke-' + info.nextDay);
+    saveDb();
+    return sendJson(res, 200, { ok: true, reward, day: info.nextDay, state: buildState(user) });
+  }
+
+  /* ---- Misi ---- */
+  if (req.method === 'POST' && pathname === '/api/tasks/claim') {
+    const body = await readBody(req);
+    const mission = CONFIG.MISSIONS.find(m => m.id === (body && body.taskId));
+    if (!mission) return sendJson(res, 404, { error: 'Misi tidak ditemukan.' });
+    if (user.tasksClaimed[mission.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
+    const ms = missionState(user, mission);
+    if (!ms.canClaim) return sendJson(res, 400, { error: 'Syarat misi belum terpenuhi.', state: buildState(user) });
+    const reward = round4(mission.reward * bonusMult(user));
+    user.tasksClaimed[mission.id] = Date.now();
+    user.balance += reward;
+    addLedger(user.id, 'misi', reward, 'Misi: ' + mission.title);
+    saveDb();
+    return sendJson(res, 200, { ok: true, reward, state: buildState(user) });
+  }
+
+  /* ---- Upgrade stasiun ---- */
+  if (req.method === 'POST' && pathname === '/api/upgrades/buy') {
+    const body = await readBody(req);
+    const type = body && body.type;
+    const def = CONFIG.UPGRADES[type];
+    if (!def) return sendJson(res, 400, { error: 'Jenis upgrade tidak dikenal.', state: buildState(user) });
+    const level = user.upgrades[type];
+    if (level >= def.max) return sendJson(res, 400, { error: def.name + ' sudah level maksimal.', state: buildState(user) });
+    const cost = CONFIG.upgradeCost(level + 1);
+    if (user.balance < cost) {
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Upgrade ' + def.name + ' ke level ' + (level + 1) + ' butuh ' + cost + ' $GOMINING.', state: buildState(user) });
+    }
+    user.balance = round4(user.balance - cost);
+    user.upgrades[type] = level + 1;
+    addLedger(user.id, 'upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1));
+    saveDb();
+    return sendJson(res, 200, { ok: true, type, newLevel: level + 1, cost, state: buildState(user) });
+  }
+
+  /* ---- Peti Alat ---- */
+  if (req.method === 'POST' && pathname === '/api/crates/buy') {
+    if (user.balance < CONFIG.CRATE_COST) {
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Peti Alat berharga ' + CONFIG.CRATE_COST + ' $GOMINING.', state: buildState(user) });
+    }
+    user.balance = round4(user.balance - CONFIG.CRATE_COST);
+    const itemId = CONFIG.CRATE_ITEMS[crypto.randomInt(CONFIG.CRATE_ITEMS.length)];
+    user.inventory[itemId] = (user.inventory[itemId] || 0) + 1;
+    addLedger(user.id, 'peti', -CONFIG.CRATE_COST, 'Buka Peti Alat: dapat ' + CONFIG.EQUIPMENT[itemId].name);
+    saveDb();
+    return sendJson(res, 200, { ok: true, item: { id: itemId, ...CONFIG.EQUIPMENT[itemId] }, state: buildState(user) });
+  }
+
+  /* ---- Withdraw (request — dibayar manual oleh pemilik) ---- */
+  if (req.method === 'POST' && pathname === '/api/withdraw') {
+    const body = await readBody(req);
+    const amount = round4(Number(body && body.amount));
+    if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', state: buildState(user) });
+    if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', state: buildState(user) });
+    if (amount < CONFIG.MIN_WITHDRAW) return sendJson(res, 400, { error: 'Minimal penarikan ' + CONFIG.MIN_WITHDRAW + ' $GOMINING.', state: buildState(user) });
+    if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', state: buildState(user) });
+    user.balance = round4(user.balance - amount);
+    const payout = {
+      id: 'po_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      userId: user.id, username: user.username,
+      amount, tonAddress: user.tonAddress,
+      status: 'pending', createdAt: Date.now(), paidAt: null,
+    };
+    db.payouts.push(payout);
+    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)');
+    saveDb();
+    return sendJson(res, 200, { ok: true, payout: payoutPublic(payout), state: buildState(user) });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/friends') {
+    const crew = referralsOf(user.id)
+      .sort((a, b) => b.balance - a.balance)
+      .map(u => {
+        ensureUserDefaults(u);
+        const pu = publicUser(u, user.id);
+        pu.verified = !!u.verified;
+        pu.level = holdingsLevel(u).level;
+        pu.league = holdingsLevel(u).league;
+        return pu;
+      });
+    return sendJson(res, 200, {
+      friends: crew,
+      referralsCount: crew.length,
+      activeFriends: crew.filter(f => f.verified).length,
+      commissionEarnings: round4(user.commissionEarnings),
+      commissions: ledgerOf(user.id, 'komisi', 20),
+      inviteLink: inviteLinkFor(user),
+    });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/leaderboard') {
+    const sorted = Object.values(db.users).sort((a, b) => b.balance - a.balance);
+    const rank = sorted.findIndex(u => u.id === user.id) + 1;
+    return sendJson(res, 200, {
+      top: sorted.slice(0, 50).map(u => publicUser(u, user.id)),
+      myRank: rank, myBalance: round4(user.balance), totalUsers: sorted.length,
+    });
+  }
+
+  /* ---- Admin (hanya ADMIN_TG_ID) ---- */
+  if (req.method === 'GET' && pathname === '/api/admin/users') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const users = Object.values(db.users)
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .map(u => {
+        ensureUserDefaults(u);
+        const lvl = holdingsLevel(u);
+        return {
+          id: u.id, username: u.username, firstName: u.firstName,
+          joinedAt: u.joinedAt, balance: round4(u.balance), totalMined: round4(u.totalMined),
+          referrals: referralsOf(u.id).length, commissionEarnings: round4(u.commissionEarnings),
+          tonAddress: u.tonAddress || '', verified: !!u.verified,
+          level: lvl.level, league: lvl.league, onchainGomining: lvl.balance,
+          upgrades: u.upgrades, equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
+          streakDay: u.streakDay, lastActiveAt: u.lastActiveAt,
+        };
+      });
+    const pending = db.payouts.filter(p => p.status === 'pending');
+    const totals = {
+      users: users.length,
+      verifiedUsers: users.filter(u => u.verified).length,
+      totalBalance: round4(users.reduce((s, u) => s + u.balance, 0)),
+      totalMined: round4(users.reduce((s, u) => s + u.totalMined, 0)),
+      usersWithWallet: users.filter(u => u.tonAddress).length,
+      pendingPayouts: pending.length,
+      pendingPayoutAmount: round4(pending.reduce((s, p) => s + p.amount, 0)),
+      ledgerEntries: db.ledger.length,
+      totalCommissions: round4(db.ledger.filter(e => e.type === 'komisi').reduce((s, e) => s + e.amount, 0)),
+    };
+    return sendJson(res, 200, { users, totals, payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/payouts') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const list = db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).map(payoutPublic);
+    return sendJson(res, 200, { payouts: list, pending: list.filter(p => p.status === 'pending') });
+  }
+
+  const paidMatch = pathname.match(/^\/api\/admin\/payouts\/([^/]+)\/paid$/);
+  if (req.method === 'POST' && paidMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const payout = db.payouts.find(p => p.id === paidMatch[1]);
+    if (!payout) return sendJson(res, 404, { error: 'Payout tidak ditemukan.' });
+    if (payout.status === 'paid') return sendJson(res, 400, { error: 'Payout ini sudah ditandai lunas.' });
+    payout.status = 'paid';
+    payout.paidAt = Date.now();
+    saveDb();
+    return sendJson(res, 200, { ok: true, payout: payoutPublic(payout) });
+  }
+
+  const escCsv = v => {
+    const s = String(v == null ? '' : v);
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+
+  if (req.method === 'GET' && pathname === '/api/admin/export') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = [['telegram_id', 'username', 'first_name', 'balance', 'total_mined', 'referrals', 'ton_address', 'verified', 'level', 'joined_at']];
+    Object.values(db.users)
+      .sort((a, b) => a.joinedAt - b.joinedAt)
+      .forEach(u => {
+        ensureUserDefaults(u);
+        rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
+      });
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="gomining-users.csv"' });
+    return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/export-payouts') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = [['payout_id', 'telegram_id', 'username', 'amount', 'ton_address', 'status', 'created_at', 'paid_at']];
+    db.payouts.slice().sort((a, b) => a.createdAt - b.createdAt).forEach(p => {
+      rows.push([p.id, p.userId, p.username || '', p.amount, p.tonAddress, p.status, new Date(p.createdAt).toISOString(), p.paidAt ? new Date(p.paidAt).toISOString() : '']);
+    });
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="gomining-payouts.csv"' });
+    return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/ledger') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const uid = new URL(req.url, 'http://localhost').searchParams.get('user');
+    const entries = db.ledger
+      .filter(e => !uid || e.userId === uid)
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .slice(0, 200);
+    return sendJson(res, 200, { entries });
+  }
+
+  return sendJson(res, 404, { error: 'Endpoint tidak ditemukan.' });
+}
+
+const server = http.createServer((req, res) => {
+  const url = new URL(req.url, 'http://localhost');
+  const pathname = url.pathname;
+  if (pathname.startsWith('/api/')) {
+    handleApi(req, res, pathname).catch(err => {
+      console.error('API error:', err);
+      if (!res.headersSent) sendJson(res, 500, { error: 'Kesalahan server.' });
+    });
+  } else if (req.method === 'GET') {
+    serveStatic(req, res, pathname);
+  } else {
+    res.writeHead(405); res.end('Method Not Allowed');
+  }
+});
+
+server.listen(PORT, () => {
+  console.log(`⛏️  Go Mining ($${CONFIG.COIN}) jalan di http://localhost:${PORT}`);
+  console.log(`   Ekonomi: ${CONFIG.RATE_PER_DAY} $GOMINING/hari • storage ${CONFIG.STORAGE_CAP} • komisi referral ${CONFIG.COMMISSION_RATE * 100}% • min withdraw ${CONFIG.MIN_WITHDRAW}`);
+  console.log(`   Wallet verifikasi: ${CONFIG.VERIFY_WALLET} (transfer ${CONFIG.VERIFY_AMOUNT_LABEL})`);
+  if (DEMO_MODE) {
+    console.log('⚠️  DEMO MODE: BOT_TOKEN belum diisi — /api/auth menerima user demo & verifikasi bisa disimulasikan.');
+  } else {
+    console.log(`Mode Telegram aktif. Bot: @${BOT_USERNAME || '(BOT_USERNAME belum diisi)'}`);
+  }
+  console.log(`Reward token (informatif): ${CONFIG.REWARD_TOKEN}`);
+});
