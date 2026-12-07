@@ -79,18 +79,18 @@ async function handleMessage(msg) {
     if (payload && appUrl) {
       appUrl += (appUrl.includes('?') ? '&' : '?') + 'startapp=' + encodeURIComponent(payload);
     }
-    const name = from.first_name || 'Penambang';
+    const name = from.first_name || 'Miner';
     await tg('sendMessage', {
       chat_id: chatId,
       text:
-        `⛏️ Halo ${name}, selamat datang di *Go Mining*!\n\n` +
-        `Tambang poin $GOMINING tiap hari (0,5/hari), bangun stasiun tambangmu, ` +
-        `selesaikan tugas, undang teman, dan naik peringkat.\n\n` +
-        `🔐 Sebelum mining, kamu perlu verifikasi wallet TON (sekali saja, anti-bot): ` +
-        `simpan alamat wallet kamu di aplikasi, lalu ikuti petunjuk verifikasinya di sana.\n\nTekan tombol di bawah untuk mulai 👇`,
+        `⛏️ Hello ${name}, welcome to *Go Mining*!\n\n` +
+        `Mine $GOMINING points every day (0.5/day), build your mining station, ` +
+        `complete tasks, invite friends, and climb the ranks.\n\n` +
+        `🔐 Before mining, you need to verify your TON wallet (one time only, anti-bot): ` +
+        `save your wallet address in the app, then follow the verification steps there.\n\nTap the button below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {
-        inline_keyboard: [[{ text: '⛏️ Buka Go Mining', web_app: { url: appUrl } }]],
+        inline_keyboard: [[{ text: '⛏️ Open Go Mining', web_app: { url: appUrl } }]],
       },
     });
     return;
@@ -98,19 +98,19 @@ async function handleMessage(msg) {
 
   if (cmd === '/stats') {
     if (!ADMIN_TG_ID || String(from.id) !== String(ADMIN_TG_ID)) {
-      await tg('sendMessage', { chat_id: chatId, text: 'Perintah ini khusus pemilik.' });
+      await tg('sendMessage', { chat_id: chatId, text: 'This command is for the owner only.' });
       return;
     }
     const s = readStats();
     await tg('sendMessage', {
       chat_id: chatId,
       text:
-        `📊 *Statistik Go Mining*\n\n` +
-        `👥 Total user: ${s.users} (${s.verified} terverifikasi)\n` +
-        `⛏️ Total ditambang: ${s.totalMined} $GOMINING\n` +
-        `💰 Total saldo beredar: ${s.totalBalance} $GOMINING\n` +
-        `👛 User yang sudah simpan wallet TON: ${s.withWallet}\n` +
-        `💸 Payout menunggu dibayar: ${s.pendingPayouts} (${s.pendingAmount} $GOMINING)`,
+        `📊 *Go Mining Statistics*\n\n` +
+        `👥 Total users: ${s.users} (${s.verified} verified)\n` +
+        `⛏️ Total mined: ${s.totalMined} $GOMINING\n` +
+        `💰 Total balance in circulation: ${s.totalBalance} $GOMINING\n` +
+        `👛 Users with a saved TON wallet: ${s.withWallet}\n` +
+        `💸 Payouts waiting to be paid: ${s.pendingPayouts} (${s.pendingAmount} $GOMINING)`,
       parse_mode: 'Markdown',
     });
     return;
@@ -119,7 +119,7 @@ async function handleMessage(msg) {
   if (cmd === '/help') {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: '⛏️ *Go Mining*\n\n/start — buka aplikasi mining\n/stats — statistik (khusus pemilik)\n/help — bantuan ini',
+      text: '⛏️ *Go Mining*\n\n/start — open the mining app\n/stats — statistics (owner only)\n/help — this help',
       parse_mode: 'Markdown',
     });
   }

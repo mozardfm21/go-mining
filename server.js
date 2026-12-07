@@ -46,7 +46,6 @@ const CONFIG = {
   /* --- Misi (Pusat Misi) --- */
   MISSIONS: [
     { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman Go Mining.',            reward: 0.1,  link: 'https://t.me/',           kind: 'self', cat: 'sosial',  target: 1 },
-    { id: 'follow_x',       title: 'Follow X @woipokee1',     desc: 'Ikuti akun X resmi Go Mining.',                   reward: 0.1,  link: 'https://x.com/woipokee1', kind: 'self', cat: 'sosial',  target: 1 },
     { id: 'verify_wallet',  title: 'Verifikasi wallet',       desc: 'Selesaikan verifikasi wallet TON kamu.',            reward: 0.1,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
     { id: 'invite_3',       title: 'Undang 3 teman aktif',    desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 0.25, link: null,                     kind: 'auto', cat: 'tonggak', target: 3 },
     { id: 'invite_10',      title: 'Undang 10 teman aktif',   desc: '10 teman bergabung & terverifikasi.',               reward: 1,    link: null,                      kind: 'auto', cat: 'tonggak', target: 10 },
@@ -60,8 +59,8 @@ const CONFIG = {
 
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
-  VERIFY_AMOUNT_NANO: 80000000,      // tepat 0,08 GRAM/TON (nano)
-  VERIFY_AMOUNT_LABEL: '0,08 GRAM',
+  VERIFY_AMOUNT_NANO: 100000000,     // tepat 0,1 GRAM/TON (nano)
+  VERIFY_AMOUNT_LABEL: '0,1 GRAM',
 
   /* --- Upgrade stasiun (penampung poin / points sink) --- */
   UPGRADES: {
@@ -96,6 +95,7 @@ const PORT = parseInt(process.env.PORT || '8080', 10);
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const BOT_USERNAME = process.env.BOT_USERNAME || '';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
+const CHANNEL_ID = process.env.CHANNEL_ID || ''; // @username atau -100... — misi join_channel disembunyikan bila kosong
 const DEMO_MODE = !BOT_TOKEN;
 const DATA_DIR = path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
@@ -389,13 +389,36 @@ function missionProgress(user, m) {
     default: return 0;
   }
 }
+/* Misi join_channel hanya ditawarkan bila CHANNEL_ID terisi (bisa diverifikasi). */
+function visibleMissions() {
+  return CONFIG.MISSIONS.filter(m => m.id !== 'join_channel' || !!CHANNEL_ID);
+}
+function missionLink(m) {
+  if (m.id === 'join_channel' && CHANNEL_ID.startsWith('@')) return 'https://t.me/' + CHANNEL_ID.slice(1);
+  return m.link;
+}
+/* Cek keanggotaan channel Telegram via Bot API. true=anggota, false=bukan, null=gagal cek.
+   Catatan: bot harus jadi admin channel agar getChatMember andal. */
+async function checkChannelMembership(userId) {
+  if (!BOT_TOKEN || !CHANNEL_ID) return null;
+  try {
+    const url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/getChatMember?chat_id=' + encodeURIComponent(CHANNEL_ID) + '&user_id=' + encodeURIComponent(userId);
+    const r = await fetch(url);
+    const j = await r.json().catch(() => ({}));
+    if (!j.ok || !j.result) return null;
+    const st = j.result.status;
+    if (st === 'creator' || st === 'administrator' || st === 'member') return true;
+    if (st === 'restricted') return j.result.is_member === true;
+    return false;
+  } catch (e) { return null; }
+}
 function missionState(user, m) {
   const progress = missionProgress(user, m);
   const claimed = !!user.tasksClaimed[m.id];
   const canClaim = !claimed && (m.kind === 'self' || progress >= m.target);
   return {
     id: m.id, title: m.title, desc: m.desc, reward: round4(m.reward * bonusMult(user)), baseReward: m.reward,
-    link: m.link, cat: m.cat, progress: Math.min(progress, m.target), target: m.target, claimed, canClaim,
+    link: missionLink(m), cat: m.cat, progress: Math.min(progress, m.target), target: m.target, claimed, canClaim,
   };
 }
 function upgradeState(user, type) {
@@ -410,7 +433,7 @@ function buildState(user) {
   const rate = effRate(user);
   const storage = accrued(user, now);
   const streak = streakNext(user, now);
-  const missions = CONFIG.MISSIONS.map(m => missionState(user, m));
+  const missions = visibleMissions().map(m => missionState(user, m));
   const claimableCount = missions.filter(m => m.canClaim).length;
   const refs = referralsOf(user.id);
   const myPayouts = db.payouts
@@ -701,6 +724,12 @@ async function handleApi(req, res, pathname) {
     if (user.tasksClaimed[mission.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
     const ms = missionState(user, mission);
     if (!ms.canClaim) return sendJson(res, 400, { error: 'Syarat misi belum terpenuhi.', state: buildState(user) });
+    if (mission.id === 'join_channel') {
+      if (!CHANNEL_ID) return sendJson(res, 400, { error: 'Misi channel belum dikonfigurasi.', code: 'CHANNEL_NOT_CONFIGURED', state: buildState(user) });
+      const member = await checkChannelMembership(user.id);
+      if (member === null) return sendJson(res, 503, { error: 'Pemeriksaan keanggotaan channel gagal. Coba lagi nanti.', code: 'CHANNEL_CHECK_FAILED', state: buildState(user) });
+      if (!member) return sendJson(res, 400, { error: 'Kamu belum bergabung di channel Telegram Go Mining. Gabung dulu, lalu klaim lagi.', code: 'NOT_CHANNEL_MEMBER', state: buildState(user) });
+    }
     const reward = round4(mission.reward * bonusMult(user));
     user.tasksClaimed[mission.id] = Date.now();
     user.balance += reward;
