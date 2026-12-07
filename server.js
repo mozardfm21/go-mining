@@ -535,6 +535,7 @@ function buildState(user) {
     payouts: myPayouts,
     notices,
     totalUsers: Object.keys(db.users).length,
+    isAdmin: !!ADMIN_TG_ID && String(user.id) === String(ADMIN_TG_ID),
   };
 }
 function publicUser(u, meId) {
@@ -825,6 +826,15 @@ async function handleApi(req, res, pathname) {
     db.payouts.push(payout);
     addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)');
     saveDb();
+    if (ADMIN_TG_ID) {
+      const who = user.username ? '@' + user.username : (user.firstName || 'User');
+      notifyTelegram(ADMIN_TG_ID,
+        '💸 Withdrawal request baru!\n' +
+        'User: ' + who + ' (' + user.id + ')\n' +
+        'Jumlah: ' + amount + ' $GOMINING\n' +
+        'Wallet: ' + user.tonAddress + '\n' +
+        'Bayar manual dari wallet payout, lalu tandai lunas di Panel Owner dalam aplikasi.');
+    }
     return sendJson(res, 200, { ok: true, payout: payoutPublic(payout), state: buildState(user) });
   }
 
