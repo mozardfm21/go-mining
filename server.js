@@ -618,7 +618,7 @@ async function handleApi(req, res, pathname) {
       const v = validateInitData(body.initData);
       if (!v) return sendJson(res, 401, { error: 'initData tidak valid / kedaluwarsa.' });
       tgUser = v.user;
-      startParam = v.startParam;
+      startParam = v.startParam || body.startParam || null;
     } else {
       return sendJson(res, 400, { error: 'Kirim initData (Telegram) atau {demo:true} (demo).' });
     }
