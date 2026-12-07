@@ -220,6 +220,18 @@ function createUser(tgUser, startParam) {
       user.referredBy = inviterId;
       user.balance += CONFIG.REFERRAL_WELCOME_BONUS;
       addLedger(id, 'sambutan', CONFIG.REFERRAL_WELCOME_BONUS, 'Bonus selamat datang dari undangan teman');
+      const inviter = db.users[inviterId];
+      const totalRefs = referralsOf(inviterId).length + 1;
+      notifyTelegram(inviterId,
+        '🎉 *New referral joined!*\n\n' +
+        displayName(user) + ' just joined Go Mining via your invite link.\n' +
+        '👥 Total referrals: ' + totalRefs + '\n\n' +
+        'Once they verify their wallet, they count as an active friend — and you earn 5% commission from their mining claims. ⛏️');
+      if (ADMIN_TG_ID && String(ADMIN_TG_ID) !== String(inviterId)) {
+        notifyTelegram(ADMIN_TG_ID,
+          '👥 *Referral baru*\n\n' +
+          displayName(user) + ' gabung lewat link ' + (inviter ? displayName(inviter) : inviterId) + '.');
+      }
     }
   }
   db.users[id] = user;
@@ -411,6 +423,21 @@ async function checkChannelMembership(userId) {
     if (st === 'restricted') return j.result.is_member === true;
     return false;
   } catch (e) { return null; }
+}
+/* Kirim notifikasi via bot (fire-and-forget; kegagalan tidak mengganggu alur utama). */
+function notifyTelegram(chatId, text) {
+  if (!BOT_TOKEN || !chatId) return;
+  try {
+    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'Markdown' }),
+    }).catch(() => {});
+  } catch (e) { /* abaikan */ }
+}
+function displayName(u) {
+  const n = (u.firstName || 'Miner') + (u.username ? ' (@' + u.username + ')' : '');
+  return n.replace(/[*_`[\]]/g, '');
 }
 function missionState(user, m) {
   const progress = missionProgress(user, m);
@@ -646,6 +673,13 @@ async function handleApi(req, res, pathname) {
       user.verifyTx = r.tx;
       user.verifiedAt = Date.now();
       saveDb();
+      if (user.referredBy && db.users[user.referredBy]) {
+        notifyTelegram(user.referredBy,
+          '✅ *Referral verified!*\n\n' +
+          displayName(user) + ' just verified their wallet — now an active friend.\n' +
+          '💰 You now earn 5% commission from their mining claims.\n' +
+          '👥 Active friends: ' + activeFriendsOf(user.referredBy).length);
+      }
       return sendJson(res, 200, { ok: true, verified: true, tx: r.tx, state: buildState(user) });
     }
     return sendJson(res, 200, { ok: false, verified: false, message: 'Transfer verifikasi belum ditemukan. Pastikan kamu mengirim tepat ' + CONFIG.VERIFY_AMOUNT_LABEL + ' dari wallet yang kamu simpan, dengan komentar ' + verifyCommentFor(user) + ', lalu tunggu ±1 menit dan coba lagi.', state: buildState(user) });
