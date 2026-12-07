@@ -382,7 +382,7 @@ async function getMarket() {
 /* ------------------------------- State API -------------------------------- */
 function inviteLinkFor(user) {
   const uname = BOT_USERNAME || 'GoMiningBot';
-  return `https://t.me/${uname}?startapp=ref_${user.id}`;
+  return `https://t.me/${uname}?start=ref_${user.id}`;
 }
 function streakNext(user, now) {
   const today = jakartaDate(now);
