@@ -195,7 +195,8 @@
   .chgPos{color:#8fd0a4;font-weight:600}.chgNeg{color:#e79a9a;font-weight:600}
   nav#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(10,8,18,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(196,181,253,.1);display:flex;padding:7px 2px calc(7px + env(safe-area-inset-bottom))}
   nav#tabbar button{flex:1;background:none;border:none;color:#7e7694;cursor:pointer;font-size:10px;font-weight:500;letter-spacing:.02em;padding:6px 0 2px;display:flex;flex-direction:column;align-items:center;gap:3px}
-  nav#tabbar button .ic{font-size:20px;line-height:1;opacity:.75}
+  nav#tabbar button .ic{display:flex;align-items:center;justify-content:center;width:24px;height:24px;line-height:1;opacity:.82}
+  nav#tabbar button .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   nav#tabbar button.active{color:var(--gold)}
   nav#tabbar button.active .ic{opacity:1}
   #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#1d1830;border:1px solid rgba(196,181,253,.14);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:50;max-width:88%;text-align:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}
@@ -569,12 +570,12 @@
 </main>
 
 <nav id="tabbar">
-  <button data-tab="beranda" class="active"><span class="ic">🏠</span><span data-i18n="tab_home">Home</span></button>
-  <button data-tab="mining"><span class="ic">⛏️</span><span data-i18n="tab_mining">Mining</span></button>
-  <button data-tab="tambang"><span class="ic">🏗️</span><span data-i18n="tab_station">Station</span></button>
-  <button data-tab="pasar"><span class="ic">📈</span><span data-i18n="tab_market">Market</span></button>
-  <button data-tab="teman"><span class="ic">👥</span><span data-i18n="tab_friends">Friends</span></button>
-  <button data-tab="dompet"><span class="ic">👛</span><span data-i18n="tab_wallet">Wallet</span></button>
+  <button data-tab="beranda" class="active"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span data-i18n="tab_home">Home</span></button>
+  <button data-tab="mining"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5C6.5 4.6 17.5 4.6 20.5 7.5"/><path d="M3.5 7.5l1.2 3"/><path d="M20.5 7.5l-1.2 3"/><path d="M12 6.2 18.5 20"/></svg></span><span data-i18n="tab_mining">Mining</span></button>
+  <button data-tab="tambang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12l5 3v-3l5 3V8h3v13"/><path d="M2.5 21h19"/><path d="M6.8 18h.8M10.8 18h.8M14.8 18h.8"/></svg></span><span data-i18n="tab_station">Station</span></button>
+  <button data-tab="pasar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 8.5 12l3.5 3L17.5 8"/><path d="M14 8h3.5v3.5"/></svg></span><span data-i18n="tab_market">Market</span></button>
+  <button data-tab="teman"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span data-i18n="tab_friends">Friends</span></button>
+  <button data-tab="dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span><span data-i18n="tab_wallet">Wallet</span></button>
 </nav>
 
 <div id="toast"></div>
