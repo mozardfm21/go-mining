@@ -1632,7 +1632,7 @@ const Local = {
       equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
       crateCost: CFG.CRATE_COST,
       referralsCount: 0, activeFriends: 0, commissionEarnings: 0, commissionRate: CFG.COMMISSION,
-      inviteLink: 'https://t.me/GoMiningBot?startapp=ref_' + u.id,
+      inviteLink: 'https://t.me/GoMiningBot?start=ref_' + u.id,
       minWithdraw: CFG.MIN_WITHDRAW,
       payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
       notices, totalUsers: 1,
