@@ -469,12 +469,12 @@ function buildState(user) {
     .slice(0, 10)
     .map(p => ({ id: p.id, amount: p.amount, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt }));
   const notices = [];
-  notices.push({ kind: 'info', text: 'Selamat datang di Go Mining! Tambang poin, bangun stasiunmu, dan kumpulkan GOMINING.' });
-  if (!user.verified) notices.push({ kind: 'verify', text: 'Wallet kamu belum terverifikasi — verifikasi dulu di tab Dompet untuk mulai mining.' });
+  notices.push({ kind: 'info', key: 'welcome' });
+  if (!user.verified) notices.push({ kind: 'verify', key: 'verify' });
   const pendingPo = db.payouts.find(p => p.userId === user.id && p.status === 'pending');
-  if (pendingPo) notices.push({ kind: 'payout', text: 'Penarikan ' + pendingPo.amount + ' $GOMINING sedang menunggu pembayaran dari pemilik.' });
-  if (!streak.claimedToday) notices.push({ kind: 'streak', text: 'Hadiah streak hari ke-' + streak.nextDay + ' menunggu diklaim di Beranda.' });
-  if (claimableCount > 0) notices.push({ kind: 'misi', text: 'Ada ' + claimableCount + ' misi yang siap diklaim di Pusat Misi.' });
+  if (pendingPo) notices.push({ kind: 'payout', key: 'payout', vars: { amount: pendingPo.amount } });
+  if (!streak.claimedToday) notices.push({ kind: 'streak', key: 'streak', vars: { day: streak.nextDay } });
+  if (claimableCount > 0) notices.push({ kind: 'misi', key: 'misi', vars: { count: claimableCount } });
   return {
     coin: CONFIG.COIN,
     serverNow: now,
