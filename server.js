@@ -97,7 +97,7 @@ const BOT_USERNAME = process.env.BOT_USERNAME || '';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
 const CHANNEL_ID = process.env.CHANNEL_ID || ''; // @username atau -100... — misi join_channel disembunyikan bila kosong
 const DEMO_MODE = !BOT_TOKEN;
-const DATA_DIR = path.join(__dirname, 'data');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 

@@ -13,7 +13,7 @@ const BOT_TOKEN = process.env.BOT_TOKEN || '';
 const BOT_USERNAME = process.env.BOT_USERNAME || '';
 const WEBAPP_URL = process.env.WEBAPP_URL || '';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
-const DB_FILE = path.join(__dirname, 'data', 'db.json');
+const DB_FILE = path.join(process.env.DATA_DIR || path.join(__dirname, 'data'), 'db.json');
 
 if (!BOT_TOKEN) {
   console.log('❌ BOT_TOKEN belum diisi, bot tidak bisa jalan.');
