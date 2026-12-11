@@ -233,6 +233,21 @@
   nav#tabbar .tabBdg{position:absolute;top:2px;right:calc(50% - 20px);background:#c0392b;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 8px rgba(192,57,43,.45)}
   nav#tabbar .tabBdg[hidden]{display:none}
   #tab-misi .streakGrid{margin-top:12px}
+  /* Daily check-in collapsible (accordion) */
+  .streakHead{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;padding:2px 0 0;cursor:pointer;text-align:left;color:var(--hint);font:inherit}
+  .streakHead .streakTitle{font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.09em}
+  .streakHead svg.icn{width:15px;height:15px;color:var(--gold)}
+  .streakBadge{background:#c0392b;color:#fff;font-size:10.5px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 8px rgba(192,57,43,.45)}
+  .streakBadge[hidden]{display:none}
+  .streakChevron{margin-left:auto;font-size:16px;line-height:1;color:var(--hint);transition:transform .35s ease}
+  .streakCard.open .streakChevron{transform:rotate(180deg)}
+  .streakBody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s ease}
+  .streakCard.open .streakBody{grid-template-rows:1fr}
+  .streakBodyInner{overflow:hidden;min-height:0}
+  .streakToday{margin-top:6px;font-size:13.5px;font-weight:600}
+  .streakToday.wait{color:#15803d}
+  html[data-theme="dark"] .streakToday.wait{color:#4ade80}
+  .streakCard.hasClaim{border-color:rgba(22,163,74,.55);box-shadow:0 0 0 1px rgba(22,163,74,.35),0 10px 28px rgba(21,128,61,.18)}
   svg.icn{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .logo svg.icn{width:21px;height:21px}
   .iconBtn svg.icn{width:19px;height:19px;vertical-align:-4px}
@@ -497,7 +512,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <img src="/nft-orbit.jpg" alt="ORBIT NFT">
       <div style="min-width:0">
         <div class="pt" data-i18n="nft_promo_title">ORBIT NFT — Only 100 slots!</div>
-        <div class="pd" data-i18n="nft_promo_sub">Mint for 5 GRAM • withdraw from 5,000 ORB • 1.5% fee</div>
+        <div class="pd" data-i18n="nft_promo_sub">Mint for 5 GRAM • +25% mining • withdraw from 5,000 ORB • 1.5% fee</div>
         <span class="pc" id="nftPromoCount"></span>
       </div>
       <button class="px" id="nftPromoClose" aria-label="Close">✕</button>
@@ -713,6 +728,10 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     <div class="card">
       <h2 class="sec"><span data-i18n="nft_benefits">Holder Benefits</span></h2>
       <div class="benefitRow">
+        <div class="bic"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 4.5 13.5H11L9.8 21.5 18.5 10H12Z"/></svg></div>
+        <div><div class="bt" data-i18n="nft_benefit_rate_t">+25% mining rate</div><div class="note" data-i18n="nft_benefit_rate_d">Mine 25% faster every day — e.g. 625 $ORB/day at Level 1 instead of 500.</div></div>
+      </div>
+      <div class="benefitRow">
         <div class="bic"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></div>
         <div><div class="bt" data-i18n="nft_benefit_min_t">Withdraw from 5,000 $ORB</div><div class="note" data-i18n="nft_benefit_min_d">Half the regular 10,000 $ORB minimum withdrawal.</div></div>
       </div>
@@ -726,7 +745,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     <div class="card" id="nftActionCard">
       <div id="nftOwnedBox" hidden>
         <div class="ownedBadge"><span data-i18n="nft_owned">You own ORBIT NFT</span> <span id="nftOwnedNum">#—</span></div>
-        <div class="note" style="margin-top:10px;text-align:center" data-i18n="nft_owned_note">Your holder benefits are active: 5,000 $ORB min withdrawal, 1.5% fee.</div>
+        <div class="note" style="margin-top:10px;text-align:center" data-i18n="nft_owned_note">Your holder benefits are active: +25% mining rate, 5,000 $ORB min withdrawal, 1.5% fee.</div>
       </div>
       <div id="nftMintBox">
         <div style="display:flex;align-items:baseline;justify-content:space-between">
@@ -743,11 +762,19 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
 
   <!-- ============ MISSION CENTRE ============ -->
   <section id="tab-misi" class="page" hidden>
-    <div class="card">
-      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg><span data-i18n="streak_title">30-Day Streak Journey</span></h2>
-      <div style="font-size:14px" id="streakLine"></div>
-      <div class="streakGrid" id="streakGrid"></div>
-      <div class="note" style="margin-top:10px" data-i18n="streak_note">Claim once a day. Miss just one day and the journey restarts from day 1 — don't break it!</div>
+    <div class="card streakCard" id="streakCard">
+      <button class="streakHead" id="streakToggle" aria-expanded="false" aria-controls="streakBody">
+        <svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg>
+        <span class="streakTitle" data-i18n="streak_title">30-Day Streak Journey</span>
+        <span class="streakBadge" id="streakBadge" hidden>!</span>
+        <span class="streakChevron" aria-hidden="true">▾</span>
+      </button>
+      <div style="font-size:14px;margin-top:10px" id="streakLine"></div>
+      <div class="streakToday" id="streakToday"></div>
+      <div class="streakBody" id="streakBody"><div class="streakBodyInner">
+        <div class="streakGrid" id="streakGrid"></div>
+        <div class="note" style="margin-top:10px" data-i18n="streak_note">Claim once a day. Miss just one day and the journey restarts from day 1 — don't break it!</div>
+      </div></div>
       <button class="bigbtn" id="streakBtn" style="margin-top:10px" data-i18n="streak_claim">Claim Streak Reward</button>
     </div>
     <div class="card">
@@ -930,7 +957,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
 /* ================= KONFIGURASI (samakan dengan server.js) ================= */
 const CFG = {
   RATE_DAY: 500, MIN_WITHDRAW: 10000, CRATE_COST: 500, COMMISSION: 0.05, WITHDRAW_FEE: 0.05, WITHDRAW_HOLD: 0.25,
-  NFT_SUPPLY: 100, NFT_PRICE_NANO: '5000000000', NFT_MIN_WITHDRAW: 5000, NFT_WITHDRAW_FEE: 0.015,
+  NFT_SUPPLY: 100, NFT_PRICE_NANO: '5000000000', NFT_MIN_WITHDRAW: 5000, NFT_WITHDRAW_FEE: 0.015, NFT_RATE_MULT: 1.25,
   LEVEL_MAX: 500, LEVEL_L2_HOLD: 116, LEVEL_HOLD_GROWTH: 1.025, LEVEL_BASE_RATE: 500, LEVEL_RATE_EXP: 0.15,
   REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
   STREAK_REWARDS: [8,12,20,32,48,68,125,80,95,112,132,155,180,300,210,240,275,310,350,400,600,475,525,575,650,725,800,1200,1000,1500],
@@ -2080,6 +2107,28 @@ Object.assign(STRINGS.pt, { nft_promo_title: 'NFT ORBIT — só 100 vagas!', nft
 Object.assign(STRINGS.es, { nft_promo_title: 'NFT ORBIT — ¡solo 100 lugares!', nft_promo_sub: 'Mintea por 5 GRAM • retira desde 5.000 ORB • comisión 1,5%' });
 Object.assign(STRINGS.de, { nft_promo_title: 'ORBIT NFT — nur 100 Plätze!', nft_promo_sub: 'Für 5 GRAM minten • Auszahlung ab 5.000 ORB • 1,5% Gebühr' });
 Object.assign(STRINGS.fr, { nft_promo_title: 'NFT ORBIT — 100 places seulement !', nft_promo_sub: 'Minter pour 5 GRAM • retrait dès 5 000 ORB • frais 1,5 %' });
+/* NFT ORBIT benefit +25% mining (10 bahasa) — override nft_owned_note & nft_promo_sub */
+Object.assign(STRINGS.en, { nft_benefit_rate_t: '+25% mining rate', nft_benefit_rate_d: 'Mine 25% faster every day — e.g. 625 $ORB/day at Level 1 instead of 500.', nft_row: 'ORBIT NFT holder', nft_owned_note: 'Your holder benefits are active: +25% mining rate, 5,000 $ORB min withdrawal, 1.5% fee.', nft_promo_sub: 'Mint for 5 GRAM • +25% mining • withdraw from 5,000 ORB • 1.5% fee' });
+Object.assign(STRINGS.id, { nft_benefit_rate_t: 'Rate mining +25%', nft_benefit_rate_d: 'Mining 25% lebih cepat setiap hari — contohnya 625 $ORB/hari di Level 1, bukan 500.', nft_row: 'Holder NFT ORBIT', nft_owned_note: 'Keuntungan holder kamu aktif: rate mining +25%, min withdraw 5.000 $ORB, fee 1,5%.', nft_promo_sub: 'Mint 5 GRAM • mining +25% • withdraw mulai 5.000 ORB • fee 1,5%' });
+Object.assign(STRINGS.ru, { nft_benefit_rate_t: '+25% к скорости майнинга', nft_benefit_rate_d: 'Майните на 25% быстрее каждый день — например, 625 $ORB/день на уровне 1 вместо 500.', nft_row: 'Холдер NFT ORBIT', nft_owned_note: 'Ваши преимущества холдера активны: +25% к майнингу, мин. вывод 5 000 $ORB, комиссия 1,5%.', nft_promo_sub: 'Минт за 5 GRAM • +25% к майнингу • вывод от 5 000 ORB • комиссия 1,5%' });
+Object.assign(STRINGS.hi, { nft_benefit_rate_t: '+25% माइनिंग रेट', nft_benefit_rate_d: 'हर दिन 25% तेज़ माइनिंग — जैसे लेवल 1 पर 500 के बजाय 625 $ORB/दिन।', nft_row: 'ORBIT NFT होल्डर', nft_owned_note: 'आपके होल्डर लाभ सक्रिय हैं: +25% माइनिंग रेट, न्यूनतम विथड्रॉअल 5,000 $ORB, फीस 1.5%।', nft_promo_sub: '5 GRAM में मिंट • +25% माइनिंग • 5,000 ORB से विथड्रॉअल • 1.5% फीस' });
+Object.assign(STRINGS.bn, { nft_benefit_rate_t: '+25% মাইনিং রেট', nft_benefit_rate_d: 'প্রতিদিন 25% দ্রুত মাইনিং — যেমন লেভেল 1-এ 500-এর বদলে 625 $ORB/দিন।', nft_row: 'ORBIT NFT হোল্ডার', nft_owned_note: 'আপনার হোল্ডার সুবিধা সক্রিয়: +25% মাইনিং রেট, সর্বনিম্ন উত্তোলন 5,000 $ORB, ফি 1.5%।', nft_promo_sub: '5 GRAM-এ মিন্ট • +25% মাইনিং • 5,000 ORB থেকে উত্তোলন • 1.5% ফি' });
+Object.assign(STRINGS.pl, { nft_benefit_rate_t: '+25% prędkości wydobycia', nft_benefit_rate_d: 'Wydobywaj 25% szybciej każdego dnia — np. 625 $ORB/dzień na poziomie 1 zamiast 500.', nft_row: 'Holder NFT ORBIT', nft_owned_note: 'Twoje korzyści holdera są aktywne: +25% wydobycia, min. wypłata 5 000 $ORB, opłata 1,5%.', nft_promo_sub: 'Mintuj za 5 GRAM • +25% wydobycia • wypłata od 5 000 ORB • opłata 1,5%' });
+Object.assign(STRINGS.pt, { nft_benefit_rate_t: '+25% de velocidade de mineração', nft_benefit_rate_d: 'Minere 25% mais rápido todos os dias — ex.: 625 $ORB/dia no Nível 1 em vez de 500.', nft_row: 'Holder do NFT ORBIT', nft_owned_note: 'Seus benefícios de holder estão ativos: +25% de mineração, saque mínimo de 5.000 $ORB, taxa de 1,5%.', nft_promo_sub: 'Mintar por 5 GRAM • +25% de mineração • saque a partir de 5.000 ORB • taxa de 1,5%' });
+Object.assign(STRINGS.es, { nft_benefit_rate_t: '+25% de velocidad de minería', nft_benefit_rate_d: 'Mina 25% más rápido cada día: p. ej., 625 $ORB/día en Nivel 1 en vez de 500.', nft_row: 'Holder del NFT ORBIT', nft_owned_note: 'Tus beneficios de holder están activos: +25% de minería, retiro mínimo de 5.000 $ORB, comisión 1,5%.', nft_promo_sub: 'Mintea por 5 GRAM • +25% de minería • retira desde 5.000 ORB • comisión 1,5%' });
+Object.assign(STRINGS.de, { nft_benefit_rate_t: '+25% Mining-Geschwindigkeit', nft_benefit_rate_d: 'Mine jeden Tag 25% schneller — z. B. 625 $ORB/Tag auf Level 1 statt 500.', nft_row: 'ORBIT NFT Holder', nft_owned_note: 'Deine Holder-Vorteile sind aktiv: +25% Mining, Mindestauszahlung 5.000 $ORB, Gebühr 1,5%.', nft_promo_sub: 'Für 5 GRAM minten • +25% Mining • Auszahlung ab 5.000 ORB • 1,5% Gebühr' });
+Object.assign(STRINGS.en, { streak_today_wait: 'Today (Day {day}): +{reward} $ORB waiting to claim', streak_today_done: 'Today (Day {day}) claimed ✓ — come back tomorrow' });
+Object.assign(STRINGS.id, { streak_today_wait: 'Hari ini (hari ke-{day}): +{reward} $ORB menunggu diklaim', streak_today_done: 'Hari ini (hari ke-{day}) sudah diklaim ✓ — balik lagi besok' });
+Object.assign(STRINGS.ru, { streak_today_wait: 'Сегодня (день {day}): +{reward} $ORB ждёт получения', streak_today_done: 'Сегодня (день {day}) уже забрано ✓ — возвращайтесь завтра' });
+Object.assign(STRINGS.hi, { streak_today_wait: 'आज (दिन {day}): +{reward} $ORB क्लेम की प्रतीक्षा में', streak_today_done: 'आज (दिन {day}) क्लेम हो गया ✓ — कल फिर आएँ' });
+Object.assign(STRINGS.bn, { streak_today_wait: 'আজ (দিন {day}): +{reward} $ORB দাবির অপেক্ষায়', streak_today_done: 'আজ (দিন {day}) দাবি হয়েছে ✓ — কাল আবার আসুন' });
+Object.assign(STRINGS.pl, { streak_today_wait: 'Dziś (dzień {day}): +{reward} $ORB czeka na odbiór', streak_today_done: 'Dziś (dzień {day}) odebrano ✓ — wróć jutro' });
+Object.assign(STRINGS.pt, { streak_today_wait: 'Hoje (dia {day}): +{reward} $ORB aguardando resgate', streak_today_done: 'Hoje (dia {day}) resgatado ✓ — volte amanhã' });
+Object.assign(STRINGS.es, { streak_today_wait: 'Hoy (día {day}): +{reward} $ORB esperando reclamo', streak_today_done: 'Hoy (día {day}) reclamado ✓ — vuelve mañana' });
+Object.assign(STRINGS.de, { streak_today_wait: 'Heute (Tag {day}): +{reward} $ORB wartet auf Abholung', streak_today_done: 'Heute (Tag {day}) abgeholt ✓ — komm morgen wieder' });
+Object.assign(STRINGS.fr, { streak_today_wait: "Aujourd'hui (jour {day}) : +{reward} $ORB en attente", streak_today_done: "Aujourd'hui (jour {day}) réclamé ✓ — revenez demain" });
+Object.assign(STRINGS.fr, { nft_benefit_rate_t: '+25 % de vitesse de minage', nft_benefit_rate_d: 'Minez 25 % plus vite chaque jour — ex. 625 $ORB/jour au Niveau 1 au lieu de 500.', nft_row: 'Holder NFT ORBIT', nft_owned_note: 'Vos avantages de holder sont actifs : +25 % de minage, retrait minimum 5 000 $ORB, frais 1,5 %.', nft_promo_sub: 'Minter pour 5 GRAM • +25 % de minage • retrait dès 5 000 ORB • frais 1,5 %' });
+
 /* Alasan ban (10 bahasa) */
 Object.assign(STRINGS.en, { ban_reason_title: 'Ban reason', ban_reason_ph: 'Reason (shown to the user)', ban_preset_multi: 'Multi-account', ban_preset_cheat: 'Cheating / Bot', ban_preset_abuse: 'Abuse', ban_reason_label: 'Reason:' });
 Object.assign(STRINGS.id, { ban_reason_title: 'Alasan ban', ban_reason_ph: 'Alasan (ditampilkan ke user)', ban_preset_multi: 'Multi-akun', ban_preset_cheat: 'Curang / Bot', ban_preset_abuse: 'Penyalahgunaan', ban_reason_label: 'Alasan:' });
@@ -2209,8 +2258,9 @@ const Local = {
     return { level: lvl, league: leagueName(lvl), balance: this.r4(b), threshold: cur, nextThreshold: next, ratePerDay: rate, mult: Math.round((rate / CFG.LEVEL_BASE_RATE) * 1000) / 1000, progress: next ? Math.min(1, Math.max(0, (b - cur) / (next - cur))) : 1 };
   },
   equipMult(kind) { let m = 1; for (const [id, it] of Object.entries(CFG.EQUIPMENT)) if (it.kind === kind) m += it.per * (this.db.user.inventory[id] || 0); return m; },
-  effRate() { return rateForLevel(this.level().level) / 24 * (1 + 0.10 * this.db.user.upgrades.pickaxe) * this.equipMult('rate'); },
-  effCap() { return rateForLevel(this.level().level) * (1 + 0.50 * this.db.user.upgrades.storage) * this.equipMult('storage'); },
+  nftRateMult() { return this.db.user.nft ? CFG.NFT_RATE_MULT : 1; },
+  effRate() { return rateForLevel(this.level().level) / 24 * (1 + 0.10 * this.db.user.upgrades.pickaxe) * this.equipMult('rate') * this.nftRateMult(); },
+  effCap() { return rateForLevel(this.level().level) * (1 + 0.50 * this.db.user.upgrades.storage) * this.equipMult('storage') * this.nftRateMult(); },
   bonusMult() { return (1 + 0.05 * this.db.user.upgrades.cart) * this.equipMult('bonus'); },
   accrued(now) { const u = this.db.user; if (!u.miningStartedAt) return 0; return Math.min(this.effCap(), Math.max(0, (now - u.miningStartedAt) / 3600000 * this.effRate())); },
   streakNext(now) {
@@ -2249,9 +2299,10 @@ const Local = {
         basePerDay: lvl.ratePerDay, ratePerHour: rate, ratePerDay: r4(rate * 24),
         pickaxeMult: Math.round((1 + 0.10 * u.upgrades.pickaxe) * 1000) / 1000,
         equipRateMult: Math.round(this.equipMult('rate') * 1000) / 1000,
+        nftMult: Math.round(this.nftRateMult() * 1000) / 1000,
         levelMult: Math.round(lvl.mult * 1000) / 1000,
         bonusMult: Math.round(mult * 1000) / 1000,
-        storageMult: Math.round((1 + 0.50 * u.upgrades.storage) * this.equipMult('storage') * 1000) / 1000,
+        storageMult: Math.round((1 + 0.50 * u.upgrades.storage) * this.equipMult('storage') * this.nftRateMult() * 1000) / 1000,
       },
       storage: r4(storage), storageCap: r4(cap), mining: !!u.miningStartedAt, miningStartedAt: u.miningStartedAt,
       storageFull: storage >= cap, miningStatus: !u.miningStartedAt ? 'belum' : (storage >= cap ? 'penuh' : 'aktif'),
@@ -2274,7 +2325,7 @@ const Local = {
         supply: CFG.NFT_SUPPLY, minted: u.nft ? 1 : 0, remaining: CFG.NFT_SUPPLY - (u.nft ? 1 : 0),
         priceLabel: '5 GRAM', priceNano: 5000000000, comment: null,
         owned: u.nft ? { number: u.nft.number, mintedAt: u.nft.mintedAt } : null,
-        holderMinWithdraw: CFG.NFT_MIN_WITHDRAW, holderFeeRate: CFG.NFT_WITHDRAW_FEE,
+        holderMinWithdraw: CFG.NFT_MIN_WITHDRAW, holderFeeRate: CFG.NFT_WITHDRAW_FEE, holderRateMult: CFG.NFT_RATE_MULT,
       },
       payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
       notices, totalUsers: 1,
@@ -2492,7 +2543,7 @@ function renderHome() {
   $('leagueVal').textContent = leagueName(s.level.level) + ' (Lv ' + s.level.level + ')';
   $('chipPerHour').textContent = fmt(s.boosts.ratePerHour);
   $('chipPerDay').textContent = fmt(s.boosts.ratePerDay);
-  const totalBoost = s.boosts.pickaxeMult * s.boosts.equipRateMult * s.boosts.levelMult;
+  const totalBoost = s.boosts.pickaxeMult * s.boosts.equipRateMult * (s.boosts.nftMult || 1) * s.boosts.levelMult;
   $('chipBoost').textContent = 'x' + fmt(totalBoost);
   $('boostBadge').textContent = 'x' + fmt(totalBoost);
   $('chipLiga').textContent = leagueName(s.level.level);
@@ -2520,17 +2571,35 @@ function renderNftPromo() {
   el.hidden = hide;
   if (!hide) $('nftPromoCount').textContent = fmt(n.minted) + '/' + fmt(n.supply) + ' ' + t('nft_minted_label') + ' ›';
 }
+function streakOpenSaved() { try { return localStorage.getItem('gm_streak_open') === '1'; } catch (e) { return false; } }
+function applyStreakOpen() {
+  const card = $('streakCard'), tg = $('streakToggle');
+  if (!card || !tg) return;
+  const open = streakOpenSaved();
+  card.classList.toggle('open', open);
+  tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 function renderStreak() {
   const s = STATE; if (!s) return;
   $('streakLine').innerHTML = t('streak_line', { day: s.streak.day, r30: fmt(s.streak.rewards[29]) });
   const btn = $('streakBtn');
+  const today = $('streakToday'), badge = $('streakBadge'), card = $('streakCard');
   if (s.streak.claimedToday) {
     btn.disabled = true;
+    btn.classList.remove('pulse');
     btn.textContent = t('streak_claimed', { day: s.streak.day });
+    if (today) { today.className = 'streakToday'; today.textContent = t('streak_today_done', { day: s.streak.day }); }
+    if (badge) badge.hidden = true;
+    if (card) card.classList.remove('hasClaim');
   } else {
     btn.disabled = false;
+    btn.classList.add('pulse');
     btn.textContent = t('streak_claim_day', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) });
+    if (today) { today.className = 'streakToday wait'; today.textContent = '🎁 ' + t('streak_today_wait', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) }); }
+    if (badge) badge.hidden = false;
+    if (card) card.classList.add('hasClaim');
   }
+  applyStreakOpen();
   renderStreakSheet();
 }
 function renderStreakSheet() {
@@ -2616,6 +2685,7 @@ function renderMining() {
     [t('equip_row'), 'x' + fmt(b.equipRateMult)],
     [t('level_row', { lvl: s.level.level }), 'x' + fmt(b.levelMult)],
   ];
+  if (b.nftMult && b.nftMult > 1) rows.push([t('nft_row'), 'x' + fmt(b.nftMult) + ' (+25%)']);
   const box = $('breakdown');
   box.innerHTML = '';
   rows.forEach(([k, v]) => {
@@ -3237,6 +3307,12 @@ async function claimStreak() {
   } catch (e) { handleErr(e); }
 }
 $('streakBtn').onclick = claimStreak;
+$('streakToggle').onclick = () => {
+  buzz();
+  const open = !streakOpenSaved();
+  try { localStorage.setItem('gm_streak_open', open ? '1' : '0'); } catch (e) {}
+  applyStreakOpen();
+};
 async function claimTask(taskId) {
   buzz();
   try {
