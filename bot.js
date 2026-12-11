@@ -176,6 +176,20 @@ async function handleMessage(msg) {
     return;
   }
 
+  if (cmd === '/demo') {
+    if (!ADMIN_TG_ID || String(from.id) !== String(ADMIN_TG_ID)) {
+      await tg('sendMessage', { chat_id: chatId, text: 'This command is for the owner only.' });
+      return;
+    }
+    const demoUrl = WEBAPP_URL + (WEBAPP_URL.includes('?') ? '&' : '?') + 'demo=1';
+    await tg('sendMessage', {
+      chat_id: chatId,
+      text: '🧪 Mode demo (tes semua fitur: WD, mint NFT, ads, dll). Data demo lokal, tidak menyentuh data asli.',
+      reply_markup: { inline_keyboard: [[{ text: '🧪 Open Demo', web_app: { url: demoUrl } }]] },
+    });
+    return;
+  }
+
   if (cmd === '/help') {
     await tg('sendMessage', {
       chat_id: chatId,
