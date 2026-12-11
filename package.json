@@ -1,1 +1,14 @@
-{"description":"Go Mining — Telegram Mini App airdrop mining ($GOMINING)","engines":{"node":">=18"},"name":"go-mining","private":true,"scripts":{"bot":"node bot.js","start":"node start.js"},"type":"commonjs","version":"1.0.0"}
+{
+  "description": "ORBIT \u2014 Telegram Mini App airdrop mining ($ORB)",
+  "engines": {
+    "node": ">=18"
+  },
+  "name": "go-mining",
+  "private": true,
+  "scripts": {
+    "bot": "node bot.js",
+    "start": "node start.js"
+  },
+  "type": "commonjs",
+  "version": "1.0.0"
+}

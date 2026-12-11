@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Go Mining — server Mini App Telegram (airdrop mining $GOMINING)
+ * ORBIT — server Mini App Telegram (airdrop mining $ORB)
  * Zero dependency: hanya modul bawaan Node.js (http, crypto, fs, path) + fetch bawaan.
  * Satu server melayani frontend statis (public/) + API JSON.
  *
@@ -20,14 +20,14 @@ const crypto = require('crypto');
 
 /* ============================== KONFIGURASI ============================== */
 const CONFIG = {
-  COIN: 'GOMINING',
-  // Jetton GOMINING asli di TON. INFORMATIF SAJA: app ini TIDAK pernah mint /
+  COIN: 'ORB',
+  // Jetton ORB asli di TON. INFORMATIF SAJA: app ini TIDAK pernah mint /
   // transfer token on-chain. Reward & withdraw dibayar MANUAL oleh pemilik
   // dari wallet-nya sendiri (lihat payouts + export CSV).
-  REWARD_TOKEN: 'EQD0laik0FgHV8aNfRhebi8GDG2rpDyKGXem0MBfya_Ew1-8',
+  REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
 
   /* --- Mining --- */
-  RATE_PER_DAY: 0.5,                 // 0,5 GOMINING per hari (sebelum boost)
+  RATE_PER_DAY: 0.5,                 // 0,5 ORB per hari (sebelum boost)
   RATE_PER_HOUR: 0.5 / 24,
   STORAGE_CAP: 0.5,                  // storage penuh ±24 jam (sebelum boost)
 
@@ -45,12 +45,12 @@ const CONFIG = {
 
   /* --- Misi (Pusat Misi) --- */
   MISSIONS: [
-    { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman Go Mining.',            reward: 0.1,  link: 'https://t.me/',           kind: 'self', cat: 'sosial',  target: 1 },
+    { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman ORBIT.',            reward: 0.1,  link: 'https://t.me/',           kind: 'self', cat: 'sosial',  target: 1 },
     { id: 'verify_wallet',  title: 'Verifikasi wallet',       desc: 'Selesaikan verifikasi wallet TON kamu.',            reward: 0.1,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
     { id: 'invite_3',       title: 'Undang 3 teman aktif',    desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 0.25, link: null,                     kind: 'auto', cat: 'tonggak', target: 3 },
     { id: 'invite_10',      title: 'Undang 10 teman aktif',   desc: '10 teman bergabung & terverifikasi.',               reward: 1,    link: null,                      kind: 'auto', cat: 'tonggak', target: 10 },
     { id: 'invite_25',      title: 'Undang 25 teman aktif',   desc: '25 teman bergabung & terverifikasi.',               reward: 2.5,  link: null,                      kind: 'auto', cat: 'tonggak', target: 25 },
-    { id: 'reach_level2',   title: 'Capai Level 2',           desc: 'Pegang minimal 1 GOMINING on-chain di wallet kamu.', reward: 0.2, link: null,                     kind: 'auto', cat: 'tonggak', target: 2 },
+    { id: 'reach_level2',   title: 'Capai Level 2',           desc: 'Pegang minimal 1 ORB on-chain di wallet kamu.', reward: 0.2, link: null,                     kind: 'auto', cat: 'tonggak', target: 2 },
     { id: 'first_withdraw', title: 'Withdraw pertama',        desc: 'Lakukan penarikan pertamamu (min 10).',             reward: 0.2,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
   ],
 
@@ -80,7 +80,7 @@ const CONFIG = {
   CRATE_COST: 0.5,
   CRATE_ITEMS: ['beliung_besi', 'lampu_tambang', 'kipas_lorong', 'gerobak'],
 
-  /* --- Level dari kepemilikan GOMINING on-chain --- */
+  /* --- Level dari kepemilikan ORB on-chain --- */
   HOLDING_LEVELS: [0, 1, 5, 10, 25, 50, 100, 250, 500, 1000], // ambang L1..L10
   LEVEL_BONUS_PER: 0.02,             // +2% boost mining per level di atas 1
   LEAGUES: [                          // liga berdasarkan level
@@ -224,7 +224,7 @@ function createUser(tgUser, startParam) {
       const totalRefs = referralsOf(inviterId).length + 1;
       notifyTelegram(inviterId,
         '🎉 *New referral joined!*\n\n' +
-        displayName(user) + ' just joined Go Mining via your invite link.\n' +
+        displayName(user) + ' just joined ORBIT via your invite link.\n' +
         '👥 Total referrals: ' + totalRefs + '\n\n' +
         'Once they verify their wallet, they count as an active friend — and you earn 5% commission from their mining claims. ⛏️');
       if (ADMIN_TG_ID && String(ADMIN_TG_ID) !== String(inviterId)) {
@@ -297,7 +297,7 @@ async function fetchJson(url, timeoutMs) {
   const r = await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(timeoutMs || 5000) });
   return r;
 }
-// Segarkan saldo on-chain (GOMINING + GRAM) dari tonapi, maks tiap 60 detik.
+// Segarkan saldo on-chain (ORB + GRAM) dari tonapi, maks tiap 60 detik.
 // Kegagalan jaringan -> pakai data terakhir yang diketahui (tidak pernah mengarang).
 async function refreshOnchain(user) {
   if (DEMO_MODE || !user.tonAddress) return;
@@ -367,7 +367,7 @@ async function getMarket() {
       change24h: p.priceChange ? p.priceChange.h24 : null,
       liquidityUsd: p.liquidity ? p.liquidity.usd : null,
       volume24h: p.volume ? p.volume.h24 : null,
-      pairLabel: ((p.baseToken && p.baseToken.symbol) || 'GOMINING') + '/' + ((p.quoteToken && p.quoteToken.symbol) || 'TON'),
+      pairLabel: ((p.baseToken && p.baseToken.symbol) || 'ORB') + '/' + ((p.quoteToken && p.quoteToken.symbol) || 'TON'),
       dexUrl: p.url || null,
       fetchedAt: Date.now(),
     };
@@ -381,7 +381,7 @@ async function getMarket() {
 
 /* ------------------------------- State API -------------------------------- */
 function inviteLinkFor(user) {
-  const uname = BOT_USERNAME || 'GoMiningBot';
+  const uname = BOT_USERNAME || 'gominin9_bot'; // fallback bot lama; set env BOT_USERNAME ke bot ORBIT baru
   return `https://t.me/${uname}?start=ref_${user.id}`;
 }
 function streakNext(user, now) {
@@ -765,7 +765,7 @@ async function handleApi(req, res, pathname) {
       if (!CHANNEL_ID) return sendJson(res, 400, { error: 'Misi channel belum dikonfigurasi.', code: 'CHANNEL_NOT_CONFIGURED', state: buildState(user) });
       const member = await checkChannelMembership(user.id);
       if (member === null) return sendJson(res, 503, { error: 'Pemeriksaan keanggotaan channel gagal. Coba lagi nanti.', code: 'CHANNEL_CHECK_FAILED', state: buildState(user) });
-      if (!member) return sendJson(res, 400, { error: 'Kamu belum bergabung di channel Telegram Go Mining. Gabung dulu, lalu klaim lagi.', code: 'NOT_CHANNEL_MEMBER', state: buildState(user) });
+      if (!member) return sendJson(res, 400, { error: 'Kamu belum bergabung di channel Telegram ORBIT. Gabung dulu, lalu klaim lagi.', code: 'NOT_CHANNEL_MEMBER', state: buildState(user) });
     }
     const reward = round4(mission.reward * bonusMult(user));
     user.tasksClaimed[mission.id] = Date.now();
@@ -785,7 +785,7 @@ async function handleApi(req, res, pathname) {
     if (level >= def.max) return sendJson(res, 400, { error: def.name + ' sudah level maksimal.', state: buildState(user) });
     const cost = CONFIG.upgradeCost(level + 1);
     if (user.balance < cost) {
-      return sendJson(res, 400, { error: 'Saldo tidak cukup. Upgrade ' + def.name + ' ke level ' + (level + 1) + ' butuh ' + cost + ' $GOMINING.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Upgrade ' + def.name + ' ke level ' + (level + 1) + ' butuh ' + cost + ' $ORB.', state: buildState(user) });
     }
     user.balance = round4(user.balance - cost);
     user.upgrades[type] = level + 1;
@@ -797,7 +797,7 @@ async function handleApi(req, res, pathname) {
   /* ---- Peti Alat ---- */
   if (req.method === 'POST' && pathname === '/api/crates/buy') {
     if (user.balance < CONFIG.CRATE_COST) {
-      return sendJson(res, 400, { error: 'Saldo tidak cukup. Peti Alat berharga ' + CONFIG.CRATE_COST + ' $GOMINING.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Peti Alat berharga ' + CONFIG.CRATE_COST + ' $ORB.', state: buildState(user) });
     }
     user.balance = round4(user.balance - CONFIG.CRATE_COST);
     const itemId = CONFIG.CRATE_ITEMS[crypto.randomInt(CONFIG.CRATE_ITEMS.length)];
@@ -814,7 +814,7 @@ async function handleApi(req, res, pathname) {
     if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', state: buildState(user) });
     if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', state: buildState(user) });
     if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', state: buildState(user) });
-    if (amount < CONFIG.MIN_WITHDRAW) return sendJson(res, 400, { error: 'Minimal penarikan ' + CONFIG.MIN_WITHDRAW + ' $GOMINING.', state: buildState(user) });
+    if (amount < CONFIG.MIN_WITHDRAW) return sendJson(res, 400, { error: 'Minimal penarikan ' + CONFIG.MIN_WITHDRAW + ' $ORB.', state: buildState(user) });
     if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', state: buildState(user) });
     user.balance = round4(user.balance - amount);
     const payout = {
@@ -831,7 +831,7 @@ async function handleApi(req, res, pathname) {
       notifyTelegram(ADMIN_TG_ID,
         '💸 Withdrawal request baru!\n' +
         'User: ' + who + ' (' + user.id + ')\n' +
-        'Jumlah: ' + amount + ' $GOMINING\n' +
+        'Jumlah: ' + amount + ' $ORB\n' +
         'Wallet: ' + user.tonAddress + '\n' +
         'Bayar manual dari wallet payout, lalu tandai lunas di Panel Owner dalam aplikasi.');
     }
@@ -882,7 +882,7 @@ async function handleApi(req, res, pathname) {
           joinedAt: u.joinedAt, balance: round4(u.balance), totalMined: round4(u.totalMined),
           referrals: referralsOf(u.id).length, commissionEarnings: round4(u.commissionEarnings),
           tonAddress: u.tonAddress || '', verified: !!u.verified,
-          level: lvl.level, league: lvl.league, onchainGomining: lvl.balance,
+          level: lvl.level, league: lvl.league, onchainOrb: lvl.balance,
           upgrades: u.upgrades, equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
           streakDay: u.streakDay, lastActiveAt: u.lastActiveAt,
         };
@@ -937,7 +937,7 @@ async function handleApi(req, res, pathname) {
         ensureUserDefaults(u);
         rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
       });
-    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="gomining-users.csv"' });
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-users.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
   }
 
@@ -948,7 +948,7 @@ async function handleApi(req, res, pathname) {
     db.payouts.slice().sort((a, b) => a.createdAt - b.createdAt).forEach(p => {
       rows.push([p.id, p.userId, p.username || '', p.amount, p.tonAddress, p.status, new Date(p.createdAt).toISOString(), p.paidAt ? new Date(p.paidAt).toISOString() : '']);
     });
-    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="gomining-payouts.csv"' });
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-payouts.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
   }
 
@@ -982,8 +982,8 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`⛏️  Go Mining ($${CONFIG.COIN}) jalan di http://localhost:${PORT}`);
-  console.log(`   Ekonomi: ${CONFIG.RATE_PER_DAY} $GOMINING/hari • storage ${CONFIG.STORAGE_CAP} • komisi referral ${CONFIG.COMMISSION_RATE * 100}% • min withdraw ${CONFIG.MIN_WITHDRAW}`);
+  console.log(`⛏️  ORBIT ($${CONFIG.COIN}) jalan di http://localhost:${PORT}`);
+  console.log(`   Ekonomi: ${CONFIG.RATE_PER_DAY} $ORB/hari • storage ${CONFIG.STORAGE_CAP} • komisi referral ${CONFIG.COMMISSION_RATE * 100}% • min withdraw ${CONFIG.MIN_WITHDRAW}`);
   console.log(`   Wallet verifikasi: ${CONFIG.VERIFY_WALLET} (transfer ${CONFIG.VERIFY_AMOUNT_LABEL})`);
   if (DEMO_MODE) {
     console.log('⚠️  DEMO MODE: BOT_TOKEN belum diisi — /api/auth menerima user demo & verifikasi bisa disimulasikan.');

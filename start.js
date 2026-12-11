@@ -1,5 +1,5 @@
 'use strict';
-/* Go Mining — combined launcher for single-service hosting (e.g. Render free):
+/* ORBIT — combined launcher for single-service hosting (e.g. Render free):
  * starts the web server + API, and in the same process starts the Telegram
  * bot polling when BOT_TOKEN is present. */
 require('./server.js');

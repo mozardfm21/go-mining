@@ -1,6 +1,6 @@
 'use strict';
 /*
- * Go Mining — bot Telegram (long polling, zero dependency).
+ * ORBIT — bot Telegram (long polling, zero dependency).
  * Tugas bot hanya sebagai "pintu masuk": membalas /start dengan tombol
  * Web App yang membuka Mini App. Semua logika game ada di server.js.
  *
@@ -83,14 +83,14 @@ async function handleMessage(msg) {
     await tg('sendMessage', {
       chat_id: chatId,
       text:
-        `⛏️ Hello ${name}, welcome to *Go Mining*!\n\n` +
-        `Mine $GOMINING points every day (0.5/day), build your mining station, ` +
+        `⛏️ Hello ${name}, welcome to *ORBIT*!\n\n` +
+        `Mine $ORB points every day (0.5/day), build your mining station, ` +
         `complete tasks, invite friends, and climb the ranks.\n\n` +
         `🔐 Before mining, you need to verify your TON wallet (one time only, anti-bot): ` +
         `save your wallet address in the app, then follow the verification steps there.\n\nTap the button below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {
-        inline_keyboard: [[{ text: '⛏️ Open Go Mining', web_app: { url: appUrl } }]],
+        inline_keyboard: [[{ text: '⛏️ Open ORBIT', web_app: { url: appUrl } }]],
       },
     });
     return;
@@ -105,12 +105,12 @@ async function handleMessage(msg) {
     await tg('sendMessage', {
       chat_id: chatId,
       text:
-        `📊 *Go Mining Statistics*\n\n` +
+        `📊 *ORBIT Statistics*\n\n` +
         `👥 Total users: ${s.users} (${s.verified} verified)\n` +
-        `⛏️ Total mined: ${s.totalMined} $GOMINING\n` +
-        `💰 Total balance in circulation: ${s.totalBalance} $GOMINING\n` +
+        `⛏️ Total mined: ${s.totalMined} $ORB\n` +
+        `💰 Total balance in circulation: ${s.totalBalance} $ORB\n` +
         `👛 Users with a saved TON wallet: ${s.withWallet}\n` +
-        `💸 Payouts waiting to be paid: ${s.pendingPayouts} (${s.pendingAmount} $GOMINING)`,
+        `💸 Payouts waiting to be paid: ${s.pendingPayouts} (${s.pendingAmount} $ORB)`,
       parse_mode: 'Markdown',
     });
     return;
@@ -119,7 +119,7 @@ async function handleMessage(msg) {
   if (cmd === '/help') {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: '⛏️ *Go Mining*\n\n/start — open the mining app\n/stats — statistics (owner only)\n/help — this help',
+      text: '⛏️ *ORBIT*\n\n/start — open the mining app\n/stats — statistics (owner only)\n/help — this help',
       parse_mode: 'Markdown',
     });
   }
