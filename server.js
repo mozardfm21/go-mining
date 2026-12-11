@@ -115,6 +115,7 @@ const BOT_USERNAME = process.env.BOT_USERNAME || '';
 const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
 const CHANNEL_ID = process.env.CHANNEL_ID || ''; // @username atau -100... — misi join_channel disembunyikan bila kosong
 const DEMO_MODE = !BOT_TOKEN;
+const TG_API_BASE = (process.env.TG_API_BASE || 'https://api.telegram.org').replace(/\/+$/, '');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
@@ -624,26 +625,144 @@ function missionLink(m) {
   if (m.id === 'join_channel' && CHANNEL_ID.startsWith('@')) return 'https://t.me/' + CHANNEL_ID.slice(1);
   return m.link;
 }
+/* ---------------- Bot API Telegram (verifikasi join channel) ----------------
+   Bot TIDAK bisa menjadikan dirinya admin — pemilik channel harus
+   menambahkan bot sebagai admin secara manual. Bila bot admin di channel
+   misi, klaim diverifikasi otomatis via getChatMember (auto-approve);
+   bila tidak, misi berjalan honor-system seperti sebelumnya. */
+async function tgApi(method, params) {
+  if (!BOT_TOKEN) return null;
+  try {
+    const qs = params ? '?' + new URLSearchParams(params).toString() : '';
+    const r = await fetch(TG_API_BASE + '/bot' + BOT_TOKEN + '/' + method + qs,
+      { signal: AbortSignal.timeout(6000) });
+    return await r.json().catch(() => null);
+  } catch (e) { return null; }
+}
+let botInfoCache = null; // { id, username, at }
+async function getBotInfo() {
+  if (botInfoCache && Date.now() - botInfoCache.at < 3600000) return botInfoCache;
+  const j = await tgApi('getMe');
+  if (j && j.ok && j.result) {
+    botInfoCache = { id: j.result.id, username: j.result.username || BOT_USERNAME || 'orbitmining_bot', at: Date.now() };
+    return botInfoCache;
+  }
+  return { id: null, username: BOT_USERNAME || 'orbitmining_bot' };
+}
+function botUsername() {
+  return (botInfoCache && botInfoCache.username) || BOT_USERNAME || 'orbitmining_bot';
+}
+/* Klasifikasi link t.me: channel publik (@username), bot (…bot),
+   invite link privat (+hash / joinchat), atau lainnya. */
+function parseTgLink(link) {
+  const m = String(link || '').trim().match(/^(?:https?:\/\/)?(?:t\.me|telegram\.me)\/([^/?#]+)/i);
+  if (!m) return { kind: 'other', username: null };
+  const seg = m[1];
+  if (seg.startsWith('+') || seg.toLowerCase() === 'joinchat') return { kind: 'invite', username: null };
+  if (!/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(seg)) return { kind: 'other', username: null };
+  if (/bot$/i.test(seg)) return { kind: 'bot', username: seg };
+  return { kind: 'channel', username: seg };
+}
+/* Deteksi status verifikasi sebuah link misi. Hasil disimpan di
+   request/misi: { channelId, channelUsername, channelTitle, botIsAdmin,
+   autoVerify, verifyKind: 'channel'|'bot'|'invite'|'honor', botStatus }.
+   Tidak pernah melempar error: channel privat / username invalid /
+   Bot API gagal -> autoVerify=false (honor-system), pengajuan tetap jalan. */
+async function detectChannelMission(link) {
+  const parsed = parseTgLink(link);
+  const out = {
+    channelId: null, channelUsername: parsed.username || null, channelTitle: null,
+    botIsAdmin: false, autoVerify: false, verifyKind: 'honor', botStatus: null,
+    checkedAt: Date.now(),
+  };
+  if (parsed.kind === 'bot') { out.verifyKind = 'bot'; return out; }
+  if (parsed.kind === 'invite') { out.verifyKind = 'invite'; return out; }
+  if (parsed.kind !== 'channel') return out;
+  out.verifyKind = 'channel';
+  if (!BOT_TOKEN) return out; // mode demo: tidak bisa cek, honor-system
+  const chat = await tgApi('getChat', { chat_id: '@' + parsed.username });
+  if (!chat || !chat.ok || !chat.result) {
+    out.checkError = chat && chat.description ? String(chat.description).slice(0, 120) : 'check_failed';
+    return out;
+  }
+  const c = chat.result;
+  out.channelId = c.id;
+  out.channelTitle = c.title || null;
+  if (c.type === 'private') { out.verifyKind = c.is_bot ? 'bot' : 'honor'; out.channelId = null; return out; }
+  const me = await getBotInfo();
+  if (me.id) {
+    const m = await tgApi('getChatMember', { chat_id: c.id, user_id: me.id });
+    if (m && m.ok && m.result) {
+      out.botStatus = m.result.status;
+      out.botIsAdmin = m.result.status === 'administrator' || m.result.status === 'creator';
+    } else if (m && !m.ok) {
+      out.botStatus = 'not_member';
+    }
+  }
+  out.autoVerify = !!(out.channelId && out.botIsAdmin);
+  return out;
+}
+/* Verifikasi join untuk klaim misi auto-verify.
+   { ok:true } = boleh klaim (termasuk fallback honor bila bot kehilangan
+   admin / Bot API bermasalah — jangan hukum semua user).
+   { ok:false } = user terbukti belum join channel. */
+async function verifyMissionJoin(custom, user) {
+  if (!custom.autoVerify || !custom.channelId || !BOT_TOKEN) return { ok: true, mode: 'honor' };
+  const me = await getBotInfo();
+  if (me.id) {
+    const bm = await tgApi('getChatMember', { chat_id: custom.channelId, user_id: me.id });
+    if (bm && bm.ok && bm.result) {
+      const st = bm.result.status;
+      if (st !== 'administrator' && st !== 'creator') {
+        console.log('Misi ' + custom.id + ': bot bukan admin lagi di channel ' + custom.channelId +
+          ' (status ' + st + ') — klaim fallback honor-system.');
+        custom.botIsAdmin = false; custom.autoVerify = false; custom.botStatus = st;
+        saveDb();
+        return { ok: true, mode: 'honor_fallback' };
+      }
+    } else if (bm && !bm.ok) {
+      console.log('Misi ' + custom.id + ': bot tidak ditemukan di channel ' + custom.channelId +
+        ' — klaim fallback honor-system.');
+      custom.botIsAdmin = false; custom.autoVerify = false; custom.botStatus = 'not_member';
+      saveDb();
+      return { ok: true, mode: 'honor_fallback' };
+    }
+    // bm === null: jaringan Bot API gagal sesaat — lanjut cek user di bawah.
+  }
+  const m = await tgApi('getChatMember', { chat_id: custom.channelId, user_id: user.id });
+  if (!m) {
+    console.log('Misi ' + custom.id + ': cek keanggotaan gagal (jaringan) — klaim fallback honor-system.');
+    return { ok: true, mode: 'honor_fallback' };
+  }
+  if (!m.ok) {
+    const desc = String(m.description || '').toLowerCase();
+    if (desc.includes('user not found') || desc.includes('member not found') || desc.includes('participant_id_invalid')) {
+      return { ok: false, mode: 'auto' }; // bot admin: user memang bukan anggota
+    }
+    console.log('Misi ' + custom.id + ': getChatMember error "' + (m.description || '') + '" — klaim fallback honor-system.');
+    return { ok: true, mode: 'honor_fallback' };
+  }
+  const st = m.result && m.result.status;
+  if (st === 'creator' || st === 'administrator' || st === 'member') return { ok: true, mode: 'auto' };
+  if (st === 'restricted') return { ok: m.result.is_member === true, mode: 'auto' };
+  return { ok: false, mode: 'auto' }; // left / kicked
+}
 /* Cek keanggotaan channel Telegram via Bot API. true=anggota, false=bukan, null=gagal cek.
    Catatan: bot harus jadi admin channel agar getChatMember andal. */
 async function checkChannelMembership(userId) {
   if (!BOT_TOKEN || !CHANNEL_ID) return null;
-  try {
-    const url = 'https://api.telegram.org/bot' + BOT_TOKEN + '/getChatMember?chat_id=' + encodeURIComponent(CHANNEL_ID) + '&user_id=' + encodeURIComponent(userId);
-    const r = await fetch(url);
-    const j = await r.json().catch(() => ({}));
-    if (!j.ok || !j.result) return null;
-    const st = j.result.status;
-    if (st === 'creator' || st === 'administrator' || st === 'member') return true;
-    if (st === 'restricted') return j.result.is_member === true;
-    return false;
-  } catch (e) { return null; }
+  const j = await tgApi('getChatMember', { chat_id: CHANNEL_ID, user_id: userId });
+  if (!j || !j.ok || !j.result) return null;
+  const st = j.result.status;
+  if (st === 'creator' || st === 'administrator' || st === 'member') return true;
+  if (st === 'restricted') return j.result.is_member === true;
+  return false;
 }
 /* Kirim notifikasi via bot (fire-and-forget; kegagalan tidak mengganggu alur utama). */
 function notifyTelegram(chatId, text) {
   if (!BOT_TOKEN || !chatId) return;
   try {
-    fetch('https://api.telegram.org/bot' + BOT_TOKEN + '/sendMessage', {
+    fetch(TG_API_BASE + '/bot' + BOT_TOKEN + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'Markdown' }),
@@ -674,6 +793,7 @@ function customMissionState(user, m) {
     id: m.id, custom: true, title: m.title, desc: m.desc || '',
     reward: round4(m.reward * bonusMult(user)), baseReward: m.reward,
     link: m.link || null, buttonLabel: m.buttonLabel || '',
+    autoVerify: !!m.autoVerify, verifyKind: m.verifyKind || 'honor',
     cat: 'sosial', progress: claimed ? 1 : 0, target: 1, claimed, canClaim: !claimed,
   };
 }
@@ -682,6 +802,11 @@ function adminMissionView(m) {
     id: m.id, title: m.title, desc: m.desc || '', reward: m.reward,
     link: m.link || '', buttonLabel: m.buttonLabel || '',
     active: m.active !== false, claimCount: m.claimCount || 0, createdAt: m.createdAt,
+    channelId: m.channelId || null, channelUsername: m.channelUsername || null,
+    channelTitle: m.channelTitle || null, botIsAdmin: !!m.botIsAdmin,
+    autoVerify: !!m.autoVerify, verifyKind: m.verifyKind || 'honor',
+    botStatus: m.botStatus || null,
+    promoRequestId: m.promoRequestId || null, promotedBy: m.promotedBy || null,
   };
 }
 /* Validasi input misi kustom dari Panel Owner. Balas { error } atau
@@ -726,6 +851,10 @@ function promoRequestView(r) {
     title: r.title, link: r.link, desc: r.desc || '',
     status: r.status, comment: r.comment, tx: r.tx || null,
     missionId: r.missionId || null, reward: r.reward != null ? r.reward : null,
+    channelId: r.channelId || null, channelUsername: r.channelUsername || null,
+    channelTitle: r.channelTitle || null, botIsAdmin: !!r.botIsAdmin,
+    autoVerify: !!r.autoVerify, verifyKind: r.verifyKind || 'honor',
+    botStatus: r.botStatus || null,
     createdAt: r.createdAt, paidAt: r.paidAt || null, decidedAt: r.decidedAt || null,
   };
 }
@@ -743,6 +872,8 @@ function notifyPromoRequest(user, r) {
       displayName(user) + ' (' + user.id + ')\n' +
       'Judul: ' + String(r.title).replace(/[*_`[\]]/g, '') + '\n' +
       'Link: ' + r.link + '\n' +
+      (r.autoVerify ? '✅ Auto-verified: bot sudah admin di channel ini, join terverifikasi otomatis.\n'
+        : 'ℹ️ Honor-system: bot belum admin di channel/bot ini.\n') +
       'Approve / reject di Panel Owner → Promo Requests.');
   }
 }
@@ -856,6 +987,7 @@ function buildState(user) {
       holderRateMult: CONFIG.NFT_RATE_MULT,
     },
     promo: {
+      botUsername: botUsername(),
       priceLabel: CONFIG.PROMO_PRICE_LABEL,
       priceNano: CONFIG.PROMO_PRICE_NANO,
       reward: CONFIG.PROMO_REWARD,
@@ -1081,6 +1213,15 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 400, { error: 'Mint gagal.', state: buildState(user) });
   }
 
+  /* ---- Cek link channel/bot: bot sudah admin? (auto-verify) ---- */
+  if (req.method === 'POST' && pathname === '/api/missions/check-channel') {
+    const body = await readBody(req);
+    const link = String((body && body.link) || '').trim().slice(0, 500);
+    if (!link) return sendJson(res, 400, { error: 'Link wajib diisi.', state: buildState(user) });
+    const det = await detectChannelMission(link);
+    return sendJson(res, 200, { ok: true, botUsername: botUsername(), ...det });
+  }
+
   /* ---- Promosi misi berbayar (0,2 GRAM, approve pemilik) ---- */
   if (req.method === 'POST' && pathname === '/api/promo/submit') {
     const body = await readBody(req);
@@ -1097,10 +1238,14 @@ async function handleApi(req, res, pathname) {
     if (activeReq) {
       return sendJson(res, 400, { error: 'Kamu masih punya pengajuan promosi yang berjalan. Tunggu sampai selesai dulu ya.', state: buildState(user) });
     }
+    const det = await detectChannelMission(link);
     const request = {
       id: 'pr_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
       userId: user.id, username: user.username || '', firstName: user.firstName || '',
       title, link, desc,
+      channelId: det.channelId, channelUsername: det.channelUsername,
+      channelTitle: det.channelTitle, botIsAdmin: det.botIsAdmin,
+      autoVerify: det.autoVerify, verifyKind: det.verifyKind, botStatus: det.botStatus,
       comment: 'ORB-PROMO-' + user.id + '-' + Date.now().toString(36),
       status: 'awaiting_payment', tx: null, missionId: null, reward: null,
       createdAt: Date.now(), paidAt: null, decidedAt: null,
@@ -1213,6 +1358,15 @@ async function handleApi(req, res, pathname) {
       if (custom.active === false) return sendJson(res, 400, { error: 'Misi ini sudah tidak aktif.', state: buildState(user) });
       if (!user.customClaimed) user.customClaimed = {};
       if (user.customClaimed[custom.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
+      // Misi channel auto-verify: join dicek server (auto-approve).
+      // Bot kehilangan admin / Bot API gagal -> fallback honor-system.
+      const joinCheck = await verifyMissionJoin(custom, user);
+      if (!joinCheck.ok) {
+        return sendJson(res, 400, {
+          error: 'Kamu belum bergabung di channel misi ini. Gabung dulu, lalu klaim lagi.',
+          code: 'NOT_MISSION_CHANNEL_MEMBER', state: buildState(user),
+        });
+      }
       const reward = round4(custom.reward * bonusMult(user));
       user.customClaimed[custom.id] = Date.now();
       custom.claimCount = (custom.claimCount || 0) + 1;
@@ -1450,9 +1604,14 @@ async function handleApi(req, res, pathname) {
     const parsed = parseMissionInput(body, false);
     if (parsed.error) return sendJson(res, 400, { error: parsed.error });
     if (!db.customMissions) db.customMissions = [];
+    const det = parsed.fields.link ? await detectChannelMission(parsed.fields.link)
+      : { channelId: null, channelUsername: null, channelTitle: null, botIsAdmin: false, autoVerify: false, verifyKind: 'honor', botStatus: null };
     const mission = {
       id: 'cm_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
       ...parsed.fields,
+      channelId: det.channelId, channelUsername: det.channelUsername,
+      channelTitle: det.channelTitle, botIsAdmin: det.botIsAdmin,
+      autoVerify: det.autoVerify, verifyKind: det.verifyKind, botStatus: det.botStatus,
       active: parsed.fields.active !== false,
       claimCount: 0,
       createdAt: Date.now(),
@@ -1476,9 +1635,19 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     const parsed = parseMissionInput(body, true);
     if (parsed.error) return sendJson(res, 400, { error: parsed.error });
-    Object.assign(db.customMissions[idx], parsed.fields);
+    const target = db.customMissions[idx];
+    const linkChanged = parsed.fields.link !== undefined && parsed.fields.link !== (target.link || '');
+    Object.assign(target, parsed.fields);
+    if (linkChanged || (body && body.recheck)) {
+      const det = target.link ? await detectChannelMission(target.link)
+        : { channelId: null, channelUsername: null, channelTitle: null, botIsAdmin: false, autoVerify: false, verifyKind: 'honor', botStatus: null };
+      target.channelId = det.channelId; target.channelUsername = det.channelUsername;
+      target.channelTitle = det.channelTitle; target.botIsAdmin = det.botIsAdmin;
+      target.autoVerify = det.autoVerify; target.verifyKind = det.verifyKind;
+      target.botStatus = det.botStatus;
+    }
     saveDb();
-    return sendJson(res, 200, { ok: true, mission: adminMissionView(db.customMissions[idx]) });
+    return sendJson(res, 200, { ok: true, mission: adminMissionView(target) });
   }
 
   /* ---- Promo Requests (Panel Owner): approve jadi misi kustom aktif ---- */
@@ -1508,12 +1677,27 @@ async function handleApi(req, res, pathname) {
     }
     const reward = CONFIG.PROMO_REWARD; // reward tetap 200 ORB untuk pengklaim misi promosi
     if (!db.customMissions) db.customMissions = [];
+    // Deteksi ulang saat approve: pengaju mungkin baru menambahkan bot
+    // sebagai admin setelah submit. Gagal cek -> pakai status tersimpan.
+    const det = await detectChannelMission(request.link);
+    const useDet = det.channelId || det.verifyKind === 'bot' ? det : {
+      channelId: request.channelId || null, channelUsername: request.channelUsername || null,
+      channelTitle: request.channelTitle || null, botIsAdmin: !!request.botIsAdmin,
+      autoVerify: !!request.autoVerify, verifyKind: request.verifyKind || 'honor',
+      botStatus: request.botStatus || null,
+    };
     const mission = {
       id: 'cm_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
       title: request.title, desc: request.desc || '', reward,
       link: request.link, buttonLabel: '', active: true, claimCount: 0,
+      channelId: useDet.channelId, channelUsername: useDet.channelUsername,
+      channelTitle: useDet.channelTitle, botIsAdmin: useDet.botIsAdmin,
+      autoVerify: useDet.autoVerify, verifyKind: useDet.verifyKind, botStatus: useDet.botStatus,
       createdAt: Date.now(), promoRequestId: request.id, promotedBy: request.userId,
     };
+    request.channelId = useDet.channelId; request.botIsAdmin = useDet.botIsAdmin;
+    request.autoVerify = useDet.autoVerify; request.verifyKind = useDet.verifyKind;
+    request.botStatus = useDet.botStatus;
     db.customMissions.push(mission);
     request.status = 'approved';
     request.missionId = mission.id;
