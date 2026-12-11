@@ -4723,8 +4723,24 @@ applyStaticI18n();
 (async function boot() {
   const startParam = new URLSearchParams(location.search).get('startapp') ||
                      (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
+  const forceDemo = startParam === 'demo' || new URLSearchParams(location.search).has('demo');
   try {
-    if (tg && tg.initData) {
+    if (forceDemo) {
+      // Mode demo khusus tes fitur (WD, mint NFT, ads, dll) — lokal penuh,
+      // tidak menyentuh data asli. Buka via t.me/orbitmining_bot/app?startapp=demo
+      MODE = 'local';
+      Local.init('demo-owner');
+      const u = Local.db.user;
+      if (!u.seededDemo) {
+        u.balance = 100000; u.totalMined = 100000;
+        u.verified = true; u.verifiedAt = Date.now(); u.verifyTx = 'demo-simulasi';
+        u.tonAddress = 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ';
+        u.onchain = { gomining: 50000, gram: 10, fetchedAt: Date.now() };
+        u.seededDemo = true;
+        Local.save();
+      }
+      setState(Local.state());
+    } else if (tg && tg.initData) {
       const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData, startParam, lang } });
       TOKEN = r.token; setState(r.state);
     } else {
