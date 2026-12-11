@@ -743,6 +743,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       </div>
       <div class="note" id="wdHolderNote" hidden style="margin-top:8px;font-weight:700;color:var(--gold2)"></div>
       <div class="wdRules" id="wdRules"></div>
+      <div id="wdCountdown" class="note" style="margin-top:8px" hidden></div>
       <div id="payoutList" style="margin-top:6px"></div>
     </div>
 
@@ -2366,8 +2367,8 @@ Object.assign(STRINGS.de, { close_aria: 'Schließen' });
 Object.assign(STRINGS.fr, { close_aria: 'Fermer' });
 
 /* Iklan berhadiah Adsgram (10 bahasa) */
-Object.assign(STRINGS.en, { ads_title: '🎬 Watch Ads', ads_sub: 'Watch a short ad and earn {reward} $ORB. Up to {limit} ads every 24 hours.', ads_remaining: '{remaining}/{limit} ads left', ads_reset_in: 'Next ad in {time}', ads_watch_btn: 'Watch Ad', ads_coming_soon: 'Coming soon', ads_coming_soon_note: 'Ads are not active yet — check back soon!', ads_done_toast: '+{amt} $ORB from ad! 🎬', ads_skipped: 'Ad skipped — no reward.', ads_error: 'Ad could not be loaded. Try again later.', ads_loading: 'Loading ad…', ads_sim_btn: 'Simulate Ad (Demo only)', ads_sim_note: 'Demo mode: simulated ad, no real ad is shown.', ledger_note_ads: 'Rewarded ad', err_ADS_NOT_CONFIGURED: 'Ads are not active yet.', err_ADS_LIMIT_REACHED: 'Daily ad limit reached ({limit} per 24 hours). Come back later!', err_ADS_TOO_FAST: 'Wait {s}s before the next ad.', err_ADS_SIMULATE_DEMO_ONLY: 'Ad simulation is only available in demo mode.' });
-Object.assign(STRINGS.id, { ads_title: '🎬 Nonton Iklan', ads_sub: 'Tonton iklan singkat dan dapat {reward} $ORB. Maksimal {limit} iklan per 24 jam.', ads_remaining: 'Sisa {remaining}/{limit} iklan', ads_reset_in: 'Iklan berikutnya dalam {time}', ads_watch_btn: 'Nonton Iklan', ads_coming_soon: 'Segera hadir', ads_coming_soon_note: 'Iklan belum aktif — cek lagi nanti ya!', ads_done_toast: '+{amt} $ORB dari iklan! 🎬', ads_skipped: 'Iklan dilewati — tidak ada hadiah.', ads_error: 'Iklan gagal dimuat. Coba lagi nanti ya.', ads_loading: 'Memuat iklan…', ads_sim_btn: 'Simulasi Iklan (Demo saja)', ads_sim_note: 'Mode demo: iklan simulasi, tidak ada iklan asli yang ditampilkan.', ledger_note_ads: 'Hadiah nonton iklan', err_ADS_NOT_CONFIGURED: 'Iklan belum aktif.', err_ADS_LIMIT_REACHED: 'Batas iklan hari ini sudah habis ({limit}/24 jam). Coba lagi nanti ya!', err_ADS_TOO_FAST: 'Tunggu {s} detik sebelum iklan berikutnya ya.', err_ADS_SIMULATE_DEMO_ONLY: 'Simulasi iklan hanya tersedia di mode demo.' });
+Object.assign(STRINGS.en, { wd_cooldown: '⏳ Next withdrawal available in {time} (48-hour cooldown).', err_WITHDRAW_COOLDOWN: 'Withdrawals have a 48-hour cooldown. Try again in about {hours} hour(s).', ads_title: '🎬 Watch Ads', ads_sub: 'Watch a short ad and earn {reward} $ORB. Up to {limit} ads every 24 hours.', ads_remaining: '{remaining}/{limit} ads left', ads_reset_in: 'Next ad in {time}', ads_watch_btn: 'Watch Ad', ads_coming_soon: 'Coming soon', ads_coming_soon_note: 'Ads are not active yet — check back soon!', ads_done_toast: '+{amt} $ORB from ad! 🎬', ads_skipped: 'Ad skipped — no reward.', ads_error: 'Ad could not be loaded. Try again later.', ads_loading: 'Loading ad…', ads_sim_btn: 'Simulate Ad (Demo only)', ads_sim_note: 'Demo mode: simulated ad, no real ad is shown.', ledger_note_ads: 'Rewarded ad', err_ADS_NOT_CONFIGURED: 'Ads are not active yet.', err_ADS_LIMIT_REACHED: 'Daily ad limit reached ({limit} per 24 hours). Come back later!', err_ADS_TOO_FAST: 'Wait {s}s before the next ad.', err_ADS_SIMULATE_DEMO_ONLY: 'Ad simulation is only available in demo mode.' });
+Object.assign(STRINGS.id, { wd_cooldown: '⏳ Penarikan berikutnya bisa dalam {time} (jeda 48 jam).', err_WITHDRAW_COOLDOWN: 'Penarikan ada jeda 48 jam. Coba lagi sekitar {hours} jam lagi.', ads_title: '🎬 Nonton Iklan', ads_sub: 'Tonton iklan singkat dan dapat {reward} $ORB. Maksimal {limit} iklan per 24 jam.', ads_remaining: 'Sisa {remaining}/{limit} iklan', ads_reset_in: 'Iklan berikutnya dalam {time}', ads_watch_btn: 'Nonton Iklan', ads_coming_soon: 'Segera hadir', ads_coming_soon_note: 'Iklan belum aktif — cek lagi nanti ya!', ads_done_toast: '+{amt} $ORB dari iklan! 🎬', ads_skipped: 'Iklan dilewati — tidak ada hadiah.', ads_error: 'Iklan gagal dimuat. Coba lagi nanti ya.', ads_loading: 'Memuat iklan…', ads_sim_btn: 'Simulasi Iklan (Demo saja)', ads_sim_note: 'Mode demo: iklan simulasi, tidak ada iklan asli yang ditampilkan.', ledger_note_ads: 'Hadiah nonton iklan', err_ADS_NOT_CONFIGURED: 'Iklan belum aktif.', err_ADS_LIMIT_REACHED: 'Batas iklan hari ini sudah habis ({limit}/24 jam). Coba lagi nanti ya!', err_ADS_TOO_FAST: 'Tunggu {s} detik sebelum iklan berikutnya ya.', err_ADS_SIMULATE_DEMO_ONLY: 'Simulasi iklan hanya tersedia di mode demo.' });
 Object.assign(STRINGS.ru, { ads_title: '🎬 Смотреть рекламу', ads_sub: 'Посмотрите короткую рекламу и получите {reward} $ORB. До {limit} реклам каждые 24 часа.', ads_remaining: 'Осталось реклам: {remaining}/{limit}', ads_reset_in: 'Следующая реклама через {time}', ads_watch_btn: 'Смотреть рекламу', ads_coming_soon: 'Скоро', ads_coming_soon_note: 'Реклама ещё не активна — загляните позже!', ads_done_toast: '+{amt} $ORB за рекламу! 🎬', ads_skipped: 'Реклама пропущена — награды нет.', ads_error: 'Не удалось загрузить рекламу. Попробуйте позже.', ads_loading: 'Загрузка рекламы…', ads_sim_btn: 'Симуляция рекламы (только демо)', ads_sim_note: 'Демо-режим: симулированная реклама, настоящей рекламы нет.', ledger_note_ads: 'Награда за рекламу', err_ADS_NOT_CONFIGURED: 'Реклама ещё не активна.', err_ADS_LIMIT_REACHED: 'Дневной лимит рекламы исчерпан ({limit} за 24 часа). Возвращайтесь позже!', err_ADS_TOO_FAST: 'Подождите {s} с перед следующей рекламой.', err_ADS_SIMULATE_DEMO_ONLY: 'Симуляция рекламы доступна только в демо-режиме.' });
 Object.assign(STRINGS.hi, { ads_title: '🎬 विज्ञापन देखें', ads_sub: 'छोटा विज्ञापन देखें और {reward} $ORB पाएं। हर 24 घंटे में अधिकतम {limit} विज्ञापन।', ads_remaining: '{remaining}/{limit} विज्ञापन बचे हैं', ads_reset_in: 'अगला विज्ञापन {time} में', ads_watch_btn: 'विज्ञापन देखें', ads_coming_soon: 'जल्द आ रहा है', ads_coming_soon_note: 'विज्ञापन अभी सक्रिय नहीं हैं — बाद में फिर देखें!', ads_done_toast: 'विज्ञापन से +{amt} $ORB! 🎬', ads_skipped: 'विज्ञापन छोड़ा गया — कोई इनाम नहीं।', ads_error: 'विज्ञापन लोड नहीं हो सका। बाद में फिर कोशिश करें।', ads_loading: 'विज्ञापन लोड हो रहा है…', ads_sim_btn: 'विज्ञापन सिमुलेट करें (सिर्फ़ डेमो)', ads_sim_note: 'डेमो मोड: सिमुलेटेड विज्ञापन, असली विज्ञापन नहीं दिखाया जाता।', ledger_note_ads: 'विज्ञापन इनाम', err_ADS_NOT_CONFIGURED: 'विज्ञापन अभी सक्रिय नहीं हैं।', err_ADS_LIMIT_REACHED: 'आज की विज्ञापन सीमा पूरी हो गई ({limit}/24 घंटे)। बाद में आएँ!', err_ADS_TOO_FAST: 'अगले विज्ञापन से पहले {s} सेकंड रुकें।', err_ADS_SIMULATE_DEMO_ONLY: 'विज्ञापन सिमुलेशन सिर्फ़ डेमो मोड में उपलब्ध है।' });
 Object.assign(STRINGS.bn, { ads_title: '🎬 বিজ্ঞাপন দেখুন', ads_sub: 'ছোট বিজ্ঞাপন দেখুন আর {reward} $ORB পান। প্রতি 24 ঘণ্টায় সর্বোচ্চ {limit}টি বিজ্ঞাপন।', ads_remaining: '{remaining}/{limit}টি বিজ্ঞাপন বাকি', ads_reset_in: 'পরের বিজ্ঞাপন {time}-এ', ads_watch_btn: 'বিজ্ঞাপন দেখুন', ads_coming_soon: 'শীঘ্রই আসছে', ads_coming_soon_note: 'বিজ্ঞাপন এখনো সক্রিয় নয় — পরে আবার দেখুন!', ads_done_toast: 'বিজ্ঞাপন থেকে +{amt} $ORB! 🎬', ads_skipped: 'বিজ্ঞাপন এড়িয়ে গেছেন — পুরস্কার নেই।', ads_error: 'বিজ্ঞাপন লোড করা যায়নি। পরে আবার চেষ্টা করুন।', ads_loading: 'বিজ্ঞাপন লোড হচ্ছে…', ads_sim_btn: 'বিজ্ঞাপন সিমুলেট করুন (শুধু ডেমো)', ads_sim_note: 'ডেমো মোড: সিমুলেটেড বিজ্ঞাপন, আসল বিজ্ঞাপন দেখানো হয় না।', ledger_note_ads: 'বিজ্ঞাপনের পুরস্কার', err_ADS_NOT_CONFIGURED: 'বিজ্ঞাপন এখনো সক্রিয় নয়।', err_ADS_LIMIT_REACHED: 'আজকের বিজ্ঞাপনের সীমা শেষ ({limit}/24 ঘণ্টা)। পরে আসুন!', err_ADS_TOO_FAST: 'পরের বিজ্ঞাপনের আগে {s} সেকেন্ড অপেক্ষা করুন।', err_ADS_SIMULATE_DEMO_ONLY: 'বিজ্ঞাপন সিমুলেশন শুধু ডেমো মোডে উপলব্ধ।' });
@@ -2599,6 +2600,7 @@ const Local = {
       minWithdraw: u.nft ? CFG.NFT_MIN_WITHDRAW : CFG.MIN_WITHDRAW,
       withdrawFeeRate: u.nft ? CFG.NFT_WITHDRAW_FEE : CFG.WITHDRAW_FEE,
       withdrawHoldRate: CFG.WITHDRAW_HOLD,
+      withdrawNextAt: (() => { const last = this.db.payouts.slice().sort((a,b)=>b.createdAt-a.createdAt)[0]; return last ? last.createdAt + 48*3600*1000 : 0; })(),
       nftHolder: !!u.nft,
       nft: {
         supply: CFG.NFT_SUPPLY, minted: u.nft ? 1 : 0, remaining: CFG.NFT_SUPPLY - (u.nft ? 1 : 0),
@@ -2669,6 +2671,8 @@ const Local = {
       if (!u.verified) throw localErr('NOT_VERIFIED_WITHDRAW', 'Akun belum terverifikasi.');
       if (!u.tonAddress) throw localErr('CONNECT_WALLET_FIRST', 'Hubungkan wallet TON dulu.');
       if (!isFinite(amount) || amount <= 0) throw localErr('WITHDRAW_AMOUNT_INVALID', 'Jumlah penarikan tidak valid.');
+      const lastPo = this.db.payouts.slice().sort((a,b)=>b.createdAt-a.createdAt)[0];
+      if (lastPo && now < lastPo.createdAt + 48*3600*1000) throw localErr('WITHDRAW_COOLDOWN', 'Penarikan berikutnya setelah jeda 48 jam.', { hours: Math.ceil((lastPo.createdAt + 48*3600*1000 - now)/3600000) });
       if (amount < minWd) throw localErr('WITHDRAW_BELOW_MIN', 'Minimal penarikan ' + minWd + ' $ORB.', { min: minWd });
       if (amount > u.balance) throw localErr('INSUFFICIENT_BALANCE_WITHDRAW', 'Saldo tidak cukup.');
       const onchainHold = r4(u.onchain.gomining || 0);
@@ -2984,6 +2988,23 @@ function tick() {
   document.body.classList.toggle('mining-on', !!s.mining && storage < s.storageCap);
   mineButtonState($('homeMineBtn'), $('homeMineStatus'));
   mineButtonState($('mineBtn'), $('mineStatus'));
+  // Countdown jeda withdrawal 48 jam
+  const cd = $('wdCountdown'), wb = $('wdBtn');
+  if (cd && wb) {
+    const remain = (s.withdrawNextAt || 0) - Date.now();
+    if (remain > 0) {
+      const sec = Math.floor(remain / 1000);
+      const hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+      const time = hh + 'h ' + String(mm).padStart(2,'0') + 'm ' + String(ss).padStart(2,'0') + 's';
+      cd.hidden = false;
+      cd.textContent = t('wd_cooldown', { time });
+      wb.disabled = true;
+      wb.textContent = '⏳ ' + time;
+    } else {
+      cd.hidden = true;
+      if (wb.disabled && wb.textContent.startsWith('⏳')) { wb.disabled = false; wb.textContent = t('withdraw_btn'); }
+    }
+  }
 }
 function renderMining() {
   const s = STATE; if (!s) return;
