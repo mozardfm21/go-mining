@@ -913,6 +913,11 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="all_users">All Users</span></h2>
       <div id="ownerUsers"></div>
     </div>
+    <div class="card" style="border:1px solid rgba(239,68,68,.55)">
+      <h2 class="sec">⚠️ <span data-i18n="danger_zone">Danger Zone</span></h2>
+      <div class="note" data-i18n="reset_all_note">Reset ALL users back to fresh registration: balances, verification, referrals, streaks, bans, payouts and NFT mints are wiped (a full backup is saved on the server first). Everyone — including you — registers again from zero.</div>
+      <button class="bigbtn" id="resetAllBtn" style="margin-top:12px;background:linear-gradient(135deg,#ef4444,#b91c1c)">🗑️ <span data-i18n="reset_all_users">Reset All Users</span></button>
+    </div>
   </section>
   <section id="scr-teks" class="page" hidden>
     <button class="backBtn" data-back data-i18n="back">‹ Back</button>
@@ -947,6 +952,18 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     </div>
     <input type="text" id="banReasonInput" maxlength="200" data-i18n-ph="ban_reason_ph" placeholder="Reason (shown to the user)" style="width:100%;margin-top:4px">
     <button class="bigbtn" id="banConfirmBtn" style="margin-top:14px;background:linear-gradient(135deg,#ef4444,#b91c1c)">🚫 <span data-i18n="ban_user">Ban</span></button>
+  </div>
+</div>
+
+<div class="sheetOverlay" id="resetSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetHead">
+      <h3 data-i18n="reset_all_users">Reset All Users</h3>
+      <button class="sheetClose" id="resetSheetClose" aria-label="Close">✕</button>
+    </div>
+    <div class="note" style="margin-bottom:10px" data-i18n="reset_all_warn">This permanently deletes every user and all their data (a backup is saved on the server first). Type RESET to confirm.</div>
+    <input type="text" id="resetConfirmInput" maxlength="10" autocomplete="off" autocapitalize="characters" data-i18n-ph="reset_all_ph" placeholder="Type RESET" style="width:100%;margin-top:4px">
+    <button class="bigbtn" id="resetConfirmBtn" disabled style="margin-top:14px;background:linear-gradient(135deg,#ef4444,#b91c1c);opacity:.45">🗑️ <span data-i18n="reset_all_users">Reset All Users</span></button>
   </div>
 </div>
 
@@ -2065,8 +2082,8 @@ Object.assign(STRINGS.pt, { active_chip: 'Ativos ✓', plain_balance: 'Saldo do 
 Object.assign(STRINGS.es, { active_chip: 'Activos ✓', plain_balance: 'Saldo de la App' });
 Object.assign(STRINGS.de, { active_chip: 'Aktiv ✓', plain_balance: 'App-Guthaben' });
 Object.assign(STRINGS.fr, { active_chip: 'Actifs ✓', plain_balance: 'Solde de l’App' });
-Object.assign(STRINGS.en, { owner_panel: 'Owner Panel', owner_users: 'Total Users', owner_total_balance: 'Total Balances', pending_payouts: 'Pending Payouts', recent_payouts: 'Recent Payouts', all_users: 'All Users', mark_paid: 'Mark Paid', paid_label: 'Paid', export_users_csv: 'Export Users CSV', export_payouts_csv: 'Export Payouts CSV', verified_badge: 'Verified', no_pending_payouts: 'No pending payouts.', confirm_mark_paid: 'Mark the {amount} $ORB payout as paid?', owner_paid_done: 'Payout marked as paid.' });
-Object.assign(STRINGS.id, { owner_panel: 'Panel Pemilik', owner_users: 'Total Pengguna', owner_total_balance: 'Total Saldo', pending_payouts: 'Penarikan Menunggu', recent_payouts: 'Penarikan Terakhir', all_users: 'Semua Pengguna', mark_paid: 'Tandai Lunas', paid_label: 'Lunas', export_users_csv: 'Ekspor CSV Pengguna', export_payouts_csv: 'Ekspor CSV Penarikan', verified_badge: 'Terverifikasi', no_pending_payouts: 'Tidak ada penarikan menunggu.', confirm_mark_paid: 'Tandai penarikan {amount} $ORB sebagai lunas?', owner_paid_done: 'Penarikan ditandai lunas.' });
+Object.assign(STRINGS.en, { owner_panel: 'Owner Panel', owner_users: 'Total Users', owner_total_balance: 'Total Balances', pending_payouts: 'Pending Payouts', recent_payouts: 'Recent Payouts', all_users: 'All Users', mark_paid: 'Mark Paid', paid_label: 'Paid', export_users_csv: 'Export Users CSV', export_payouts_csv: 'Export Payouts CSV', verified_badge: 'Verified', no_pending_payouts: 'No pending payouts.', confirm_mark_paid: 'Mark the {amount} $ORB payout as paid?', owner_paid_done: 'Payout marked as paid.', danger_zone: 'Danger Zone', reset_all_users: 'Reset All Users', reset_all_note: 'Reset ALL users back to fresh registration: balances, verification, referrals, streaks, bans, payouts and NFT mints are wiped (a full backup is saved on the server first). Everyone — including you — registers again from zero.', reset_all_warn: 'This permanently deletes every user and all their data (a backup is saved on the server first). Type RESET to confirm.', reset_all_ph: 'Type RESET', reset_all_confirm1: 'Reset ALL users? Every balance, verification, referral, payout and NFT mint will be wiped. A backup is saved first.', reset_all_done: 'All users reset. Backup saved: {backup}. Reloading…' });
+Object.assign(STRINGS.id, { owner_panel: 'Panel Pemilik', owner_users: 'Total Pengguna', owner_total_balance: 'Total Saldo', pending_payouts: 'Penarikan Menunggu', recent_payouts: 'Penarikan Terakhir', all_users: 'Semua Pengguna', mark_paid: 'Tandai Lunas', paid_label: 'Lunas', export_users_csv: 'Ekspor CSV Pengguna', export_payouts_csv: 'Ekspor CSV Penarikan', verified_badge: 'Terverifikasi', no_pending_payouts: 'Tidak ada penarikan menunggu.', confirm_mark_paid: 'Tandai penarikan {amount} $ORB sebagai lunas?', owner_paid_done: 'Penarikan ditandai lunas.', danger_zone: 'Zona Berbahaya', reset_all_users: 'Reset Semua User', reset_all_note: 'Reset SEMUA user jadi kayak baru daftar: saldo, verifikasi, referral, streak, ban, payout, dan mint NFT dihapus (backup lengkap disimpan di server dulu). Semua orang — termasuk kamu — daftar ulang dari nol.', reset_all_warn: 'Ini menghapus permanen semua user dan seluruh datanya (backup disimpan di server dulu). Ketik RESET untuk konfirmasi.', reset_all_ph: 'Ketik RESET', reset_all_confirm1: 'Reset SEMUA user? Semua saldo, verifikasi, referral, payout, dan mint NFT akan dihapus. Backup disimpan dulu.', reset_all_done: 'Semua user sudah direset. Backup tersimpan: {backup}. Memuat ulang…' });
 Object.assign(STRINGS.ru, { owner_panel: 'Панель владельца', owner_users: 'Всего пользователей', owner_total_balance: 'Общий баланс', pending_payouts: 'Ожидающие выплаты', recent_payouts: 'Недавние выплаты', all_users: 'Все пользователи', mark_paid: 'Отметить оплаченным', paid_label: 'Оплачено', export_users_csv: 'Экспорт CSV пользователей', export_payouts_csv: 'Экспорт CSV выплат', verified_badge: 'Подтверждено', no_pending_payouts: 'Нет ожидающих выплат.', confirm_mark_paid: 'Отметить выплату {amount} $ORB как оплаченную?', owner_paid_done: 'Выплата отмечена как оплаченная.' });
 Object.assign(STRINGS.hi, { owner_panel: 'मालिक पैनल', owner_users: 'कुल उपयोगकर्ता', owner_total_balance: 'कुल शेष', pending_payouts: 'लंबित भुगतान', recent_payouts: 'हाल के भुगतान', all_users: 'सभी उपयोगकर्ता', mark_paid: 'भुगतान किया गया चिह्नित करें', paid_label: 'भुगतान हो गया', export_users_csv: 'उपयोगकर्ता CSV निर्यात करें', export_payouts_csv: 'भुगतान CSV निर्यात करें', verified_badge: 'सत्यापित', no_pending_payouts: 'कोई लंबित भुगतान नहीं।', confirm_mark_paid: '{amount} $ORB भुगतान को भुगतान किया गया चिह्नित करें?', owner_paid_done: 'भुगतान को भुगतान किया गया चिह्नित किया गया।' });
 Object.assign(STRINGS.bn, { owner_panel: 'মালিক প্যানেল', owner_users: 'মোট ব্যবহারকারী', owner_total_balance: 'মোট ব্যালেন্স', pending_payouts: 'মুলতুবি পেআউট', recent_payouts: 'সাম্প্রতিক পেআউট', all_users: 'সব ব্যবহারকারী', mark_paid: 'পরিশোধিত চিহ্নিত করুন', paid_label: 'পরিশোধিত', export_users_csv: 'ব্যবহারকারী CSV রপ্তানি', export_payouts_csv: 'পেআউট CSV রপ্তানি', verified_badge: 'যাচাইকৃত', no_pending_payouts: 'কোনো মুলতুবি পেআউট নেই।', confirm_mark_paid: '{amount} $ORB পেআউট পরিশোধিত হিসেবে চিহ্নিত করবেন?', owner_paid_done: 'পেআউট পরিশোধিত চিহ্নিত হয়েছে।' });
@@ -3086,8 +3103,9 @@ function openBanSheet(u) {
   $('banReasonInput').value = '';
   document.querySelectorAll('#banPresets .fchip').forEach(c => c.classList.remove('active'));
   $('banSheet').hidden = false;
+  requestAnimationFrame(() => $('banSheet').classList.add('open'));
 }
-function closeBanSheet() { $('banSheet').hidden = true; banTarget = null; }
+function closeBanSheet() { $('banSheet').classList.remove('open'); $('banSheet').hidden = true; banTarget = null; }
 document.querySelectorAll('#banPresets .fchip').forEach(c => {
   c.onclick = () => {
     document.querySelectorAll('#banPresets .fchip').forEach(x => x.classList.toggle('active', x === c));
@@ -3105,6 +3123,43 @@ $('banConfirmBtn').onclick = async () => {
     closeBanSheet();
     toast(t('ban_done')); buzz('success'); renderOwner();
   } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+};
+/* Reset semua user (Panel Owner): konfirmasi ganda + ketik RESET.
+   Server backup dulu baru menghapus; sesi pemilik ikut terhapus,
+   jadi setelah sukses app dimuat ulang dan pemilik daftar ulang
+   (hak admin tetap dari ADMIN_TG_ID di server). */
+function closeResetSheet() { $('resetSheet').classList.remove('open'); $('resetSheet').hidden = true; }
+$('resetAllBtn').onclick = async () => {
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) { toast(t('error_generic')); return; }
+  const ok = await confirmDialog(t('reset_all_confirm1'));
+  if (!ok) return;
+  $('resetConfirmInput').value = '';
+  $('resetConfirmBtn').disabled = true;
+  $('resetConfirmBtn').style.opacity = '.45';
+  $('resetSheet').hidden = false;
+  requestAnimationFrame(() => $('resetSheet').classList.add('open'));
+  setTimeout(() => { try { $('resetConfirmInput').focus(); } catch (e) {} }, 300);
+};
+$('resetSheetClose').onclick = closeResetSheet;
+$('resetSheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeResetSheet(); });
+$('resetConfirmInput').addEventListener('input', () => {
+  const ok = $('resetConfirmInput').value.trim() === 'RESET';
+  $('resetConfirmBtn').disabled = !ok;
+  $('resetConfirmBtn').style.opacity = ok ? '1' : '.45';
+});
+$('resetConfirmBtn').onclick = async () => {
+  if ($('resetConfirmInput').value.trim() !== 'RESET') return;
+  $('resetConfirmBtn').disabled = true;
+  try {
+    const r = await api('/api/admin/reset-all', { method: 'POST', body: { confirm: 'RESET' } });
+    closeResetSheet();
+    toast(t('reset_all_done', { backup: r.backup || '-' })); buzz('success');
+    TOKEN = null; STATE = null;
+    setTimeout(() => location.reload(), 1600);
+  } catch (e) {
+    toast((e && e.message) || t('error_generic')); buzz('error');
+    $('resetConfirmBtn').disabled = false;
+  }
 };
 async function renderOwner() {
   const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
