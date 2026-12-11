@@ -2817,10 +2817,28 @@ document.querySelectorAll('[data-textpage]').forEach(el => {
 });
 
 /* -------------------------------- Rendering -------------------------------- */
+function setAvatar(el, initial) {
+  const tg = window.Telegram && window.Telegram.WebApp;
+  const photo = tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url;
+  if (photo) {
+    if (el.dataset.photo !== photo) {
+      el.dataset.photo = photo;
+      el.textContent = '';
+      const img = document.createElement('img');
+      img.src = photo; img.alt = '';
+      img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block';
+      img.onerror = () => { el.dataset.photo = ''; el.textContent = initial; };
+      el.appendChild(img);
+    }
+  } else {
+    el.dataset.photo = '';
+    el.textContent = initial;
+  }
+}
 function renderHeader() {
   const s = STATE; if (!s) return;
   const initial = (s.user.firstName || s.user.username || 'P').trim().charAt(0).toUpperCase() || 'P';
-  $('avatarInit').textContent = initial;
+  setAvatar($('avatarInit'), initial);
   $('chipName').textContent = s.user.firstName || s.user.username || t('miner');
   $('chipLevel').textContent = 'Lv ' + s.level.level + ' • ' + leagueName(s.level.level);
   const n = (s.notices || []).length;
@@ -3445,7 +3463,7 @@ function renderPayouts() {
 function renderProfil() {
   const s = STATE; if (!s) return;
   const initial = (s.user.firstName || s.user.username || 'P').trim().charAt(0).toUpperCase() || 'P';
-  $('profAvatar').textContent = initial;
+  setAvatar($('profAvatar'), initial);
   $('profName').textContent = s.user.firstName || s.user.username || t('miner');
   $('profMeta').textContent = (s.user.username ? '@' + s.user.username + ' • ' : '') + 'ID ' + s.user.id + ' • ' + t('joined_label') + ' ' + (s.user.joinedAt ? new Date(s.user.joinedAt).toLocaleDateString(LOCALES[lang]) : '-');
   $('gotoOwner').style.display = s.isAdmin ? '' : 'none';
