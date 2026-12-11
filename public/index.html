@@ -7,7 +7,6 @@
 <title>ORBIT — $ORB</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -3227,6 +3226,18 @@ async function watchAd() {
       await new Promise(r => setTimeout(r, 3000));
       await claimAdReward(true);
     } else {
+      if (!window.Adsgram) {
+        // SDK dimuat malas (lazy) hanya saat tombol ditekan, supaya
+        // buka app tidak tertahan domain Adsgram yang lambat/diblokir.
+        toast(t('ads_loading'));
+        await new Promise(resolve => {
+          const sc = document.createElement('script');
+          sc.src = 'https://sad.adsgram.ai/js/sad.min.js';
+          sc.onload = resolve; sc.onerror = resolve;
+          setTimeout(resolve, 10000);
+          document.head.appendChild(sc);
+        });
+      }
       if (!window.Adsgram || typeof window.Adsgram.init !== 'function') {
         toast(t('ads_error')); buzz('error');
       } else {
