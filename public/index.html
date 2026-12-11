@@ -368,6 +368,38 @@
   html[data-theme="dark"] .streakCell.claimed .sd{color:#4ade80}
   html[data-theme="dark"] .streakCell.current{border-color:#4ade80;background:linear-gradient(160deg,rgba(20,83,45,.85),rgba(16,21,29,.92));box-shadow:0 4px 18px rgba(74,222,128,.3);color:#4ade80}
   html[data-theme="dark"] .streakCell.current .sa{color:#4ade80}
+
+  /* ===== Loading screen ORBIT ===== */
+  #loading{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;
+    background:radial-gradient(ellipse 80% 55% at 50% 38%,rgba(0,87,255,.28),transparent 65%),radial-gradient(ellipse 60% 40% at 80% 85%,rgba(0,87,255,.14),transparent 60%),linear-gradient(160deg,#0a0e16 0%,#05070a 55%,#030408 100%);
+    transition:opacity .45s ease}
+  #loading.fadeout{opacity:0;pointer-events:none}
+  #loading .stars{position:absolute;inset:0;pointer-events:none;opacity:.8;
+    background-image:radial-gradient(1.5px 1.5px at 12% 18%,#cfe4ff 50%,transparent 51%),radial-gradient(1px 1px at 82% 12%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 68% 30%,#9fc6ff 50%,transparent 51%),radial-gradient(1px 1px at 28% 72%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 90% 64%,#cfe4ff 50%,transparent 51%),radial-gradient(1px 1px at 45% 88%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 6% 48%,#9fc6ff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 55% 8%,#fff 50%,transparent 51%)}
+  .orbitWrap{position:relative;width:190px;height:190px;display:flex;align-items:center;justify-content:center}
+  .orbitWrap .coinImg{width:128px;height:128px;border-radius:50%;box-shadow:0 0 44px rgba(0,87,255,.55),0 18px 40px rgba(0,0,0,.6);animation:coinPulse 2.2s ease-in-out infinite}
+  .orbitRing{position:absolute;inset:0;border-radius:50%;border:2px dashed rgba(64,140,255,.75);box-shadow:0 0 22px rgba(0,87,255,.35) inset;animation:orbitSpin 5.5s linear infinite}
+  .orbitRing .sat{position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#7db8ff;box-shadow:0 0 14px 4px rgba(0,119,255,.85)}
+  .orbitRing.r2{inset:22px;border-style:solid;border-color:rgba(160,190,230,.28);animation:orbitSpinRev 9s linear infinite}
+  @keyframes orbitSpin{to{transform:rotate(360deg)}}
+  @keyframes orbitSpinRev{to{transform:rotate(-360deg)}}
+  @keyframes coinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .loadTitle{font-size:40px;font-weight:900;letter-spacing:.34em;margin-left:.34em;
+    background:linear-gradient(180deg,#ffffff 0%,#c9d6e8 38%,#7e93b3 55%,#e8f1ff 78%,#93a9c6 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 34px rgba(0,87,255,.25)}
+  .loadSub{color:#9fc6ff;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+  .loadBar{width:190px;height:5px;border-radius:99px;background:rgba(140,175,230,.22);overflow:hidden}
+  .loadBar i{display:block;height:100%;width:42%;border-radius:99px;background:linear-gradient(90deg,#2f7bff,#7db8ff);box-shadow:0 0 12px rgba(0,119,255,.8);animation:loadSlide 1.15s ease-in-out infinite}
+  @keyframes loadSlide{0%{transform:translateX(-110%)}100%{transform:translateX(270%)}}
+  html[data-theme="light"] #loading{background:radial-gradient(ellipse 80% 55% at 50% 38%,rgba(0,87,255,.16),transparent 65%),linear-gradient(160deg,#eef2f8 0%,#d9dee7 60%,#c7d2e2 100%)}
+  html[data-theme="light"] .loadTitle{background:linear-gradient(180deg,#3a4a63 0%,#16233a 45%,#54698c 60%,#101c30 100%);-webkit-background-clip:text;background-clip:text}
+  html[data-theme="light"] .loadSub{color:#2456b8}
+  /* ===== Banned screen ===== */
+  #bannedScreen{position:fixed;inset:0;z-index:9998;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center;background:radial-gradient(ellipse 80% 55% at 50% 38%,rgba(220,38,38,.18),transparent 65%),linear-gradient(160deg,#120a0c,#05070a 60%)}
+  #bannedScreen[hidden]{display:none}
+  #bannedScreen .banIcon{font-size:64px}
+  #bannedScreen h2{color:#fff;font-size:26px;margin:0}
+  #bannedScreen p{color:#c3cede;max-width:320px;margin:0;line-height:1.55}
 </style>
 </head>
 <body>
@@ -388,7 +420,26 @@
 <div id="demoBanner" data-i18n="demo_banner">DEMO MODE — this is a preview, data is not from the real bot.</div>
 
 <main>
-  <div id="loading"><div class="shimmer"></div><div class="shimmer"></div><span data-i18n="preparing">Preparing your mine…</span></div>
+  <div id="loading">
+  <div class="stars"></div>
+  <div class="orbitWrap">
+    <div class="orbitRing"><span class="sat"></span></div>
+    <div class="orbitRing r2"></div>
+    <img class="coinImg" src="/icon.png" alt="ORBIT">
+  </div>
+  <div class="loadTitle">ORBIT</div>
+  <div class="loadBar"><i></i></div>
+  <div class="loadSub" data-i18n="preparing">Preparing your mine…</div>
+</div>
+<div id="bannedScreen" hidden>
+  <div class="banIcon">🚫</div>
+  <h2 data-i18n="banned_title">Account Banned</h2>
+  <p data-i18n="banned_text">Your account has been banned by the owner and can no longer use ORBIT. If you think this is a mistake, contact the official ORBIT channel.</p>
+</div>
+<script>
+/* Loading fallback: never block longer than 9s */
+setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.done){l.classList.add('fadeout');setTimeout(function(){l.hidden=true;},480);}},9000);
+</script>
 
   <!-- ============ BERANDA ============ -->
   <section id="tab-beranda" class="page" hidden>
@@ -604,7 +655,7 @@
           <div class="note mono" id="tcAddrLine" style="word-break:break-all"></div>
           <button class="btn ghost" id="tcDisconnect" style="width:100%;margin-top:6px" data-i18n="disconnect_wallet">Disconnect</button>
         </div>
-        <div class="note" id="tcUnavailable" hidden data-i18n="tonconnect_unavailable">Wallet connection is unavailable right now — please use manual address entry below.</div>
+        <div class="note" id="tcUnavailable" hidden data-i18n="tonconnect_unavailable">Wallet connection is unavailable right now — please try again later.</div>
       </div>
       <div style="display:flex;align-items:center;gap:8px;font-size:14px">
         <span id="walletStatusDot" class="statusDot off"></span><b id="walletStatusText">Not connected</b>
@@ -614,12 +665,7 @@
         <div style="font-size:24px;font-weight:800"><span id="ocGomi">—</span> <span style="font-size:13px;color:var(--gold)">$ORB</span></div>
         <div class="note">GRAM: <b id="ocGram">—</b> • <span id="ocUpdated">never updated</span></div>
       </div>
-      <label class="flabel" for="walletInput" style="margin-top:12px" data-i18n="wallet_address_label">Your TON wallet address</label>
-      <div class="rowflex">
-        <input type="text" id="walletInput" placeholder="EQ… / UQ… atau 0:…" autocomplete="off" spellcheck="false">
-        <button class="btn" id="walletSave" data-i18n="save">Save</button>
-      </div>
-      <button class="btn ghost" id="walletRefresh" style="width:100%;margin-top:8px" data-i18n="refresh_onchain">Refresh On-chain Balance</button>
+      <button class="btn ghost" id="walletRefresh" style="width:100%;margin-top:12px" data-i18n="refresh_onchain">Refresh On-chain Balance</button>
     </div>
 
     <div class="card" id="verifyCard">
@@ -627,16 +673,14 @@
       <div id="verifiedBox" hidden>
         <div class="verifiedBadge"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5Z"/><path d="M9 11.5l2 2 4-4.5"/></svg><span data-i18n="verified_badge">Wallet Verified</span></div>
         <div class="note" id="verifyRecord"></div>
+        <div class="note" id="walletLockedNote" style="margin-top:6px;font-weight:700"></div>
       </div>
       <div id="verifySteps" hidden>
         <div class="steps">
           <div style="font-weight:800;font-size:14px" data-i18n="verify_once">One-time verification (anti-bot)</div>
-          <div class="note" style="margin-top:4px" data-i18n-html="verify_send_html">Send <b>exactly <span id="verifyAmount">0.05 GRAM</span></b> (the TON coin) from the wallet you saved above, to the project verification address:</div>
-          <div class="rowflex"><input type="text" id="verifyWalletInput" class="mono" readonly><button class="btn ghost small" data-copy="verifyWalletInput" data-i18n="copy">Copy</button></div>
-          <div class="note" data-i18n="verify_comment_label">with the exact comment / memo:</div>
-          <div class="rowflex"><input type="text" id="verifyCommentInput" class="mono" readonly><button class="btn ghost small" data-copy="verifyCommentInput" data-i18n="copy">Copy</button></div>
-          <div class="note" data-i18n="verify_wait">After the transfer is sent, wait ±1 minute then press the button below.</div>
-          <button class="bigbtn" id="verifySendBtn" style="margin-top:10px" hidden data-i18n="send_verify_btn">Send Verification Transfer</button>
+          <div class="note" style="margin-top:4px" data-i18n-html="verify_send_html">Tap the button below to verify: your wallet app will open with a one-time <b>0.05 GRAM</b> payment ready to confirm. No need to type anything.</div>
+          <button class="bigbtn" id="verifySendBtn" style="margin-top:10px" data-i18n="send_verify_btn">Pay 0.05 GRAM</button>
+          <div class="note" style="margin-top:8px" data-i18n="verify_wait">After you confirm in your wallet, we check automatically — usually under a minute.</div>
           <button class="bigbtn" id="verifyCheckBtn" style="margin-top:10px" data-i18n="check_verification">Check Verification</button>
           <button class="bigbtn locked" id="verifySimBtn" style="margin-top:8px" hidden data-i18n="simulate_verify">Simulate Verification (Demo only)</button>
         </div>
@@ -835,7 +879,6 @@
 const CFG = {
   RATE_DAY: 500, MIN_WITHDRAW: 10000, CRATE_COST: 500, COMMISSION: 0.05, WITHDRAW_FEE: 0.05, WITHDRAW_HOLD: 0.25,
   LEVEL_MAX: 500, LEVEL_L2_HOLD: 116, LEVEL_HOLD_GROWTH: 1.025, LEVEL_BASE_RATE: 500, LEVEL_RATE_EXP: 0.15,
-  VERIFY_WALLET: 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
   REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
   STREAK_REWARDS: [8,12,20,32,48,68,125,80,95,112,132,155,180,300,210,240,275,310,350,400,600,475,525,575,650,725,800,1200,1000,1500],
   STREAK_MILESTONES: [3,5,7,10,12,14,21,28,30],
@@ -927,28 +970,42 @@ en: {
   commissions_empty: 'No commissions yet. A 5% commission lands automatically whenever your active friends claim mining.', not_active_chip: 'Not active yet',
   share_text: 'Come mine $ORB with me on ORBIT! ⛏️ You instantly get a +100 welcome bonus.', invite_copied: 'Invite link copied!',
   wallet_title: 'TON Wallet', connected: 'Connected', not_connected: 'Not connected', onchain_balance: 'On-chain ORB balance', never_updated: 'never updated', updated_at: 'updated {time}',
-  wallet_address_label: 'Your TON wallet address', refresh_onchain: 'Refresh On-chain Balance', refresh_onchain_toast: 'On-chain balance updated.',
+  refresh_onchain: 'Refresh On-chain Balance', refresh_onchain_toast: 'On-chain balance updated.',
   verify_title: 'Wallet Verification', verified_badge: 'Wallet Verified', verify_once: 'One-time verification (anti-bot)',
-  verify_send_html: 'Send <b>exactly <span id="verifyAmount">0.05 GRAM</span></b> (the TON coin) from the wallet you saved above, to the project verification address:',
-  verify_comment_label: 'with the exact comment / memo:', verify_wait: 'After the transfer is sent, wait ±1 minute then press the button below.',
+  verify_send_html: 'Tap the button below to verify: your wallet app will open with a one-time <b>0.05 GRAM</b> payment ready to confirm. No need to type anything.',
+  verify_wait: 'After you confirm in your wallet, we check automatically — usually under a minute.',
   check_verification: 'Check Verification', simulate_verify: 'Simulate Verification (Demo only)',
   verify_reward_note: 'Real ORB rewards (a jetton on TON) will later be sent by the owner to this wallet address at distribution time. Reward amounts are decided at distribution — no exchange rate is promised.',
   withdraw_title: 'Withdraw Balance', withdraw_note_html: 'Minimum withdrawal <b id="minWdText">10,000 $ORB</b>. Withdrawals are created as requests and paid manually by the owner to your TON wallet. You must also hold on-chain $ORB equal to <b>25% of the withdrawal amount</b> in your wallet. A <b>5% fee</b> applies — you receive 95%.',
   withdraw_placeholder: 'Amount, e.g. 10000', withdraw_btn: 'Withdraw', history_title: 'History', no_withdrawals: 'No withdrawals yet.', paid_chip: 'Paid', waiting_chip: 'Waiting',
-  verified_on: 'Verified on {date}', proof_tx: ' • Transfer proof: {tx}', simulated_suffix: ' • (demo simulation)', wallet_saved: 'TON wallet address saved!', wallet_removed: 'Wallet address removed.',
+  verified_on: 'Verified on {date}', proof_tx: ' • Transfer proof: {tx}', simulated_suffix: ' • (demo simulation)', wallet_saved: 'Wallet connected — address saved automatically!',
   checking_verify: 'Checking your transfer on the TON network…', verified_toast: 'Wallet verified! Happy mining!', verify_notfound: 'Verification transfer not found yet. Try again in a moment.',
   verify_sim_toast: 'Verification simulated (demo mode). In real mode a 0.05 GRAM transfer is required.', withdraw_amount_first: 'Enter a withdrawal amount first.', withdraw_created: 'Withdrawal request of {amt} $ORB created! Waiting for the owner to pay.',
   streak_toast: 'Day {day} streak: +{amt} $ORB!', tasks_rewards: 'Tasks & Rewards', streak_word: 'Streak', day_word: 'day', claim_today: 'Claimed today', claimed_yes: 'yes ✓', not_yet: 'not yet',
   level_league_title: 'Level & League', stats_title: 'Statistics', tools_owned: 'Tools Owned', mining_crew: 'Mining Crew', tools_preview: 'Tool Collection (preview)',
   tools_empty_inv: 'No tools yet. Open a Tool Crate in the Station tab!', joined_label: 'Joined',
   ledger_mining: 'Mining claim', ledger_streak: 'Streak reward', ledger_mission: 'Mission', ledger_commission: 'Friend commission', ledger_welcome: 'Welcome bonus', ledger_withdraw: 'Withdrawal', ledger_upgrade: 'Station upgrade', ledger_crate: 'Tool Crate',
-  help_t: 'Help', help_b: 'How to play:\n1) Save your TON wallet address in the Wallet tab.\n2) Verify your wallet (send 0.05 GRAM with your unique code as the comment) — one time only.\n3) Start mining from Home; results fill storage and can be claimed anytime.\n4) Collect points from the daily streak, missions, friend commissions, and open Tool Crates for permanent boosts.\n5) Withdraw from 10,000 $ORB — paid manually by the owner to your wallet.\n\nMining pauses when storage is full; claim first to continue. Levels & leagues are based on your on-chain ORB balance. You must also hold on-chain $ORB equal to 25% of the withdrawal amount in your wallet. A 5% fee applies — you receive 95%.',
+  help_t: 'Help', help_b: 'How to play:\n1) Connect your TON wallet in the Wallet tab (your address is saved automatically).\n2) Verify your wallet: connect it and tap "Pay 0.05 GRAM" in the Wallet tab — one time only.\n3) Start mining from Home; results fill storage and can be claimed anytime.\n4) Collect points from the daily streak, missions, friend commissions, and open Tool Crates for permanent boosts.\n5) Withdraw from 10,000 $ORB — paid manually by the owner to your wallet.\n\nMining pauses when storage is full; claim first to continue. Levels & leagues are based on your on-chain ORB balance. You must also hold on-chain $ORB equal to 25% of the withdrawal amount in your wallet. A 5% fee applies — you receive 95%.',
   support_t: 'Support', support_b: 'Need help or found a problem?\n\nContact the project owner through the official ORBIT channels (Telegram channel / X account @woipokee1). Include your Telegram ID (shown in Profile) and describe the issue — for example a verification that was not detected or an unpaid withdrawal.\n\nNote: the team will never ask for your seed phrase / wallet password. Never share it with anyone.',
   terms_t: 'Terms & Conditions', terms_b: "1. Points in the ORBIT app are game points (app balance), not crypto tokens and not a payment instrument.\n2. On-chain ORB token rewards are distributed by the owner at their own discretion; amounts and timing are decided at distribution, with no promised exchange value.\n3. Point withdrawals are created as requests and paid manually by the owner to the saved wallet address; make sure the address is correct — a wrong address is the user's responsibility.\n4. Using bots, multiple accounts to abuse referrals/commissions, or other cheating is prohibited. Violations may result in balance and account cancellation.\n5. Wallet verification uses a non-refundable 0.05 GRAM transfer; it is proof of wallet ownership.\n6. The service is provided as-is and may change at any time. You must also hold on-chain $ORB equal to 25% of the withdrawal amount in your wallet. A 5% fee applies — you receive 95%.",
   privacy_t: 'Privacy Policy', privacy_b: 'Data stored by the app:\n• Basic Telegram identity (ID, username, name) from the Telegram Mini App.\n• The TON wallet address you save.\n• In-app activity: point balance, transaction history (ledger), referrals, and verification status.\n\nData is used only to run the app (mining, missions, commissions, withdrawals, and the owner panel for reward distribution). We do not sell your data. Wallet addresses and on-chain transactions are inherently public on the TON blockchain.\n\nYou may request account deletion through the Support channel.',
   connect_wallet: 'Connect Wallet', disconnect_wallet: 'Disconnect', connected_via: 'Connected via {app}', wallet_app: 'wallet',
-  send_verify_btn: 'Send Verification Transfer', send_verify_sent: 'Transfer sent! Wait ±1 minute, then tap "Check Verification".', send_verify_failed: 'Transfer cancelled or failed. You can still send it manually with the details below.',
-  connect_first: 'Connect your wallet first, or use the manual steps below.', tonconnect_unavailable: 'Wallet connection is unavailable right now — please use manual address entry below.',
+  send_verify_btn: 'Pay 0.05 GRAM', send_verify_sent: 'Payment sent! Checking your verification…', send_verify_failed: 'Payment cancelled. Tap the button to try again.',
+  connect_first: 'Connect your wallet first.', tonconnect_unavailable: 'Wallet connection is unavailable right now — please try again later.',
+  wallet_locked_note: 'Wallet locked to this account:',
+  wallet_locked_toast: 'This account is locked to its verified wallet — it cannot be changed.',
+  reset_verification: 'Reset verification',
+  confirm_reset_verification: 'Reset verification for {name}? Their wallet lock will be removed and they must verify again with a new wallet.',
+  reset_verification_done: 'Verification reset done.',
+  ban_user: 'Ban',
+  unban_user: 'Unban',
+  banned_badge: 'Banned',
+  confirm_ban: 'Ban {name}? They will be blocked from the app immediately.',
+  confirm_unban: 'Unban {name}? They can use the app again.',
+  ban_done: 'User banned.',
+  unban_done: 'User unbanned.',
+  banned_title: 'Account Banned',
+  banned_text: 'Your account has been banned by the owner and can no longer use ORBIT. If you think this is a mistake, contact the official ORBIT channel.',
 },
 id: {
   tab_home: 'Beranda', tab_mining: 'Mining', tab_station: 'Tambang', tab_market: 'Pasar', tab_friends: 'Teman', tab_wallet: 'Dompet',
@@ -1007,28 +1064,42 @@ id: {
   commissions_empty: 'Belum ada komisi masuk. Komisi 5% otomatis masuk tiap teman aktifmu klaim mining.', not_active_chip: 'Belum aktif',
   share_text: 'Yuk tambang $ORB bareng aku di ORBIT! ⛏️ Kamu langsung dapat bonus selamat datang +100.', invite_copied: 'Link undangan disalin!',
   wallet_title: 'Wallet TON', connected: 'Terhubung', not_connected: 'Belum terhubung', onchain_balance: 'Saldo ORB on-chain', never_updated: 'belum pernah diperbarui', updated_at: 'diperbarui {time}',
-  wallet_address_label: 'Alamat wallet TON kamu', refresh_onchain: 'Segarkan Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain diperbarui.',
+  refresh_onchain: 'Segarkan Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain diperbarui.',
   verify_title: 'Verifikasi Wallet', verified_badge: 'Wallet Terverifikasi', verify_once: 'Verifikasi sekali saja (anti-bot)',
-  verify_send_html: 'Kirim <b>tepat <span id="verifyAmount">0,05 GRAM</span></b> (koin TON) dari wallet yang kamu simpan di atas, ke alamat verifikasi proyek:',
-  verify_comment_label: 'dengan komentar / memo persis:', verify_wait: 'Setelah transfer terkirim, tunggu ±1 menit lalu tekan tombol di bawah.',
+  verify_send_html: 'Tekan tombol di bawah untuk verifikasi: aplikasi wallet kamu akan terbuka dengan pembayaran sekali saja sebesar <b>0,05 GRAM</b> yang siap dikonfirmasi. Tidak perlu mengetik apa pun.',
+  verify_wait: 'Setelah kamu konfirmasi di wallet, kami cek otomatis — biasanya kurang dari semenit.',
   check_verification: 'Cek Verifikasi', simulate_verify: 'Simulasi Verifikasi (khusus Demo)',
   verify_reward_note: 'Reward ORB asli (jetton di TON) nantinya dikirim pemilik ke alamat wallet ini saat distribusi. Besaran reward ditentukan saat distribusi — tidak ada janji kurs tertentu.',
   withdraw_title: 'Tarik Saldo', withdraw_note_html: 'Minimal penarikan <b id="minWdText">10.000 $ORB</b>. Penarikan dibuat sebagai permintaan lalu dibayar manual oleh pemilik ke wallet TON kamu. Kamu juga wajib hold $ORB on-chain sebesar <b>25% dari jumlah penarikan</b> di wallet kamu. Ada <b>fee 5%</b> — kamu menerima 95%.',
   withdraw_placeholder: 'Jumlah, mis. 10000', withdraw_btn: 'Tarik', history_title: 'Riwayat', no_withdrawals: 'Belum ada penarikan.', paid_chip: 'Lunas', waiting_chip: 'Menunggu',
-  verified_on: 'Terverifikasi pada {date}', proof_tx: ' • Bukti transfer: {tx}', simulated_suffix: ' • (simulasi demo)', wallet_saved: 'Alamat wallet TON tersimpan!', wallet_removed: 'Alamat wallet dihapus.',
+  verified_on: 'Terverifikasi pada {date}', proof_tx: ' • Bukti transfer: {tx}', simulated_suffix: ' • (simulasi demo)', wallet_saved: 'Wallet terhubung — alamat tersimpan otomatis!',
   checking_verify: 'Memeriksa transfer kamu di jaringan TON…', verified_toast: 'Wallet terverifikasi! Selamat menambang!', verify_notfound: 'Transfer verifikasi belum ditemukan. Coba lagi sebentar.',
   verify_sim_toast: 'Verifikasi disimulasikan (mode demo). Di mode sungguhan perlu transfer 0,05 GRAM.', withdraw_amount_first: 'Isi jumlah penarikan dulu ya.', withdraw_created: 'Permintaan tarik {amt} $ORB dibuat! Menunggu dibayar pemilik.',
   streak_toast: 'Streak hari ke-{day}: +{amt} $ORB!', tasks_rewards: 'Tugas & Hadiah', streak_word: 'Streak', day_word: 'hari ke', claim_today: 'Klaim hari ini', claimed_yes: 'sudah ✓', not_yet: 'belum',
   level_league_title: 'Level & Liga', stats_title: 'Statistik', tools_owned: 'Alat Dimiliki', mining_crew: 'Kru Tambang', tools_preview: 'Koleksi Alat (pratinjau)',
   tools_empty_inv: 'Belum punya alat. Buka Peti Alat di tab Tambang!', joined_label: 'Bergabung',
   ledger_mining: 'Klaim mining', ledger_streak: 'Hadiah streak', ledger_mission: 'Misi', ledger_commission: 'Komisi teman', ledger_welcome: 'Bonus selamat datang', ledger_withdraw: 'Penarikan', ledger_upgrade: 'Upgrade stasiun', ledger_crate: 'Peti Alat',
-  help_t: 'Bantuan', help_b: 'Cara bermain:\n1) Simpan alamat wallet TON kamu di tab Dompet.\n2) Verifikasi wallet (kirim 0,05 GRAM dengan komentar kode unikmu) — sekali saja.\n3) Mulai mining dari Beranda; hasil masuk penyimpanan dan bisa diklaim kapan saja.\n4) Kumpulkan poin dari streak harian, misi, komisi teman, dan buka Peti Alat untuk boost permanen.\n5) Tarik saldo mulai 10.000 $ORB — dibayar manual oleh pemilik ke wallet kamu.\n\nMining berhenti saat penyimpanan penuh; klaim dulu untuk lanjut. Level & liga dihitung dari saldo ORB on-chain di wallet kamu. Kamu juga wajib hold $ORB on-chain sebesar 25% dari jumlah penarikan di wallet kamu. Ada fee 5% — kamu menerima 95%.',
+  help_t: 'Bantuan', help_b: 'Cara bermain:\n1) Hubungkan wallet TON kamu di tab Dompet (alamat tersimpan otomatis).\n2) Verifikasi wallet: hubungkan wallet lalu tekan "Bayar 0,05 GRAM" di tab Dompet — sekali saja.\n3) Mulai mining dari Beranda; hasil masuk penyimpanan dan bisa diklaim kapan saja.\n4) Kumpulkan poin dari streak harian, misi, komisi teman, dan buka Peti Alat untuk boost permanen.\n5) Tarik saldo mulai 10.000 $ORB — dibayar manual oleh pemilik ke wallet kamu.\n\nMining berhenti saat penyimpanan penuh; klaim dulu untuk lanjut. Level & liga dihitung dari saldo ORB on-chain di wallet kamu. Kamu juga wajib hold $ORB on-chain sebesar 25% dari jumlah penarikan di wallet kamu. Ada fee 5% — kamu menerima 95%.',
   support_t: 'Dukungan', support_b: 'Butuh bantuan atau menemukan masalah?\n\nHubungi pemilik proyek lewat kanal resmi ORBIT (channel Telegram / akun X @woipokee1). Sertakan ID Telegram kamu (ada di Profil) dan ceritakan masalahnya — misalnya verifikasi belum terbaca atau penarikan belum dibayar.\n\nCatatan: tim tidak pernah meminta seed phrase / kata sandi wallet kamu. Jangan pernah membagikannya ke siapa pun.',
   terms_t: 'Syarat & Ketentuan', terms_b: '1. Poin di aplikasi ORBIT adalah poin permainan (saldo aplikasi), bukan token kripto dan bukan alat pembayaran.\n2. Reward token ORB on-chain dibagikan oleh pemilik atas kebijakannya sendiri; besaran dan waktunya ditentukan saat distribusi, tanpa janji nilai tukar.\n3. Penarikan poin dibuat sebagai permintaan dan dibayar manual oleh pemilik ke alamat wallet yang tersimpan; pastikan alamatnya benar — kesalahan alamat adalah tanggung jawab pengguna.\n4. Dilarang memakai bot, banyak akun untuk menyalahgunakan referral/komisi, atau cara curang lain. Pelanggaran dapat berakibat saldo dan akun dibatalkan.\n5. Verifikasi wallet memakai transfer 0,05 GRAM yang tidak dikembalikan; transfer ini adalah bukti kepemilikan wallet.\n6. Layanan disediakan apa adanya dan dapat berubah sewaktu-waktu. Kamu juga wajib hold $ORB on-chain sebesar 25% dari jumlah penarikan di wallet kamu. Ada fee 5% — kamu menerima 95%.',
   privacy_t: 'Kebijakan Privasi', privacy_b: 'Data yang disimpan aplikasi:\n• Identitas Telegram dasar (ID, username, nama) dari Telegram Mini App.\n• Alamat wallet TON yang kamu simpan.\n• Aktivitas dalam aplikasi: saldo poin, riwayat transaksi (ledger), referral, dan status verifikasi.\n\nData dipakai hanya untuk menjalankan aplikasi (mining, misi, komisi, penarikan, dan panel pemilik untuk distribusi reward). Kami tidak menjual data kamu. Alamat wallet dan transaksi on-chain pada dasarnya bersifat publik di blockchain TON.\n\nKamu dapat meminta penghapusan akun lewat kanal Dukungan.',
   connect_wallet: 'Hubungkan Wallet', disconnect_wallet: 'Putuskan', connected_via: 'Terhubung via {app}', wallet_app: 'wallet',
-  send_verify_btn: 'Kirim Transfer Verifikasi', send_verify_sent: 'Transfer terkirim! Tunggu ±1 menit, lalu tekan "Cek Verifikasi".', send_verify_failed: 'Transfer dibatalkan atau gagal. Kamu tetap bisa mengirim manual dengan detail di bawah.',
-  connect_first: 'Hubungkan wallet kamu dulu, atau pakai langkah manual di bawah.', tonconnect_unavailable: 'Koneksi wallet sedang tidak tersedia — silakan pakai isi alamat manual di bawah.',
+  send_verify_btn: 'Bayar 0,05 GRAM', send_verify_sent: 'Pembayaran terkirim! Memeriksa verifikasi kamu…', send_verify_failed: 'Pembayaran dibatalkan. Tekan tombolnya untuk coba lagi.',
+  connect_first: 'Hubungkan wallet kamu dulu ya.', tonconnect_unavailable: 'Koneksi wallet sedang tidak tersedia — coba lagi nanti ya.',
+  wallet_locked_note: 'Wallet terkunci untuk akun ini:',
+  wallet_locked_toast: 'Akun ini terkunci ke wallet terverifikasinya — tidak bisa diganti.',
+  reset_verification: 'Reset verifikasi',
+  confirm_reset_verification: 'Reset verifikasi untuk {name}? Kunci wallet-nya dilepas dan dia harus verifikasi ulang dengan wallet baru.',
+  reset_verification_done: 'Reset verifikasi selesai.',
+  ban_user: 'Ban',
+  unban_user: 'Unban',
+  banned_badge: 'Diblokir',
+  confirm_ban: 'Ban {name}? Dia langsung terblokir dari aplikasi.',
+  confirm_unban: 'Unban {name}? Dia bisa pakai aplikasi lagi.',
+  ban_done: 'User diblokir.',
+  unban_done: 'Blokir user dibuka.',
+  banned_title: 'Akun Diblokir',
+  banned_text: 'Akun kamu diblokir oleh pemilik dan tidak bisa lagi memakai ORBIT. Kalau merasa ini kesalahan, hubungi channel resmi ORBIT.',
 },
 ru: {
   tab_home: 'Главная', tab_mining: 'Майнинг', tab_station: 'Станция', tab_market: 'Рынок', tab_friends: 'Друзья', tab_wallet: 'Кошелёк',
@@ -1087,28 +1158,42 @@ ru: {
   commissions_empty: 'Комиссий пока нет. Комиссия 5% поступает автоматически, когда активные друзья забирают добычу.', not_active_chip: 'Ещё не активен',
   share_text: 'Добывай $ORB вместе со мной в ORBIT! ⛏️ Ты сразу получишь приветственный бонус +100.', invite_copied: 'Ссылка-приглашение скопирована!',
   wallet_title: 'Кошелёк TON', connected: 'Подключено', not_connected: 'Не подключено', onchain_balance: 'Ончейн-баланс ORB', never_updated: 'никогда не обновлялось', updated_at: 'обновлено {time}',
-  wallet_address_label: 'Адрес вашего TON-кошелька', refresh_onchain: 'Обновить ончейн-баланс', refresh_onchain_toast: 'Ончейн-баланс обновлён.',
+  refresh_onchain: 'Обновить ончейн-баланс', refresh_onchain_toast: 'Ончейн-баланс обновлён.',
   verify_title: 'Верификация кошелька', verified_badge: 'Кошелёк верифицирован', verify_once: 'Одноразовая верификация (антибот)',
-  verify_send_html: 'Отправьте <b>ровно <span id="verifyAmount">0.05 GRAM</span></b> (монету TON) с сохранённого выше кошелька на адрес верификации проекта:',
-  verify_comment_label: 'с точным комментарием / memo:', verify_wait: 'После отправки перевода подождите ±1 минуту и нажмите кнопку ниже.',
+  verify_send_html: 'Нажмите кнопку ниже для верификации: приложение кошелька откроется с одноразовым платежом <b>0.05 GRAM</b>, готовым к подтверждению. Ничего вводить не нужно.',
+  verify_wait: 'После подтверждения в кошельке мы проверим автоматически — обычно меньше чем за минуту.',
   check_verification: 'Проверить верификацию', simulate_verify: 'Симулировать верификацию (только демо)',
   verify_reward_note: 'Настоящие награды ORB (жетон на TON) владелец позже отправит на этот адрес кошелька при распределении. Размер награды определяется при распределении — обменный курс не обещается.',
   withdraw_title: 'Вывести баланс', withdraw_note_html: 'Минимальный вывод <b id="minWdText">10,000 $ORB</b>. Вывод создаётся как запрос и оплачивается владельцем вручную на ваш TON-кошелёк. Также нужно держать ончейн $ORB в размере <b>25% от суммы вывода</b> в кошельке. Комиссия <b>5%</b> — вы получите 95%.',
   withdraw_placeholder: 'Сумма, напр. 10000', withdraw_btn: 'Вывести', history_title: 'История', no_withdrawals: 'Выводов пока нет.', paid_chip: 'Оплачено', waiting_chip: 'Ожидание',
-  verified_on: 'Верифицировано {date}', proof_tx: ' • Подтверждение перевода: {tx}', simulated_suffix: ' • (демо-симуляция)', wallet_saved: 'Адрес TON-кошелька сохранён!', wallet_removed: 'Адрес кошелька удалён.',
+  verified_on: 'Верифицировано {date}', proof_tx: ' • Подтверждение перевода: {tx}', simulated_suffix: ' • (демо-симуляция)', wallet_saved: 'Кошелёк подключён — адрес сохранён автоматически!',
   checking_verify: 'Проверяем ваш перевод в сети TON…', verified_toast: 'Кошелёк верифицирован! Удачного майнинга!', verify_notfound: 'Перевод верификации пока не найден. Попробуйте чуть позже.',
   verify_sim_toast: 'Верификация симулирована (демо-режим). В реальном режиме нужен перевод 0.05 GRAM.', withdraw_amount_first: 'Сначала введите сумму вывода.', withdraw_created: 'Запрос на вывод {amt} $ORB создан! Ожидает оплаты владельцем.',
   streak_toast: 'Серия, день {day}: +{amt} $ORB!', tasks_rewards: 'Задания и награды', streak_word: 'Серия', day_word: 'день', claim_today: 'Забрано сегодня', claimed_yes: 'да ✓', not_yet: 'ещё нет',
   level_league_title: 'Уровень и лига', stats_title: 'Статистика', tools_owned: 'Инструментов', mining_crew: 'Команда', tools_preview: 'Коллекция инструментов (предпросмотр)',
   tools_empty_inv: 'Инструментов пока нет. Откройте ящик на вкладке «Станция»!', joined_label: 'Присоединился',
   ledger_mining: 'Забор добычи', ledger_streak: 'Награда серии', ledger_mission: 'Задание', ledger_commission: 'Комиссия друга', ledger_welcome: 'Приветственный бонус', ledger_withdraw: 'Вывод', ledger_upgrade: 'Улучшение станции', ledger_crate: 'Ящик инструментов',
-  help_t: 'Помощь', help_b: 'Как играть:\n1) Сохраните адрес TON-кошелька во вкладке «Кошелёк».\n2) Верифицируйте кошелёк (отправьте 0.05 GRAM с вашим уникальным кодом в комментарии) — только один раз.\n3) Запускайте майнинг на Главной; добыча наполняет хранилище и забирается в любое время.\n4) Собирайте очки за ежедневную серию, задания, комиссии друзей и открывайте ящики ради постоянных бустов.\n5) Выводите от 10,000 $ORB — владелец платит вручную на ваш кошелёк.\n\nМайнинг ставится на паузу при полном хранилище; сначала заберите добычу. Уровни и лиги зависят от ончейн-баланса ORB. Также нужно держать ончейн $ORB в размере 25% от суммы вывода в кошельке. Комиссия 5% — вы получите 95%.',
+  help_t: 'Помощь', help_b: 'Как играть:\n1) Подключите TON-кошелёк во вкладке «Кошелёк» (адрес сохранится автоматически).\n2) Верифицируйте кошелёк: подключите его и нажмите «Оплатить 0.05 GRAM» во вкладке «Кошелёк» — только один раз.\n3) Запускайте майнинг на Главной; добыча наполняет хранилище и забирается в любое время.\n4) Собирайте очки за ежедневную серию, задания, комиссии друзей и открывайте ящики ради постоянных бустов.\n5) Выводите от 10,000 $ORB — владелец платит вручную на ваш кошелёк.\n\nМайнинг ставится на паузу при полном хранилище; сначала заберите добычу. Уровни и лиги зависят от ончейн-баланса ORB. Также нужно держать ончейн $ORB в размере 25% от суммы вывода в кошельке. Комиссия 5% — вы получите 95%.',
   support_t: 'Поддержка', support_b: 'Нужна помощь или нашли проблему?\n\nСвяжитесь с владельцем проекта через официальные каналы ORBIT (Telegram-канал / аккаунт X @woipokee1). Укажите свой Telegram ID (он в Профиле) и опишите проблему — например, не засчиталась верификация или не оплачен вывод.\n\nВажно: команда никогда не попросит вашу сид-фразу / пароль кошелька. Никому их не сообщайте.',
   terms_t: 'Условия использования', terms_b: '1. Очки в приложении ORBIT — это игровые очки (баланс приложения), а не криптотокены и не платёжное средство.\n2. Ончейн-награды в токенах ORB распределяются владельцем по его усмотрению; размер и сроки определяются при распределении, обменная ценность не обещается.\n3. Вывод очков создаётся как запрос и оплачивается владельцем вручную на сохранённый адрес кошелька; убедитесь, что адрес верный, — ошибка в адресе на ответственности пользователя.\n4. Запрещены боты, мультиаккаунты ради злоупотребления рефералами/комиссиями и прочие махинации. Нарушения могут привести к аннулированию баланса и аккаунта.\n5. Верификация кошелька использует невозвратный перевод 0.05 GRAM; это доказательство владения кошельком.\n6. Сервис предоставляется «как есть» и может меняться в любое время. Также нужно держать ончейн $ORB в размере 25% от суммы вывода в кошельке. Комиссия 5% — вы получите 95%.',
   privacy_t: 'Политика конфиденциальности', privacy_b: 'Данные, которые хранит приложение:\n• Базовая идентичность Telegram (ID, имя пользователя, имя) из Telegram Mini App.\n• Адрес TON-кошелька, который вы сохраняете.\n• Активность в приложении: баланс очков, история транзакций (журнал), рефералы и статус верификации.\n\nДанные используются только для работы приложения (майнинг, задания, комиссии, выводы и панель владельца для распределения наград). Мы не продаём ваши данные. Адреса кошельков и ончейн-транзакции по своей природе публичны в блокчейне TON.\n\nВы можете запросить удаление аккаунта через канал Поддержки.',
   connect_wallet: 'Подключить кошелёк', disconnect_wallet: 'Отключить', connected_via: 'Подключено через {app}', wallet_app: 'кошелёк',
-  send_verify_btn: 'Отправить перевод верификации', send_verify_sent: 'Перевод отправлен! Подождите ±1 минуту и нажмите «Проверить верификацию».', send_verify_failed: 'Перевод отменён или не удался. Вы можете отправить его вручную по данным ниже.',
-  connect_first: 'Сначала подключите кошелёк или воспользуйтесь ручными шагами ниже.', tonconnect_unavailable: 'Подключение кошелька сейчас недоступно — используйте ручной ввод адреса ниже.',
+  send_verify_btn: 'Оплатить 0.05 GRAM', send_verify_sent: 'Платёж отправлен! Проверяем верификацию…', send_verify_failed: 'Платёж отменён. Нажмите кнопку, чтобы попробовать снова.',
+  connect_first: 'Сначала подключите кошелёк.', tonconnect_unavailable: 'Подключение кошелька сейчас недоступно — попробуйте позже.',
+  wallet_locked_note: 'Кошелёк закреплён за аккаунтом:',
+  wallet_locked_toast: 'Аккаунт закреплён за верифицированным кошельком — изменить нельзя.',
+  reset_verification: 'Сбросить верификацию',
+  confirm_reset_verification: 'Сбросить верификацию для {name}? Блокировка кошелька будет снята, потребуется повторная верификация с новым кошельком.',
+  reset_verification_done: 'Верификация сброшена.',
+  ban_user: 'Забанить',
+  unban_user: 'Разбанить',
+  banned_badge: 'Забанен',
+  confirm_ban: 'Забанить {name}? Доступ к приложению будет закрыт сразу.',
+  confirm_unban: 'Разбанить {name}? Доступ к приложению вернётся.',
+  ban_done: 'Пользователь забанен.',
+  unban_done: 'Пользователь разбанен.',
+  banned_title: 'Аккаунт забанен',
+  banned_text: 'Ваш аккаунт забанен владельцем и больше не может использовать ORBIT. Если это ошибка, обратитесь в официальный канал ORBIT.',
 },
 hi: {
   tab_home: 'होम', tab_mining: 'माइनिंग', tab_station: 'स्टेशन', tab_market: 'मार्केट', tab_friends: 'दोस्त', tab_wallet: 'वॉलेट',
@@ -1167,28 +1252,42 @@ hi: {
   commissions_empty: 'अभी कोई कमीशन नहीं। जब भी आपके सक्रिय दोस्त माइनिंग क्लेम करते हैं, 5% कमीशन अपने आप आता है।', not_active_chip: 'अभी सक्रिय नहीं',
   share_text: 'आओ मेरे साथ ORBIT पर $ORB माइन करो! ⛏️ तुम्हें तुरंत +100 वेलकम बोनस मिलेगा।', invite_copied: 'इनवाइट लिंक कॉपी हो गया!',
   wallet_title: 'TON वॉलेट', connected: 'कनेक्टेड', not_connected: 'कनेक्ट नहीं है', onchain_balance: 'ऑन-चेन ORB बैलेंस', never_updated: 'कभी अपडेट नहीं हुआ', updated_at: '{time} पर अपडेट हुआ',
-  wallet_address_label: 'आपका TON वॉलेट पता', refresh_onchain: 'ऑन-चेन बैलेंस रिफ़्रेश करें', refresh_onchain_toast: 'ऑन-चेन बैलेंस अपडेट हो गया।',
+  refresh_onchain: 'ऑन-चेन बैलेंस रिफ़्रेश करें', refresh_onchain_toast: 'ऑन-चेन बैलेंस अपडेट हो गया।',
   verify_title: 'वॉलेट वेरिफ़िकेशन', verified_badge: 'वॉलेट वेरिफ़ाइड', verify_once: 'एक बार का वेरिफ़िकेशन (एंटी-बॉट)',
-  verify_send_html: 'ऊपर सेव किए गए वॉलेट से प्रोजेक्ट वेरिफ़िकेशन पते पर <b>ठीक <span id="verifyAmount">0.05 GRAM</span></b> (TON कॉइन) भेजें:',
-  verify_comment_label: 'ठीक इसी कमेंट / मेमो के साथ:', verify_wait: 'ट्रांसफ़र भेजने के बाद ±1 मिनट रुकें, फिर नीचे का बटन दबाएँ।',
+  verify_send_html: 'वेरिफ़ाई करने के लिए नीचे का बटन दबाएँ: आपका वॉलेट ऐप एक बार के <b>0.05 GRAM</b> भुगतान के साथ खुलेगा, बस कन्फ़र्म करें। कुछ टाइप करने की ज़रूरत नहीं।',
+  verify_wait: 'वॉलेट में कन्फ़र्म करने के बाद हम अपने आप जाँच करेंगे — आमतौर पर एक मिनट से कम में।',
   check_verification: 'वेरिफ़िकेशन जाँचें', simulate_verify: 'वेरिफ़िकेशन सिमुलेट करें (केवल डेमो)',
   verify_reward_note: 'असली ORB इनाम (TON पर एक जेटन) वितरण के समय मालिक द्वारा बाद में इस वॉलेट पते पर भेजे जाएँगे। इनाम की मात्रा वितरण पर तय होती है — कोई विनिमय दर का वादा नहीं है।',
   withdraw_title: 'बैलेंस निकालें', withdraw_note_html: 'न्यूनतम विथड्रॉअल <b id="minWdText">10,000 $ORB</b>। विथड्रॉअल अनुरोध के रूप में बनता है और मालिक द्वारा मैन्युअल रूप से आपके TON वॉलेट पर चुकाया जाता है। आपको अपने वॉलेट में विथड्रॉअल राशि के <b>25% के बराबर ऑन-चेन $ORB</b> भी रखना होगा। <b>5% फीस</b> लगेगी — आपको 95% मिलेगा।',
   withdraw_placeholder: 'राशि, जैसे 10000', withdraw_btn: 'निकालें', history_title: 'इतिहास', no_withdrawals: 'अभी कोई विथड्रॉअल नहीं।', paid_chip: 'भुगतान हो गया', waiting_chip: 'प्रतीक्षा में',
-  verified_on: '{date} को वेरिफ़ाइड', proof_tx: ' • ट्रांसफ़र प्रमाण: {tx}', simulated_suffix: ' • (डेमो सिमुलेशन)', wallet_saved: 'TON वॉलेट पता सेव हो गया!', wallet_removed: 'वॉलेट पता हटा दिया गया।',
+  verified_on: '{date} को वेरिफ़ाइड', proof_tx: ' • ट्रांसफ़र प्रमाण: {tx}', simulated_suffix: ' • (डेमो सिमुलेशन)', wallet_saved: 'वॉलेट कनेक्ट हो गया — पता अपने आप सेव हो गया!',
   checking_verify: 'TON नेटवर्क पर आपका ट्रांसफ़र जाँचा जा रहा है…', verified_toast: 'वॉलेट वेरिफ़ाइड! माइनिंग का मज़ा लें!', verify_notfound: 'वेरिफ़िकेशन ट्रांसफ़र अभी नहीं मिला। थोड़ी देर में फिर कोशिश करें।',
   verify_sim_toast: 'वेरिफ़िकेशन सिमुलेट हो गया (डेमो मोड)। असली मोड में 0.05 GRAM ट्रांसफ़र ज़रूरी है।', withdraw_amount_first: 'पहले विथड्रॉअल राशि डालें।', withdraw_created: '{amt} $ORB का विथड्रॉअल अनुरोध बन गया! मालिक के भुगतान की प्रतीक्षा है।',
   streak_toast: 'दिन {day} स्ट्रीक: +{amt} $ORB!', tasks_rewards: 'कार्य और इनाम', streak_word: 'स्ट्रीक', day_word: 'दिन', claim_today: 'आज का क्लेम', claimed_yes: 'हाँ ✓', not_yet: 'अभी नहीं',
   level_league_title: 'लेवल और लीग', stats_title: 'आँकड़े', tools_owned: 'मौजूद टूल', mining_crew: 'माइनिंग टीम', tools_preview: 'टूल कलेक्शन (प्रीव्यू)',
   tools_empty_inv: 'अभी कोई टूल नहीं। स्टेशन टैब में टूल क्रेट खोलें!', joined_label: 'जुड़े',
   ledger_mining: 'माइनिंग क्लेम', ledger_streak: 'स्ट्रीक इनाम', ledger_mission: 'मिशन', ledger_commission: 'दोस्त कमीशन', ledger_welcome: 'वेलकम बोनस', ledger_withdraw: 'विथड्रॉअल', ledger_upgrade: 'स्टेशन अपग्रेड', ledger_crate: 'टूल क्रेट',
-  help_t: 'मदद', help_b: 'कैसे खेलें:\n1) वॉलेट टैब में अपना TON वॉलेट पता सेव करें।\n2) वॉलेट वेरिफ़ाई करें (अपने यूनिक कोड को कमेंट बनाकर 0.05 GRAM भेजें) — सिर्फ़ एक बार।\n3) होम से माइनिंग शुरू करें; कमाई स्टोरेज में भरती है और कभी भी क्लेम हो सकती है।\n4) रोज़ की स्ट्रीक, मिशन, दोस्त कमीशन से पॉइंट जमा करें और स्थायी बूस्ट के लिए टूल क्रेट खोलें।\n5) 10,000 $ORB से विथड्रॉ करें — मालिक मैन्युअल रूप से आपके वॉलेट पर चुकाता है।\n\nस्टोरेज भरने पर माइनिंग रुक जाती है; जारी रखने के लिए पहले क्लेम करें। लेवल और लीग आपके ऑन-चेन ORB बैलेंस पर आधारित हैं। आपको अपने वॉलेट में विथड्रॉअल राशि के 25% के बराबर ऑन-चेन $ORB भी रखना होगा। 5% फीस लगेगी — आपको 95% मिलेगा।',
+  help_t: 'मदद', help_b: 'कैसे खेलें:\n1) वॉलेट टैब में अपना TON वॉलेट कनेक्ट करें (पता अपने आप सेव हो जाएगा)।\n2) वॉलेट वेरिफ़ाई करें: वॉलेट कनेक्ट करके वॉलेट टैब में "0.05 GRAM भुगतान करें" दबाएँ — सिर्फ़ एक बार।\n3) होम से माइनिंग शुरू करें; कमाई स्टोरेज में भरती है और कभी भी क्लेम हो सकती है।\n4) रोज़ की स्ट्रीक, मिशन, दोस्त कमीशन से पॉइंट जमा करें और स्थायी बूस्ट के लिए टूल क्रेट खोलें।\n5) 10,000 $ORB से विथड्रॉ करें — मालिक मैन्युअल रूप से आपके वॉलेट पर चुकाता है।\n\nस्टोरेज भरने पर माइनिंग रुक जाती है; जारी रखने के लिए पहले क्लेम करें। लेवल और लीग आपके ऑन-चेन ORB बैलेंस पर आधारित हैं। आपको अपने वॉलेट में विथड्रॉअल राशि के 25% के बराबर ऑन-चेन $ORB भी रखना होगा। 5% फीस लगेगी — आपको 95% मिलेगा।',
   support_t: 'सपोर्ट', support_b: 'मदद चाहिए या कोई समस्या मिली?\n\nआधिकारिक ORBIT चैनलों (Telegram चैनल / X अकाउंट @woipokee1) से प्रोजेक्ट मालिक से संपर्क करें। अपना Telegram ID (प्रोफ़ाइल में है) शामिल करें और समस्या बताएँ — जैसे वेरिफ़िकेशन न पहचाना जाना या विथड्रॉअल का भुगतान न होना।\n\nनोट: टीम कभी आपकी सीड फ़्रेज़ / वॉलेट पासवर्ड नहीं माँगेगी। इसे किसी के साथ कभी साझा न करें।',
   terms_t: 'नियम व शर्तें', terms_b: '1. ORBIT ऐप के पॉइंट गेम पॉइंट (ऐप बैलेंस) हैं, क्रिप्टो टोकन नहीं और भुगतान साधन नहीं हैं।\n2. ऑन-चेन ORB टोकन इनाम मालिक अपने विवेक से वितरित करता है; मात्रा और समय वितरण पर तय होते हैं, कोई विनिमय मूल्य का वादा नहीं है।\n3. पॉइंट विथड्रॉअल अनुरोध के रूप में बनता है और मालिक सेव किए गए वॉलेट पते पर मैन्युअल भुगतान करता है; पता सही होना सुनिश्चित करें — गलत पता उपयोगकर्ता की ज़िम्मेदारी है।\n4. बॉट, रेफ़रल/कमीशन दुरुपयोग के लिए कई अकाउंट या अन्य धोखाधड़ी प्रतिबंधित है। उल्लंघन पर बैलेंस और अकाउंट रद्द हो सकता है।\n5. वॉलेट वेरिफ़िकेशन में गैर-वापसीयोग्य 0.05 GRAM ट्रांसफ़र होता है; यह वॉलेट स्वामित्व का प्रमाण है।\n6. सेवा जैसी है वैसी दी जाती है और कभी भी बदल सकती है। आपको अपने वॉलेट में विथड्रॉअल राशि के 25% के बराबर ऑन-चेन $ORB भी रखना होगा। 5% फीस लगेगी — आपको 95% मिलेगा।',
   privacy_t: 'प्राइवेसी नीति', privacy_b: 'ऐप द्वारा संग्रहीत डेटा:\n• Telegram Mini App से बुनियादी Telegram पहचान (ID, यूज़रनेम, नाम)।\n• आपके द्वारा सेव किया गया TON वॉलेट पता।\n• ऐप गतिविधि: पॉइंट बैलेंस, लेन-देन इतिहास (लेजर), रेफ़रल और वेरिफ़िकेशन स्थिति।\n\nडेटा केवल ऐप चलाने के लिए उपयोग होता है (माइनिंग, मिशन, कमीशन, विथड्रॉअल और इनाम वितरण के लिए मालिक पैनल)। हम आपका डेटा नहीं बेचते। वॉलेट पते और ऑन-चेन लेन-देन TON ब्लॉकचेन पर स्वाभाविक रूप से सार्वजनिक हैं।\n\nआप सपोर्ट चैनल से अकाउंट हटाने का अनुरोध कर सकते हैं।',
   connect_wallet: 'वॉलेट कनेक्ट करें', disconnect_wallet: 'डिस्कनेक्ट करें', connected_via: '{app} से कनेक्टेड', wallet_app: 'वॉलेट',
-  send_verify_btn: 'वेरिफ़िकेशन ट्रांसफ़र भेजें', send_verify_sent: 'ट्रांसफ़र भेजा गया! ±1 मिनट रुकें, फिर "वेरिफ़िकेशन जाँचें" दबाएँ।', send_verify_failed: 'ट्रांसफ़र रद्द या विफल। आप नीचे दिए विवरण से मैन्युअल रूप से भी भेज सकते हैं।',
-  connect_first: 'पहले अपना वॉलेट कनेक्ट करें, या नीचे के मैन्युअल चरण अपनाएँ।', tonconnect_unavailable: 'वॉलेट कनेक्शन अभी उपलब्ध नहीं है — कृपया नीचे मैन्युअल पता प्रविष्टि का उपयोग करें।',
+  send_verify_btn: '0.05 GRAM भुगतान करें', send_verify_sent: 'भुगतान भेजा गया! आपका वेरिफ़िकेशन जाँचा जा रहा है…', send_verify_failed: 'भुगतान रद्द हुआ। फिर कोशिश करने के लिए बटन दबाएँ।',
+  connect_first: 'पहले अपना वॉलेट कनेक्ट करें।', tonconnect_unavailable: 'वॉलेट कनेक्शन अभी उपलब्ध नहीं है — कृपया बाद में फिर कोशिश करें।',
+  wallet_locked_note: 'वॉलेट इस खाते से लॉक है:',
+  wallet_locked_toast: 'यह खाता अपने वेरिफ़ाइड वॉलेट से लॉक है — बदला नहीं जा सकता।',
+  reset_verification: 'वेरिफ़िकेशन रीसेट करें',
+  confirm_reset_verification: '{name} का वेरिफ़िकेशन रीसेट करें? वॉलेट लॉक हट जाएगा और नए वॉलेट से फिर वेरिफ़ाई करना होगा।',
+  reset_verification_done: 'वेरिफ़िकेशन रीसेट हो गया।',
+  ban_user: 'बैन करें',
+  unban_user: 'अनबैन करें',
+  banned_badge: 'बैन किया गया',
+  confirm_ban: '{name} को बैन करें? वह तुरंत ऐप से ब्लॉक हो जाएगा।',
+  confirm_unban: '{name} को अनबैन करें? वह फिर ऐप इस्तेमाल कर सकेगा।',
+  ban_done: 'यूज़र बैन हो गया।',
+  unban_done: 'यूज़र अनबैन हो गया।',
+  banned_title: 'खाता बैन किया गया',
+  banned_text: 'आपका खाता मालिक द्वारा बैन कर दिया गया है और अब ORBIT इस्तेमाल नहीं कर सकता। अगर यह गलती लगती है, तो आधिकारिक ORBIT चैनल से संपर्क करें।',
 },
 bn: {
   tab_home: 'হোম', tab_mining: 'মাইনিং', tab_station: 'স্টেশন', tab_market: 'মার্কেট', tab_friends: 'বন্ধু', tab_wallet: 'ওয়ালেট',
@@ -1247,28 +1346,42 @@ bn: {
   commissions_empty: 'এখনো কোনো কমিশন নেই। আপনার সক্রিয় বন্ধুরা মাইনিং ক্লেইম করলেই 5% কমিশন স্বয়ংক্রিয়ভাবে আসে।', not_active_chip: 'এখনো সক্রিয় নয়',
   share_text: 'আসুন আমার সাথে ORBIT-এ $ORB মাইন করুন! ⛏️ আপনি তাৎক্ষণিক +100 স্বাগত বোনাস পাবেন।', invite_copied: 'আমন্ত্রণ লিংক কপি হয়েছে!',
   wallet_title: 'TON ওয়ালেট', connected: 'সংযুক্ত', not_connected: 'সংযুক্ত নয়', onchain_balance: 'অন-চেইন ORB ব্যালেন্স', never_updated: 'কখনো আপডেট হয়নি', updated_at: '{time}-এ আপডেট হয়েছে',
-  wallet_address_label: 'আপনার TON ওয়ালেট ঠিকানা', refresh_onchain: 'অন-চেইন ব্যালেন্স রিফ্রেশ করুন', refresh_onchain_toast: 'অন-চেইন ব্যালেন্স আপডেট হয়েছে।',
+  refresh_onchain: 'অন-চেইন ব্যালেন্স রিফ্রেশ করুন', refresh_onchain_toast: 'অন-চেইন ব্যালেন্স আপডেট হয়েছে।',
   verify_title: 'ওয়ালেট যাচাইকরণ', verified_badge: 'ওয়ালেট যাচাইকৃত', verify_once: 'একবারের যাচাই (অ্যান্টি-বট)',
-  verify_send_html: 'উপরে সংরক্ষিত ওয়ালেট থেকে প্রকল্প যাচাই ঠিকানায় <b>ঠিক <span id="verifyAmount">0.05 GRAM</span></b> (TON কয়েন) পাঠান:',
-  verify_comment_label: 'ঠিক এই মন্তব্য / মেমোসহ:', verify_wait: 'ট্রান্সফার পাঠানোর পর ±1 মিনিট অপেক্ষা করে নিচের বোতাম চাপুন।',
+  verify_send_html: 'যাচাই করতে নিচের বোতাম চাপুন: আপনার ওয়ালেট অ্যাপ একবারের <b>0.05 GRAM</b> পেমেন্টসহ খুলবে, শুধু নিশ্চিত করুন। কিছু টাইপ করতে হবে না।',
+  verify_wait: 'ওয়ালেটে নিশ্চিত করার পর আমরা স্বয়ংক্রিয়ভাবে পরীক্ষা করব — সাধারণত এক মিনিটেরও কম সময়ে।',
   check_verification: 'যাচাই পরীক্ষা করুন', simulate_verify: 'যাচাই সিমুলেট করুন (শুধু ডেমো)',
   verify_reward_note: 'আসল ORB পুরস্কার (TON-এ একটি জেটন) বিতরণের সময় মালিক পরে এই ওয়ালেট ঠিকানায় পাঠাবেন। পুরস্কারের পরিমাণ বিতরণের সময় নির্ধারিত হয় — কোনো বিনিময় হারের প্রতিশ্রুতি নেই।',
   withdraw_title: 'ব্যালেন্স তুলুন', withdraw_note_html: 'সর্বনিম্ন উত্তোলন <b id="minWdText">10,000 $ORB</b>। উত্তোলন অনুরোধ হিসেবে তৈরি হয় এবং মালিক ম্যানুয়ালি আপনার TON ওয়ালেটে পরিশোধ করেন। আপনার ওয়ালেটে উত্তোলনের পরিমাণের <b>25%-এর সমান অন-চেইন $ORB</b> ধরে রাখতে হবে। <b>5% ফি</b> প্রযোজ্য — আপনি 95% পাবেন।',
   withdraw_placeholder: 'পরিমাণ, যেমন 10000', withdraw_btn: 'তুলুন', history_title: 'ইতিহাস', no_withdrawals: 'এখনো কোনো উত্তোলন নেই।', paid_chip: 'পরিশোধিত', waiting_chip: 'অপেক্ষমাণ',
-  verified_on: '{date}-এ যাচাই হয়েছে', proof_tx: ' • ট্রান্সফার প্রমাণ: {tx}', simulated_suffix: ' • (ডেমো সিমুলেশন)', wallet_saved: 'TON ওয়ালেট ঠিকানা সংরক্ষিত!', wallet_removed: 'ওয়ালেট ঠিকানা সরানো হয়েছে।',
+  verified_on: '{date}-এ যাচাই হয়েছে', proof_tx: ' • ট্রান্সফার প্রমাণ: {tx}', simulated_suffix: ' • (ডেমো সিমুলেশন)', wallet_saved: 'ওয়ালেট সংযুক্ত — ঠিকানা স্বয়ংক্রিয়ভাবে সংরক্ষিত!',
   checking_verify: 'TON নেটওয়ার্কে আপনার ট্রান্সফার পরীক্ষা করা হচ্ছে…', verified_toast: 'ওয়ালেট যাচাই হয়েছে! শুভ মাইনিং!', verify_notfound: 'যাচাই ট্রান্সফার এখনো পাওয়া যায়নি। একটু পরে আবার চেষ্টা করুন।',
   verify_sim_toast: 'যাচাই সিমুলেট হয়েছে (ডেমো মোড)। আসল মোডে 0.05 GRAM ট্রান্সফার প্রয়োজন।', withdraw_amount_first: 'আগে উত্তোলনের পরিমাণ লিখুন।', withdraw_created: '{amt} $ORB উত্তোলনের অনুরোধ তৈরি! মালিকের পরিশোধের অপেক্ষায়।',
   streak_toast: 'দিন {day} স্ট্রিক: +{amt} $ORB!', tasks_rewards: 'কাজ ও পুরস্কার', streak_word: 'স্ট্রিক', day_word: 'দিন', claim_today: 'আজকের ক্লেইম', claimed_yes: 'হ্যাঁ ✓', not_yet: 'এখনো না',
   level_league_title: 'লেভেল ও লিগ', stats_title: 'পরিসংখ্যান', tools_owned: 'মালিকানাধীন টুল', mining_crew: 'মাইনিং দল', tools_preview: 'টুল সংগ্রহ (প্রিভিউ)',
   tools_empty_inv: 'এখনো কোনো টুল নেই। স্টেশন ট্যাবে টুল ক্রেট খুলুন!', joined_label: 'যোগ দিয়েছেন',
   ledger_mining: 'মাইনিং ক্লেইম', ledger_streak: 'স্ট্রিক পুরস্কার', ledger_mission: 'মিশন', ledger_commission: 'বন্ধু কমিশন', ledger_welcome: 'স্বাগত বোনাস', ledger_withdraw: 'উত্তোলন', ledger_upgrade: 'স্টেশন আপগ্রেড', ledger_crate: 'টুল ক্রেট',
-  help_t: 'সাহায্য', help_b: 'কীভাবে খেলবেন:\n1) ওয়ালেট ট্যাবে আপনার TON ওয়ালেট ঠিকানা সংরক্ষণ করুন।\n2) ওয়ালেট যাচাই করুন (আপনার অনন্য কোড মন্তব্য করে 0.05 GRAM পাঠান) — মাত্র একবার।\n3) হোম থেকে মাইনিং শুরু করুন; ফল স্টোরেজে জমে এবং যেকোনো সময় ক্লেইম করা যায়।\n4) দৈনিক স্ট্রিক, মিশন, বন্ধু কমিশন থেকে পয়েন্ট সংগ্রহ করুন এবং স্থায়ী বুস্টের জন্য টুল ক্রেট খুলুন।\n5) 10,000 $ORB থেকে তুলুন — মালিক ম্যানুয়ালি আপনার ওয়ালেটে পরিশোধ করেন।\n\nস্টোরেজ পূর্ণ হলে মাইনিং থামে; চালিয়ে যেতে আগে ক্লেইম করুন। লেভেল ও লিগ আপনার অন-চেইন ORB ব্যালেন্সের উপর ভিত্তি করে। আপনার ওয়ালেটে উত্তোলনের পরিমাণের 25%-এর সমান অন-চেইন $ORB ধরে রাখতে হবে। 5% ফি প্রযোজ্য — আপনি 95% পাবেন।',
+  help_t: 'সাহায্য', help_b: 'কীভাবে খেলবেন:\n1) ওয়ালেট ট্যাবে আপনার TON ওয়ালেট সংযুক্ত করুন (ঠিকানা স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে)।\n2) ওয়ালেট যাচাই করুন: ওয়ালেট সংযুক্ত করে ওয়ালেট ট্যাবে "0.05 GRAM পরিশোধ করুন" চাপুন — মাত্র একবার।\n3) হোম থেকে মাইনিং শুরু করুন; ফল স্টোরেজে জমে এবং যেকোনো সময় ক্লেইম করা যায়।\n4) দৈনিক স্ট্রিক, মিশন, বন্ধু কমিশন থেকে পয়েন্ট সংগ্রহ করুন এবং স্থায়ী বুস্টের জন্য টুল ক্রেট খুলুন।\n5) 10,000 $ORB থেকে তুলুন — মালিক ম্যানুয়ালি আপনার ওয়ালেটে পরিশোধ করেন।\n\nস্টোরেজ পূর্ণ হলে মাইনিং থামে; চালিয়ে যেতে আগে ক্লেইম করুন। লেভেল ও লিগ আপনার অন-চেইন ORB ব্যালেন্সের উপর ভিত্তি করে। আপনার ওয়ালেটে উত্তোলনের পরিমাণের 25%-এর সমান অন-চেইন $ORB ধরে রাখতে হবে। 5% ফি প্রযোজ্য — আপনি 95% পাবেন।',
   support_t: 'সাপোর্ট', support_b: 'সাহায্য দরকার বা সমস্যা পেয়েছেন?\n\nঅফিসিয়াল ORBIT চ্যানেল (Telegram চ্যানেল / X অ্যাকাউন্ট @woipokee1) দিয়ে প্রকল্প মালিকের সাথে যোগাযোগ করুন। আপনার Telegram ID (প্রোফাইলে আছে) উল্লেখ করুন এবং সমস্যা বর্ণনা করুন — যেমন যাচাই শনাক্ত না হওয়া বা উত্তোলন অপরিশোধিত থাকা।\n\nদ্রষ্টব্য: দল কখনো আপনার সিড ফ্রেজ / ওয়ালেট পাসওয়ার্ড চাইবে না। কারো সাথে কখনো শেয়ার করবেন না।',
   terms_t: 'শর্তাবলী', terms_b: '1. ORBIT অ্যাপের পয়েন্ট গেম পয়েন্ট (অ্যাপ ব্যালেন্স), ক্রিপ্টো টোকেন নয় এবং পেমেন্ট মাধ্যম নয়।\n2. অন-চেইন ORB টোকেন পুরস্কার মালিক নিজের বিবেচনায় বিতরণ করেন; পরিমাণ ও সময় বিতরণে নির্ধারিত হয়, কোনো বিনিময় মূল্যের প্রতিশ্রুতি নেই।\n3. পয়েন্ট উত্তোলন অনুরোধ হিসেবে তৈরি হয় এবং মালিক সংরক্ষিত ওয়ালেট ঠিকানায় ম্যানুয়ালি পরিশোধ করেন; ঠিকানা সঠিক কিনা নিশ্চিত করুন — ভুল ঠিকানা ব্যবহারকারীর দায়িত্ব।\n4. বট, রেফারেল/কমিশন অপব্যবহারের জন্য একাধিক অ্যাকাউন্ট বা অন্য প্রতারণা নিষিদ্ধ। লঙ্ঘনে ব্যালেন্স ও অ্যাকাউন্ট বাতিল হতে পারে।\n5. ওয়ালেট যাচাইয়ে অ-ফেরতযোগ্য 0.05 GRAM ট্রান্সফার ব্যবহৃত হয়; এটি ওয়ালেট মালিকানার প্রমাণ।\n6. সেবা যেমন আছে তেমনভাবে দেওয়া হয় এবং যেকোনো সময় পরিবর্তন হতে পারে। আপনার ওয়ালেটে উত্তোলনের পরিমাণের 25%-এর সমান অন-চেইন $ORB ধরে রাখতে হবে। 5% ফি প্রযোজ্য — আপনি 95% পাবেন।',
   privacy_t: 'গোপনীয়তা নীতি', privacy_b: 'অ্যাপ যেসব ডেটা সংরক্ষণ করে:\n• Telegram Mini App থেকে মৌলিক Telegram পরিচয় (ID, ব্যবহারকারীর নাম, নাম)।\n• আপনার সংরক্ষিত TON ওয়ালেট ঠিকানা।\n• অ্যাপের কার্যকলাপ: পয়েন্ট ব্যালেন্স, লেনদেন ইতিহাস (লেজার), রেফারেল এবং যাচাইয়ের অবস্থা।\n\nডেটা শুধু অ্যাপ চালাতে ব্যবহৃত হয় (মাইনিং, মিশন, কমিশন, উত্তোলন এবং পুরস্কার বিতরণের জন্য মালিক প্যানেল)। আমরা আপনার ডেটা বিক্রি করি না। ওয়ালেট ঠিকানা এবং অন-চেইন লেনদেন TON ব্লকচেইনে স্বভাবতই সর্বজনীন।\n\nআপনি সাপোর্ট চ্যানেল দিয়ে অ্যাকাউন্ট মুছে ফেলার অনুরোধ করতে পারেন।',
   connect_wallet: 'ওয়ালেট সংযুক্ত করুন', disconnect_wallet: 'সংযোগ বিচ্ছিন্ন', connected_via: '{app} দিয়ে সংযুক্ত', wallet_app: 'ওয়ালেট',
-  send_verify_btn: 'যাচাই ট্রান্সফার পাঠান', send_verify_sent: 'ট্রান্সফার পাঠানো হয়েছে! ±1 মিনিট অপেক্ষা করে "যাচাই পরীক্ষা করুন" চাপুন।', send_verify_failed: 'ট্রান্সফার বাতিল বা ব্যর্থ। নিচের বিবরণ দিয়ে ম্যানুয়ালিও পাঠাতে পারেন।',
-  connect_first: 'আগে ওয়ালেট সংযুক্ত করুন, অথবা নিচের ম্যানুয়াল ধাপ ব্যবহার করুন।', tonconnect_unavailable: 'ওয়ালেট সংযোগ এখন উপলব্ধ নয় — নিচে ম্যানুয়াল ঠিকানা এন্ট্রি ব্যবহার করুন।',
+  send_verify_btn: '0.05 GRAM পরিশোধ করুন', send_verify_sent: 'পেমেন্ট পাঠানো হয়েছে! আপনার যাচাই পরীক্ষা করা হচ্ছে…', send_verify_failed: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করতে বোতাম চাপুন।',
+  connect_first: 'আগে ওয়ালেট সংযুক্ত করুন।', tonconnect_unavailable: 'ওয়ালেট সংযোগ এখন উপলব্ধ নয় — পরে আবার চেষ্টা করুন।',
+  wallet_locked_note: 'ওয়ালেট এই অ্যাকাউন্টে লক করা:',
+  wallet_locked_toast: 'এই অ্যাকাউন্ট যাচাইকৃত ওয়ালেটে লক করা — বদলানো যাবে না।',
+  reset_verification: 'যাচাই রিসেট করুন',
+  confirm_reset_verification: '{name}-এর যাচাই রিসেট করবেন? ওয়ালেট লক সরবে এবং নতুন ওয়ালেট দিয়ে আবার যাচাই করতে হবে।',
+  reset_verification_done: 'যাচাই রিসেট হয়েছে।',
+  ban_user: 'ব্যান করুন',
+  unban_user: 'আনব্যান করুন',
+  banned_badge: 'ব্যান করা',
+  confirm_ban: '{name}-কে ব্যান করবেন? তিনি সঙ্গে সঙ্গে অ্যাপ থেকে ব্লক হবেন।',
+  confirm_unban: '{name}-কে আনব্যান করবেন? তিনি আবার অ্যাপ ব্যবহার করতে পারবেন।',
+  ban_done: 'ব্যবহারকারী ব্যান হয়েছে।',
+  unban_done: 'ব্যবহারকারীর ব্যান উঠেছে।',
+  banned_title: 'অ্যাকাউন্ট ব্যান করা হয়েছে',
+  banned_text: 'আপনার অ্যাকাউন্ট মালিক ব্যান করেছেন এবং আর ORBIT ব্যবহার করা যাবে না। ভুল মনে হলে অফিসিয়াল ORBIT চ্যানেলে যোগাযোগ করুন।',
 },
 pl: {
   tab_home: 'Start', tab_mining: 'Wydobycie', tab_station: 'Stacja', tab_market: 'Rynek', tab_friends: 'Znajomi', tab_wallet: 'Portfel',
@@ -1327,28 +1440,42 @@ pl: {
   commissions_empty: 'Brak prowizji. Prowizja 5% trafia automatycznie, gdy aktywni znajomi odbierają wydobycie.', not_active_chip: 'Jeszcze nieaktywny',
   share_text: 'Wydobywaj $ORB ze mną w ORBIT! ⛏️ Od razu dostaniesz bonus powitalny +100.', invite_copied: 'Link zaproszenia skopiowany!',
   wallet_title: 'Portfel TON', connected: 'Połączono', not_connected: 'Nie połączono', onchain_balance: 'Saldo on-chain ORB', never_updated: 'nigdy nie aktualizowano', updated_at: 'zaktualizowano {time}',
-  wallet_address_label: 'Adres twojego portfela TON', refresh_onchain: 'Odśwież saldo on-chain', refresh_onchain_toast: 'Saldo on-chain zaktualizowane.',
+  refresh_onchain: 'Odśwież saldo on-chain', refresh_onchain_toast: 'Saldo on-chain zaktualizowane.',
   verify_title: 'Weryfikacja portfela', verified_badge: 'Portfel zweryfikowany', verify_once: 'Jednorazowa weryfikacja (antybots)',
-  verify_send_html: 'Wyślij <b>dokładnie <span id="verifyAmount">0.05 GRAM</span></b> (monetę TON) z portfela zapisanego powyżej na adres weryfikacyjny projektu:',
-  verify_comment_label: 'z dokładnym komentarzem / memo:', verify_wait: 'Po wysłaniu przelewu odczekaj ±1 minutę i naciśnij przycisk poniżej.',
+  verify_send_html: 'Naciśnij przycisk poniżej, aby się zweryfikować: aplikacja portfela otworzy się z jednorazową płatnością <b>0.05 GRAM</b> gotową do potwierdzenia. Nie musisz nic wpisywać.',
+  verify_wait: 'Po potwierdzeniu w portfelu sprawdzimy automatycznie — zwykle w mniej niż minutę.',
   check_verification: 'Sprawdź weryfikację', simulate_verify: 'Symuluj weryfikację (tylko demo)',
   verify_reward_note: 'Prawdziwe nagrody ORB (jetton na TON) właściciel wyśle później na ten adres portfela w czasie dystrybucji. Wysokość nagrody ustalana jest przy dystrybucji — nie obiecuje się kursu wymiany.',
   withdraw_title: 'Wypłać saldo', withdraw_note_html: 'Minimalna wypłata <b id="minWdText">10,000 $ORB</b>. Wypłaty powstają jako zlecenia i właściciel płaci je ręcznie na twój portfel TON. Musisz też trzymać on-chain $ORB równe <b>25% kwoty wypłaty</b> w portfelu. Obowiązuje <b>opłata 5%</b> — otrzymasz 95%.',
   withdraw_placeholder: 'Kwota, np. 10000', withdraw_btn: 'Wypłać', history_title: 'Historia', no_withdrawals: 'Brak wypłat.', paid_chip: 'Opłacono', waiting_chip: 'Oczekuje',
-  verified_on: 'Zweryfikowano {date}', proof_tx: ' • Dowód przelewu: {tx}', simulated_suffix: ' • (symulacja demo)', wallet_saved: 'Adres portfela TON zapisany!', wallet_removed: 'Adres portfela usunięty.',
+  verified_on: 'Zweryfikowano {date}', proof_tx: ' • Dowód przelewu: {tx}', simulated_suffix: ' • (symulacja demo)', wallet_saved: 'Portfel połączony — adres zapisany automatycznie!',
   checking_verify: 'Sprawdzam twój przelew w sieci TON…', verified_toast: 'Portfel zweryfikowany! Miłego wydobycia!', verify_notfound: 'Nie znaleziono jeszcze przelewu weryfikacyjnego. Spróbuj za chwilę.',
   verify_sim_toast: 'Weryfikacja zasymulowana (tryb demo). W trybie prawdziwym wymagany jest przelew 0.05 GRAM.', withdraw_amount_first: 'Najpierw wpisz kwotę wypłaty.', withdraw_created: 'Zlecenie wypłaty {amt} $ORB utworzone! Czeka na płatność właściciela.',
   streak_toast: 'Seria, dzień {day}: +{amt} $ORB!', tasks_rewards: 'Zadania i nagrody', streak_word: 'Seria', day_word: 'dzień', claim_today: 'Odebrano dziś', claimed_yes: 'tak ✓', not_yet: 'jeszcze nie',
   level_league_title: 'Poziom i liga', stats_title: 'Statystyki', tools_owned: 'Posiadane narzędzia', mining_crew: 'Ekipa górnicza', tools_preview: 'Kolekcja narzędzi (podgląd)',
   tools_empty_inv: 'Brak narzędzi. Otwórz skrzynię w zakładce Stacja!', joined_label: 'Dołączył',
   ledger_mining: 'Odbiór wydobycia', ledger_streak: 'Nagroda serii', ledger_mission: 'Misja', ledger_commission: 'Prowizja znajomego', ledger_welcome: 'Bonus powitalny', ledger_withdraw: 'Wypłata', ledger_upgrade: 'Ulepszenie stacji', ledger_crate: 'Skrzynia narzędzi',
-  help_t: 'Pomoc', help_b: 'Jak grać:\n1) Zapisz adres portfela TON w zakładce Portfel.\n2) Zweryfikuj portfel (wyślij 0.05 GRAM ze swoim unikalnym kodem w komentarzu) — tylko raz.\n3) Zacznij wydobycie na stronie Start; wydobycie wypełnia magazyn i odbierasz je kiedy chcesz.\n4) Zbieraj punkty z codziennej serii, misji, prowizji znajomych i otwieraj skrzynie dla trwałych boostów.\n5) Wypłacaj od 10,000 $ORB — właściciel płaci ręcznie na twój portfel.\n\nWydobycie pauzuje, gdy magazyn jest pełny; najpierw odbierz wydobycie. Poziomy i ligi zależą od salda on-chain ORB. Musisz też trzymać on-chain $ORB równe 25% kwoty wypłaty w portfelu. Obowiązuje opłata 5% — otrzymasz 95%.',
+  help_t: 'Pomoc', help_b: 'Jak grać:\n1) Połącz portfel TON w zakładce Portfel (adres zapisze się automatycznie).\n2) Zweryfikuj portfel: połącz go i naciśnij „Zapłać 0.05 GRAM” w zakładce Portfel — tylko raz.\n3) Zacznij wydobycie na stronie Start; wydobycie wypełnia magazyn i odbierasz je kiedy chcesz.\n4) Zbieraj punkty z codziennej serii, misji, prowizji znajomych i otwieraj skrzynie dla trwałych boostów.\n5) Wypłacaj od 10,000 $ORB — właściciel płaci ręcznie na twój portfel.\n\nWydobycie pauzuje, gdy magazyn jest pełny; najpierw odbierz wydobycie. Poziomy i ligi zależą od salda on-chain ORB. Musisz też trzymać on-chain $ORB równe 25% kwoty wypłaty w portfelu. Obowiązuje opłata 5% — otrzymasz 95%.',
   support_t: 'Wsparcie', support_b: 'Potrzebujesz pomocy albo znalazłeś problem?\n\nSkontaktuj się z właścicielem projektu przez oficjalne kanały ORBIT (kanał Telegram / konto X @woipokee1). Podaj swój Telegram ID (jest w Profilu) i opisz problem — np. nierozpoznaną weryfikację lub nieopłaconą wypłatę.\n\nUwaga: zespół nigdy nie poprosi o twoją frazę seed / hasło portfela. Nigdy ich nikomu nie udostępniaj.',
   terms_t: 'Regulamin', terms_b: '1. Punkty w aplikacji ORBIT to punkty gry (saldo aplikacji), a nie tokeny krypto ani środek płatniczy.\n2. Nagrody on-chain w tokenach ORB właściciel rozdziela według własnego uznania; wysokość i termin ustalane są przy dystrybucji, bez obietnicy wartości wymiany.\n3. Wypłaty punktów powstają jako zlecenia i właściciel płaci je ręcznie na zapisany adres portfela; upewnij się, że adres jest poprawny — błędny adres to odpowiedzialność użytkownika.\n4. Zabronione są boty, multikonta do nadużywania poleceń/prowizji i inne oszustwa. Naruszenia mogą skutkować anulowaniem salda i konta.\n5. Weryfikacja portfela wykorzystuje bezzwrotny przelew 0.05 GRAM; to dowód własności portfela.\n6. Usługa świadczona jest w stanie, w jakim jest, i może się zmieniać w dowolnym czasie. Musisz też trzymać on-chain $ORB równe 25% kwoty wypłaty w portfelu. Obowiązuje opłata 5% — otrzymasz 95%.',
   privacy_t: 'Polityka prywatności', privacy_b: 'Dane przechowywane przez aplikację:\n• Podstawowa tożsamość Telegram (ID, nazwa użytkownika, imię) z Telegram Mini App.\n• Adres portfela TON, który zapisujesz.\n• Aktywność w aplikacji: saldo punktów, historię transakcji (rejestr), polecenia i status weryfikacji.\n\nDane służą wyłącznie do działania aplikacji (wydobycie, misje, prowizje, wypłaty oraz panel właściciela do dystrybucji nagród). Nie sprzedajemy twoich danych. Adresy portfeli i transakcje on-chain są z natury publiczne w blockchainie TON.\n\nMożesz poprosić o usunięcie konta przez kanał Wsparcia.',
   connect_wallet: 'Połącz portfel', disconnect_wallet: 'Rozłącz', connected_via: 'Połączono przez {app}', wallet_app: 'portfel',
-  send_verify_btn: 'Wyślij przelew weryfikacyjny', send_verify_sent: 'Przelew wysłany! Odczekaj ±1 minutę i naciśnij „Sprawdź weryfikację”.', send_verify_failed: 'Przelew anulowany lub nieudany. Możesz wysłać go ręcznie, korzystając z danych poniżej.',
-  connect_first: 'Najpierw połącz portfel albo skorzystaj z kroków ręcznych poniżej.', tonconnect_unavailable: 'Połączenie portfela jest teraz niedostępne — użyj ręcznego wpisu adresu poniżej.',
+  send_verify_btn: 'Zapłać 0.05 GRAM', send_verify_sent: 'Płatność wysłana! Sprawdzam weryfikację…', send_verify_failed: 'Płatność anulowana. Naciśnij przycisk, aby spróbować ponownie.',
+  connect_first: 'Najpierw połącz portfel.', tonconnect_unavailable: 'Połączenie portfela jest teraz niedostępne — spróbuj później.',
+  wallet_locked_note: 'Portfel przypisany do konta:',
+  wallet_locked_toast: 'Konto jest przypisane do zweryfikowanego portfela — nie można go zmienić.',
+  reset_verification: 'Resetuj weryfikację',
+  confirm_reset_verification: 'Zresetować weryfikację użytkownika {name}? Blokada portfela zostanie zdjęta i będzie musiał zweryfikować się ponownie nowym portfelem.',
+  reset_verification_done: 'Weryfikacja zresetowana.',
+  ban_user: 'Zbanuj',
+  unban_user: 'Odbanuj',
+  banned_badge: 'Zbanowany',
+  confirm_ban: 'Zbanować {name}? Natychmiast straci dostęp do aplikacji.',
+  confirm_unban: 'Odbanować {name}? Znów będzie mógł używać aplikacji.',
+  ban_done: 'Użytkownik zbanowany.',
+  unban_done: 'Użytkownik odbanowany.',
+  banned_title: 'Konto zbanowane',
+  banned_text: 'Twoje konto zostało zbanowane przez właściciela i nie może już korzystać z ORBIT. Jeśli to pomyłka, skontaktuj się z oficjalnym kanałem ORBIT.',
 },
 pt: {
   tab_home: 'Início', tab_mining: 'Mineração', tab_station: 'Estação', tab_market: 'Mercado', tab_friends: 'Amigos', tab_wallet: 'Carteira',
@@ -1407,28 +1534,42 @@ pt: {
   commissions_empty: 'Sem comissões ainda. Uma comissão de 5% chega automaticamente sempre que seus amigos ativos coletam mineração.', not_active_chip: 'Ainda não ativo',
   share_text: 'Vem minerar $ORB comigo no ORBIT! ⛏️ Você ganha na hora um bônus de boas-vindas de +100.', invite_copied: 'Link de convite copiado!',
   wallet_title: 'Carteira TON', connected: 'Conectada', not_connected: 'Não conectada', onchain_balance: 'Saldo on-chain de ORB', never_updated: 'nunca atualizado', updated_at: 'atualizado {time}',
-  wallet_address_label: 'Endereço da sua carteira TON', refresh_onchain: 'Atualizar Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain atualizado.',
+  refresh_onchain: 'Atualizar Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain atualizado.',
   verify_title: 'Verificação de Carteira', verified_badge: 'Carteira Verificada', verify_once: 'Verificação única (anti-bot)',
-  verify_send_html: 'Envie <b>exatamente <span id="verifyAmount">0.05 GRAM</span></b> (a moeda TON) da carteira salva acima para o endereço de verificação do projeto:',
-  verify_comment_label: 'com o comentário / memo exato:', verify_wait: 'Após enviar a transferência, aguarde ±1 minuto e pressione o botão abaixo.',
+  verify_send_html: 'Toque no botão abaixo para verificar: seu app de carteira abrirá com um pagamento único de <b>0.05 GRAM</b> pronto para confirmar. Não precisa digitar nada.',
+  verify_wait: 'Depois de confirmar na carteira, verificamos automaticamente — geralmente em menos de um minuto.',
   check_verification: 'Verificar Verificação', simulate_verify: 'Simular Verificação (somente Demo)',
   verify_reward_note: 'Recompensas reais de ORB (um jetton na TON) serão enviadas depois pelo dono para este endereço de carteira no momento da distribuição. Os valores são decididos na distribuição — nenhuma taxa de câmbio é prometida.',
   withdraw_title: 'Sacar Saldo', withdraw_note_html: 'Saque mínimo de <b id="minWdText">10,000 $ORB</b>. Saques são criados como solicitações e pagos manualmente pelo dono para sua carteira TON. Você também precisa manter $ORB on-chain igual a <b>25% do valor do saque</b> na carteira. Há uma <b>taxa de 5%</b> — você recebe 95%.',
   withdraw_placeholder: 'Valor, ex.: 10000', withdraw_btn: 'Sacar', history_title: 'Histórico', no_withdrawals: 'Nenhum saque ainda.', paid_chip: 'Pago', waiting_chip: 'Aguardando',
-  verified_on: 'Verificado em {date}', proof_tx: ' • Comprovante de transferência: {tx}', simulated_suffix: ' • (simulação demo)', wallet_saved: 'Endereço da carteira TON salvo!', wallet_removed: 'Endereço da carteira removido.',
+  verified_on: 'Verificado em {date}', proof_tx: ' • Comprovante de transferência: {tx}', simulated_suffix: ' • (simulação demo)', wallet_saved: 'Carteira conectada — endereço salvo automaticamente!',
   checking_verify: 'Verificando sua transferência na rede TON…', verified_toast: 'Carteira verificada! Boa mineração!', verify_notfound: 'Transferência de verificação ainda não encontrada. Tente de novo em instantes.',
   verify_sim_toast: 'Verificação simulada (modo demo). No modo real é preciso uma transferência de 0.05 GRAM.', withdraw_amount_first: 'Digite primeiro um valor de saque.', withdraw_created: 'Solicitação de saque de {amt} $ORB criada! Aguardando o pagamento do dono.',
   streak_toast: 'Sequência do dia {day}: +{amt} $ORB!', tasks_rewards: 'Tarefas e Recompensas', streak_word: 'Sequência', day_word: 'dia', claim_today: 'Coleta de hoje', claimed_yes: 'sim ✓', not_yet: 'ainda não',
   level_league_title: 'Nível e Liga', stats_title: 'Estatísticas', tools_owned: 'Ferramentas', mining_crew: 'Equipe de Mineração', tools_preview: 'Coleção de Ferramentas (prévia)',
   tools_empty_inv: 'Nenhuma ferramenta ainda. Abra uma Caixa de Ferramentas na aba Estação!', joined_label: 'Entrou em',
   ledger_mining: 'Coleta de mineração', ledger_streak: 'Recompensa de sequência', ledger_mission: 'Missão', ledger_commission: 'Comissão de amigo', ledger_welcome: 'Bônus de boas-vindas', ledger_withdraw: 'Saque', ledger_upgrade: 'Upgrade da estação', ledger_crate: 'Caixa de Ferramentas',
-  help_t: 'Ajuda', help_b: 'Como jogar:\n1) Salve o endereço da sua carteira TON na aba Carteira.\n2) Verifique sua carteira (envie 0.05 GRAM com seu código único no comentário) — apenas uma vez.\n3) Comece a minerar no Início; os resultados enchem o armazenamento e podem ser coletados a qualquer momento.\n4) Junte pontos com a sequência diária, missões, comissões de amigos e abra Caixas de Ferramentas para boosts permanentes.\n5) Saque a partir de 10,000 $ORB — o dono paga manualmente para sua carteira.\n\nA mineração pausa quando o armazenamento enche; colete primeiro para continuar. Níveis e ligas são baseados no seu saldo on-chain de ORB. Você também precisa manter $ORB on-chain igual a 25% do valor do saque na carteira. Há uma taxa de 5% — você recebe 95%.',
+  help_t: 'Ajuda', help_b: 'Como jogar:\n1) Conecte sua carteira TON na aba Carteira (o endereço é salvo automaticamente).\n2) Verifique sua carteira: conecte-a e toque em "Pagar 0.05 GRAM" na aba Carteira — apenas uma vez.\n3) Comece a minerar no Início; os resultados enchem o armazenamento e podem ser coletados a qualquer momento.\n4) Junte pontos com a sequência diária, missões, comissões de amigos e abra Caixas de Ferramentas para boosts permanentes.\n5) Saque a partir de 10,000 $ORB — o dono paga manualmente para sua carteira.\n\nA mineração pausa quando o armazenamento enche; colete primeiro para continuar. Níveis e ligas são baseados no seu saldo on-chain de ORB. Você também precisa manter $ORB on-chain igual a 25% do valor do saque na carteira. Há uma taxa de 5% — você recebe 95%.',
   support_t: 'Suporte', support_b: 'Precisa de ajuda ou encontrou um problema?\n\nFale com o dono do projeto pelos canais oficiais do ORBIT (canal do Telegram / conta X @woipokee1). Inclua seu ID do Telegram (está no Perfil) e descreva o problema — por exemplo, uma verificação não detectada ou um saque não pago.\n\nObservação: a equipe nunca pedirá sua frase-semente / senha da carteira. Nunca compartilhe com ninguém.',
   terms_t: 'Termos e Condições', terms_b: '1. Os pontos no app ORBIT são pontos de jogo (saldo do app), não tokens cripto nem instrumento de pagamento.\n2. Recompensas on-chain em tokens ORB são distribuídas pelo dono a seu critério; valores e prazos são decididos na distribuição, sem valor de troca prometido.\n3. Saques de pontos são criados como solicitações e pagos manualmente pelo dono para o endereço de carteira salvo; confira se o endereço está correto — endereço errado é responsabilidade do usuário.\n4. É proibido usar bots, várias contas para abusar de indicações/comissões ou outras fraudes. Violações podem resultar no cancelamento do saldo e da conta.\n5. A verificação de carteira usa uma transferência não reembolsável de 0.05 GRAM; é a prova de propriedade da carteira.\n6. O serviço é fornecido como está e pode mudar a qualquer momento. Você também precisa manter $ORB on-chain igual a 25% do valor do saque na carteira. Há uma taxa de 5% — você recebe 95%.',
   privacy_t: 'Política de Privacidade', privacy_b: 'Dados armazenados pelo app:\n• Identidade básica do Telegram (ID, nome de usuário, nome) do Telegram Mini App.\n• O endereço da carteira TON que você salva.\n• Atividade no app: saldo de pontos, histórico de transações (ledger), indicações e status de verificação.\n\nOs dados são usados apenas para operar o app (mineração, missões, comissões, saques e o painel do dono para distribuição de recompensas). Não vendemos seus dados. Endereços de carteira e transações on-chain são inerentemente públicos na blockchain TON.\n\nVocê pode pedir a exclusão da conta pelo canal de Suporte.',
   connect_wallet: 'Conectar Carteira', disconnect_wallet: 'Desconectar', connected_via: 'Conectado via {app}', wallet_app: 'carteira',
-  send_verify_btn: 'Enviar Transferência de Verificação', send_verify_sent: 'Transferência enviada! Aguarde ±1 minuto e toque em "Verificar Verificação".', send_verify_failed: 'Transferência cancelada ou falhou. Você ainda pode enviar manualmente com os dados abaixo.',
-  connect_first: 'Conecte sua carteira primeiro, ou use os passos manuais abaixo.', tonconnect_unavailable: 'A conexão de carteira está indisponível agora — use a entrada manual de endereço abaixo.',
+  send_verify_btn: 'Pagar 0.05 GRAM', send_verify_sent: 'Pagamento enviado! Verificando sua conta…', send_verify_failed: 'Pagamento cancelado. Toque no botão para tentar de novo.',
+  connect_first: 'Conecte sua carteira primeiro.', tonconnect_unavailable: 'A conexão de carteira está indisponível agora — tente novamente mais tarde.',
+  wallet_locked_note: 'Carteira vinculada a esta conta:',
+  wallet_locked_toast: 'Esta conta está vinculada à carteira verificada — não pode ser alterada.',
+  reset_verification: 'Resetar verificação',
+  confirm_reset_verification: 'Resetar a verificação de {name}? O bloqueio da carteira será removido e ele precisará verificar de novo com uma nova carteira.',
+  reset_verification_done: 'Verificação resetada.',
+  ban_user: 'Banir',
+  unban_user: 'Desbanir',
+  banned_badge: 'Banido',
+  confirm_ban: 'Banir {name}? Ele será bloqueado do app imediatamente.',
+  confirm_unban: 'Desbanir {name}? Ele poderá usar o app de novo.',
+  ban_done: 'Usuário banido.',
+  unban_done: 'Usuário desbanido.',
+  banned_title: 'Conta banida',
+  banned_text: 'Sua conta foi banida pelo proprietário e não pode mais usar o ORBIT. Se achar que é um erro, contate o canal oficial do ORBIT.',
 },
 es: {
   tab_home: 'Inicio', tab_mining: 'Minería', tab_station: 'Estación', tab_market: 'Mercado', tab_friends: 'Amigos', tab_wallet: 'Billetera',
@@ -1487,28 +1628,42 @@ es: {
   commissions_empty: 'Sin comisiones aún. Una comisión del 5% llega automáticamente cada vez que tus amigos activos reclaman minería.', not_active_chip: 'Aún no activo',
   share_text: 'Ven a minar $ORB conmigo en ORBIT. ⛏️ Recibes al instante un bono de bienvenida de +100.', invite_copied: 'Enlace de invitación copiado.',
   wallet_title: 'Billetera TON', connected: 'Conectada', not_connected: 'No conectada', onchain_balance: 'Saldo on-chain de ORB', never_updated: 'nunca actualizado', updated_at: 'actualizado {time}',
-  wallet_address_label: 'Dirección de tu billetera TON', refresh_onchain: 'Actualizar Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain actualizado.',
+  refresh_onchain: 'Actualizar Saldo On-chain', refresh_onchain_toast: 'Saldo on-chain actualizado.',
   verify_title: 'Verificación de Billetera', verified_badge: 'Billetera Verificada', verify_once: 'Verificación única (anti-bot)',
-  verify_send_html: 'Envía <b>exactamente <span id="verifyAmount">0.05 GRAM</span></b> (la moneda TON) desde la billetera guardada arriba a la dirección de verificación del proyecto:',
-  verify_comment_label: 'con el comentario / memo exacto:', verify_wait: 'Tras enviar la transferencia, espera ±1 minuto y pulsa el botón de abajo.',
+  verify_send_html: 'Toca el botón de abajo para verificar: tu app de billetera se abrirá con un pago único de <b>0.05 GRAM</b> listo para confirmar. No necesitas escribir nada.',
+  verify_wait: 'Después de confirmar en tu billetera, lo comprobamos automáticamente, normalmente en menos de un minuto.',
   check_verification: 'Comprobar Verificación', simulate_verify: 'Simular Verificación (solo Demo)',
   verify_reward_note: 'Las recompensas reales de ORB (un jetton en TON) las enviará después el dueño a esta dirección de billetera al momento de la distribución. Los montos se deciden en la distribución: no se promete ninguna tasa de cambio.',
   withdraw_title: 'Retirar Saldo', withdraw_note_html: 'Retiro mínimo de <b id="minWdText">10,000 $ORB</b>. Los retiros se crean como solicitudes y el dueño los paga manualmente a tu billetera TON. También debes mantener $ORB on-chain igual al <b>25% del monto del retiro</b> en tu billetera. Aplica una <b>comisión del 5%</b>: recibes el 95%.',
   withdraw_placeholder: 'Cantidad, ej.: 10000', withdraw_btn: 'Retirar', history_title: 'Historial', no_withdrawals: 'Sin retiros aún.', paid_chip: 'Pagado', waiting_chip: 'En espera',
-  verified_on: 'Verificado el {date}', proof_tx: ' • Prueba de transferencia: {tx}', simulated_suffix: ' • (simulación demo)', wallet_saved: 'Dirección de billetera TON guardada.', wallet_removed: 'Dirección de billetera eliminada.',
+  verified_on: 'Verificado el {date}', proof_tx: ' • Prueba de transferencia: {tx}', simulated_suffix: ' • (simulación demo)', wallet_saved: 'Billetera conectada: ¡dirección guardada automáticamente!',
   checking_verify: 'Comprobando tu transferencia en la red TON…', verified_toast: '¡Billetera verificada! ¡Feliz minería!', verify_notfound: 'Transferencia de verificación aún no encontrada. Inténtalo de nuevo en un momento.',
   verify_sim_toast: 'Verificación simulada (modo demo). En modo real se requiere una transferencia de 0.05 GRAM.', withdraw_amount_first: 'Ingresa primero una cantidad de retiro.', withdraw_created: 'Solicitud de retiro de {amt} $ORB creada. En espera del pago del dueño.',
   streak_toast: 'Racha del día {day}: +{amt} $ORB.', tasks_rewards: 'Tareas y Recompensas', streak_word: 'Racha', day_word: 'día', claim_today: 'Reclamo de hoy', claimed_yes: 'sí ✓', not_yet: 'todavía no',
   level_league_title: 'Nivel y Liga', stats_title: 'Estadísticas', tools_owned: 'Herramientas', mining_crew: 'Equipo de Minería', tools_preview: 'Colección de Herramientas (vista previa)',
   tools_empty_inv: 'Sin herramientas aún. Abre una Caja de Herramientas en la pestaña Estación.', joined_label: 'Se unió el',
   ledger_mining: 'Reclamo de minería', ledger_streak: 'Recompensa de racha', ledger_mission: 'Misión', ledger_commission: 'Comisión de amigo', ledger_welcome: 'Bono de bienvenida', ledger_withdraw: 'Retiro', ledger_upgrade: 'Mejora de estación', ledger_crate: 'Caja de Herramientas',
-  help_t: 'Ayuda', help_b: 'Cómo jugar:\n1) Guarda la dirección de tu billetera TON en la pestaña Billetera.\n2) Verifica tu billetera (envía 0.05 GRAM con tu código único como comentario), solo una vez.\n3) Empieza a minar desde Inicio; los resultados llenan el almacenamiento y se reclaman cuando quieras.\n4) Junta puntos con la racha diaria, misiones, comisiones de amigos y abre Cajas de Herramientas para boosts permanentes.\n5) Retira desde 10,000 $ORB: el dueño paga manualmente a tu billetera.\n\nLa minería se pausa cuando el almacenamiento se llena; reclama primero para continuar. Los niveles y ligas se basan en tu saldo on-chain de ORB. También debes mantener $ORB on-chain igual al 25% del monto del retiro en tu billetera. Aplica una comisión del 5%: recibes el 95%.',
+  help_t: 'Ayuda', help_b: 'Cómo jugar:\n1) Conecta tu billetera TON en la pestaña Billetera (la dirección se guarda automáticamente).\n2) Verifica tu billetera: conéctala y toca "Pagar 0.05 GRAM" en la pestaña Cartera, solo una vez.\n3) Empieza a minar desde Inicio; los resultados llenan el almacenamiento y se reclaman cuando quieras.\n4) Junta puntos con la racha diaria, misiones, comisiones de amigos y abre Cajas de Herramientas para boosts permanentes.\n5) Retira desde 10,000 $ORB: el dueño paga manualmente a tu billetera.\n\nLa minería se pausa cuando el almacenamiento se llena; reclama primero para continuar. Los niveles y ligas se basan en tu saldo on-chain de ORB. También debes mantener $ORB on-chain igual al 25% del monto del retiro en tu billetera. Aplica una comisión del 5%: recibes el 95%.',
   support_t: 'Soporte', support_b: '¿Necesitas ayuda o encontraste un problema?\n\nContacta al dueño del proyecto por los canales oficiales de ORBIT (canal de Telegram / cuenta X @woipokee1). Incluye tu ID de Telegram (está en el Perfil) y describe el problema, por ejemplo una verificación no detectada o un retiro sin pagar.\n\nNota: el equipo nunca pedirá tu frase semilla / contraseña de billetera. Nunca la compartas con nadie.',
   terms_t: 'Términos y Condiciones', terms_b: '1. Los puntos en la app ORBIT son puntos de juego (saldo de la app), no tokens cripto ni un instrumento de pago.\n2. Las recompensas on-chain en tokens ORB las distribuye el dueño a su criterio; montos y tiempos se deciden en la distribución, sin valor de cambio prometido.\n3. Los retiros de puntos se crean como solicitudes y el dueño los paga manualmente a la dirección de billetera guardada; asegúrate de que la dirección sea correcta: una dirección errónea es responsabilidad del usuario.\n4. Está prohibido usar bots, varias cuentas para abusar de referidos/comisiones u otros engaños. Las infracciones pueden resultar en la cancelación del saldo y la cuenta.\n5. La verificación de billetera usa una transferencia no reembolsable de 0.05 GRAM; es la prueba de propiedad de la billetera.\n6. El servicio se ofrece tal cual y puede cambiar en cualquier momento. También debes mantener $ORB on-chain igual al 25% del monto del retiro en tu billetera. Aplica una comisión del 5%: recibes el 95%.',
   privacy_t: 'Política de Privacidad', privacy_b: 'Datos que guarda la app:\n• Identidad básica de Telegram (ID, nombre de usuario, nombre) de la Telegram Mini App.\n• La dirección de billetera TON que guardas.\n• Actividad en la app: saldo de puntos, historial de transacciones (registro), referidos y estado de verificación.\n\nLos datos se usan solo para operar la app (minería, misiones, comisiones, retiros y el panel del dueño para distribuir recompensas). No vendemos tus datos. Las direcciones de billetera y las transacciones on-chain son inherentemente públicas en la blockchain TON.\n\nPuedes pedir la eliminación de tu cuenta por el canal de Soporte.',
   connect_wallet: 'Conectar Billetera', disconnect_wallet: 'Desconectar', connected_via: 'Conectado vía {app}', wallet_app: 'billetera',
-  send_verify_btn: 'Enviar Transferencia de Verificación', send_verify_sent: 'Transferencia enviada. Espera ±1 minuto y toca "Comprobar Verificación".', send_verify_failed: 'Transferencia cancelada o fallida. Aún puedes enviarla manualmente con los datos de abajo.',
-  connect_first: 'Conecta primero tu billetera, o usa los pasos manuales de abajo.', tonconnect_unavailable: 'La conexión de billetera no está disponible ahora: usa la entrada manual de dirección abajo.',
+  send_verify_btn: 'Pagar 0.05 GRAM', send_verify_sent: '¡Pago enviado! Comprobando tu verificación…', send_verify_failed: 'Pago cancelado. Toca el botón para intentarlo de nuevo.',
+  connect_first: 'Conecta primero tu billetera.', tonconnect_unavailable: 'La conexión de billetera no está disponible ahora: inténtalo más tarde.',
+  wallet_locked_note: 'Billetera vinculada a esta cuenta:',
+  wallet_locked_toast: 'Esta cuenta está vinculada a su billetera verificada: no se puede cambiar.',
+  reset_verification: 'Restablecer verificación',
+  confirm_reset_verification: '¿Restablecer la verificación de {name}? Se quitará el bloqueo de billetera y deberá verificarse de nuevo con una billetera nueva.',
+  reset_verification_done: 'Verificación restablecida.',
+  ban_user: 'Banear',
+  unban_user: 'Desbanear',
+  banned_badge: 'Baneado',
+  confirm_ban: '¿Banear a {name}? Quedará bloqueado de la app de inmediato.',
+  confirm_unban: '¿Desbanear a {name}? Podrá usar la app otra vez.',
+  ban_done: 'Usuario baneado.',
+  unban_done: 'Usuario desbaneado.',
+  banned_title: 'Cuenta baneada',
+  banned_text: 'Tu cuenta ha sido baneada por el propietario y ya no puede usar ORBIT. Si crees que es un error, contacta el canal oficial de ORBIT.',
 },
 de: {
   tab_home: 'Start', tab_mining: 'Mining', tab_station: 'Station', tab_market: 'Markt', tab_friends: 'Freunde', tab_wallet: 'Wallet',
@@ -1567,28 +1722,42 @@ de: {
   commissions_empty: 'Noch keine Provisionen. Eine Provision von 5% kommt automatisch, wann immer deine aktiven Freunde Mining abholen.', not_active_chip: 'Noch nicht aktiv',
   share_text: 'Mine $ORB mit mir auf ORBIT! ⛏️ Du bekommst sofort einen Willkommensbonus von +100.', invite_copied: 'Einladungslink kopiert!',
   wallet_title: 'TON Wallet', connected: 'Verbunden', not_connected: 'Nicht verbunden', onchain_balance: 'On-Chain-ORB-Guthaben', never_updated: 'nie aktualisiert', updated_at: 'aktualisiert {time}',
-  wallet_address_label: 'Deine TON-Wallet-Adresse', refresh_onchain: 'On-Chain-Guthaben aktualisieren', refresh_onchain_toast: 'On-Chain-Guthaben aktualisiert.',
+  refresh_onchain: 'On-Chain-Guthaben aktualisieren', refresh_onchain_toast: 'On-Chain-Guthaben aktualisiert.',
   verify_title: 'Wallet-Verifizierung', verified_badge: 'Wallet verifiziert', verify_once: 'Einmalige Verifizierung (Anti-Bot)',
-  verify_send_html: 'Sende <b>genau <span id="verifyAmount">0.05 GRAM</span></b> (die TON-Münze) von der oben gespeicherten Wallet an die Verifizierungsadresse des Projekts:',
-  verify_comment_label: 'mit dem exakten Kommentar / Memo:', verify_wait: 'Warte nach dem Senden der Überweisung ±1 Minute und drücke dann den Button unten.',
+  verify_send_html: 'Tippe unten auf den Button, um dich zu verifizieren: Deine Wallet-App öffnet sich mit einer einmaligen Zahlung von <b>0.05 GRAM</b> zur Bestätigung. Du musst nichts eingeben.',
+  verify_wait: 'Nach der Bestätigung in deiner Wallet prüfen wir automatisch — meist in unter einer Minute.',
   check_verification: 'Verifizierung prüfen', simulate_verify: 'Verifizierung simulieren (nur Demo)',
   verify_reward_note: 'Echte ORB-Belohnungen (ein Jetton auf TON) sendet der Besitzer später bei der Verteilung an diese Wallet-Adresse. Die Höhe wird bei der Verteilung festgelegt — kein Wechselkurs wird versprochen.',
   withdraw_title: 'Guthaben auszahlen', withdraw_note_html: 'Mindestauszahlung <b id="minWdText">10,000 $ORB</b>. Auszahlungen werden als Anfragen erstellt und vom Besitzer manuell an deine TON-Wallet gezahlt. Du musst außerdem On-Chain-$ORB in Höhe von <b>25% des Auszahlungsbetrags</b> in deiner Wallet halten. Es gilt eine <b>Gebühr von 5%</b> — du erhältst 95%.',
   withdraw_placeholder: 'Betrag, z. B. 10000', withdraw_btn: 'Auszahlen', history_title: 'Verlauf', no_withdrawals: 'Noch keine Auszahlungen.', paid_chip: 'Bezahlt', waiting_chip: 'Wartend',
-  verified_on: 'Verifiziert am {date}', proof_tx: ' • Überweisungsnachweis: {tx}', simulated_suffix: ' • (Demo-Simulation)', wallet_saved: 'TON-Wallet-Adresse gespeichert!', wallet_removed: 'Wallet-Adresse entfernt.',
+  verified_on: 'Verifiziert am {date}', proof_tx: ' • Überweisungsnachweis: {tx}', simulated_suffix: ' • (Demo-Simulation)', wallet_saved: 'Wallet verbunden — Adresse automatisch gespeichert!',
   checking_verify: 'Prüfe deine Überweisung im TON-Netzwerk…', verified_toast: 'Wallet verifiziert! Viel Spaß beim Mining!', verify_notfound: 'Verifizierungsüberweisung noch nicht gefunden. Versuche es gleich noch einmal.',
   verify_sim_toast: 'Verifizierung simuliert (Demo-Modus). Im echten Modus ist eine Überweisung von 0.05 GRAM nötig.', withdraw_amount_first: 'Gib zuerst einen Auszahlungsbetrag ein.', withdraw_created: 'Auszahlungsanfrage über {amt} $ORB erstellt! Wartet auf Zahlung des Besitzers.',
   streak_toast: 'Streak Tag {day}: +{amt} $ORB!', tasks_rewards: 'Aufgaben & Belohnungen', streak_word: 'Streak', day_word: 'Tag', claim_today: 'Heute abgeholt', claimed_yes: 'ja ✓', not_yet: 'noch nicht',
   level_league_title: 'Level & Liga', stats_title: 'Statistiken', tools_owned: 'Werkzeuge im Besitz', mining_crew: 'Mining-Crew', tools_preview: 'Werkzeug-Sammlung (Vorschau)',
   tools_empty_inv: 'Noch keine Werkzeuge. Öffne eine Werkzeugkiste im Station-Tab!', joined_label: 'Beigetreten am',
   ledger_mining: 'Mining-Abholung', ledger_streak: 'Streak-Belohnung', ledger_mission: 'Mission', ledger_commission: 'Freundesprovision', ledger_welcome: 'Willkommensbonus', ledger_withdraw: 'Auszahlung', ledger_upgrade: 'Stations-Upgrade', ledger_crate: 'Werkzeugkiste',
-  help_t: 'Hilfe', help_b: 'So spielst du:\n1) Speichere deine TON-Wallet-Adresse im Wallet-Tab.\n2) Verifiziere deine Wallet (sende 0.05 GRAM mit deinem einzigartigen Code als Kommentar) — nur einmal.\n3) Starte das Mining auf der Startseite; Ergebnisse füllen das Lager und können jederzeit abgeholt werden.\n4) Sammle Punkte aus dem täglichen Streak, Missionen, Freundesprovisionen und öffne Werkzeugkisten für permanente Boosts.\n5) Zahle ab 10,000 $ORB aus — der Besitzer zahlt manuell an deine Wallet.\n\nMining pausiert, wenn das Lager voll ist; hole zuerst ab, um fortzufahren. Level & Ligen basieren auf deinem On-Chain-ORB-Guthaben. Du musst außerdem On-Chain-$ORB in Höhe von 25% des Auszahlungsbetrags in deiner Wallet halten. Es gilt eine Gebühr von 5% — du erhältst 95%.',
+  help_t: 'Hilfe', help_b: 'So spielst du:\n1) Verbinde deine TON-Wallet im Wallet-Tab (Adresse wird automatisch gespeichert).\n2) Verifiziere deine Wallet: verbinde sie und tippe im Wallet-Tab auf „0.05 GRAM zahlen“ — nur einmal.\n3) Starte das Mining auf der Startseite; Ergebnisse füllen das Lager und können jederzeit abgeholt werden.\n4) Sammle Punkte aus dem täglichen Streak, Missionen, Freundesprovisionen und öffne Werkzeugkisten für permanente Boosts.\n5) Zahle ab 10,000 $ORB aus — der Besitzer zahlt manuell an deine Wallet.\n\nMining pausiert, wenn das Lager voll ist; hole zuerst ab, um fortzufahren. Level & Ligen basieren auf deinem On-Chain-ORB-Guthaben. Du musst außerdem On-Chain-$ORB in Höhe von 25% des Auszahlungsbetrags in deiner Wallet halten. Es gilt eine Gebühr von 5% — du erhältst 95%.',
   support_t: 'Support', support_b: 'Brauchst du Hilfe oder hast du ein Problem gefunden?\n\nKontaktiere den Projektbesitzer über die offiziellen ORBIT-Kanäle (Telegram-Kanal / X-Account @woipokee1). Gib deine Telegram-ID an (steht im Profil) und beschreibe das Problem — zum Beispiel eine nicht erkannte Verifizierung oder eine unbezahlte Auszahlung.\n\nHinweis: Das Team wird dich niemals nach deiner Seed-Phrase / deinem Wallet-Passwort fragen. Teile sie mit niemandem.',
   terms_t: 'AGB', terms_b: '1. Punkte in der ORBIT-App sind Spielpunkte (App-Guthaben), keine Krypto-Token und kein Zahlungsmittel.\n2. On-Chain-ORB-Token-Belohnungen werden vom Besitzer nach eigenem Ermessen verteilt; Höhe und Zeitpunkt werden bei der Verteilung festgelegt, ohne versprochenen Tauschwert.\n3. Punkte-Auszahlungen werden als Anfragen erstellt und vom Besitzer manuell an die gespeicherte Wallet-Adresse gezahlt; stelle sicher, dass die Adresse korrekt ist — eine falsche Adresse liegt in der Verantwortung des Nutzers.\n4. Bots, mehrere Accounts zum Missbrauch von Empfehlungen/Provisionen oder andere Betrügereien sind verboten. Verstöße können zur Annullierung von Guthaben und Account führen.\n5. Die Wallet-Verifizierung nutzt eine nicht erstattungsfähige Überweisung von 0.05 GRAM; sie ist der Nachweis des Wallet-Besitzes.\n6. Der Dienst wird bereitgestellt, wie er ist, und kann sich jederzeit ändern. Du musst außerdem On-Chain-$ORB in Höhe von 25% des Auszahlungsbetrags in deiner Wallet halten. Es gilt eine Gebühr von 5% — du erhältst 95%.',
   privacy_t: 'Datenschutz', privacy_b: 'Daten, die die App speichert:\n• Grundlegende Telegram-Identität (ID, Benutzername, Name) aus der Telegram Mini App.\n• Die TON-Wallet-Adresse, die du speicherst.\n• In-App-Aktivität: Punkte-Guthaben, Transaktionsverlauf (Ledger), Empfehlungen und Verifizierungsstatus.\n\nDie Daten werden nur zum Betrieb der App verwendet (Mining, Missionen, Provisionen, Auszahlungen und das Besitzer-Panel zur Belohnungsverteilung). Wir verkaufen deine Daten nicht. Wallet-Adressen und On-Chain-Transaktionen sind auf der TON-Blockchain von Natur aus öffentlich.\n\nDu kannst die Löschung deines Accounts über den Support-Kanal anfordern.',
   connect_wallet: 'Wallet verbinden', disconnect_wallet: 'Trennen', connected_via: 'Verbunden über {app}', wallet_app: 'Wallet',
-  send_verify_btn: 'Verifizierungsüberweisung senden', send_verify_sent: 'Überweisung gesendet! Warte ±1 Minute und tippe dann auf „Verifizierung prüfen“.', send_verify_failed: 'Überweisung abgebrochen oder fehlgeschlagen. Du kannst sie weiterhin manuell mit den Daten unten senden.',
-  connect_first: 'Verbinde zuerst deine Wallet oder nutze die manuellen Schritte unten.', tonconnect_unavailable: 'Wallet-Verbindung ist gerade nicht verfügbar — nutze bitte die manuelle Adresseingabe unten.',
+  send_verify_btn: '0.05 GRAM zahlen', send_verify_sent: 'Zahlung gesendet! Verifizierung wird geprüft…', send_verify_failed: 'Zahlung abgebrochen. Tippe auf den Button, um es erneut zu versuchen.',
+  connect_first: 'Verbinde zuerst deine Wallet.', tonconnect_unavailable: 'Wallet-Verbindung ist gerade nicht verfügbar — bitte später erneut versuchen.',
+  wallet_locked_note: 'Wallet an dieses Konto gebunden:',
+  wallet_locked_toast: 'Dieses Konto ist an seine verifizierte Wallet gebunden — Änderung nicht möglich.',
+  reset_verification: 'Verifizierung zurücksetzen',
+  confirm_reset_verification: 'Verifizierung für {name} zurücksetzen? Die Wallet-Bindung wird entfernt und eine neue Verifizierung ist nötig.',
+  reset_verification_done: 'Verifizierung zurückgesetzt.',
+  ban_user: 'Bannen',
+  unban_user: 'Entbannen',
+  banned_badge: 'Gebannt',
+  confirm_ban: '{name} bannen? Der Zugang zur App wird sofort gesperrt.',
+  confirm_unban: '{name} entbannen? Die App kann wieder genutzt werden.',
+  ban_done: 'Nutzer gebannt.',
+  unban_done: 'Nutzer entbannt.',
+  banned_title: 'Konto gebannt',
+  banned_text: 'Dein Konto wurde vom Eigentümer gebannt und kann ORBIT nicht mehr nutzen. Bei einem Irrtum kontaktiere den offiziellen ORBIT-Kanal.',
 },
 fr: {
   tab_home: 'Accueil', tab_mining: 'Minage', tab_station: 'Station', tab_market: 'Marché', tab_friends: 'Amis', tab_wallet: 'Portefeuille',
@@ -1647,28 +1816,42 @@ fr: {
   commissions_empty: 'Aucune commission pour le moment. Une commission de 5% arrive automatiquement chaque fois que vos amis actifs récoltent leur minage.', not_active_chip: 'Pas encore actif',
   share_text: 'Viens miner du $ORB avec moi sur ORBIT ! ⛏️ Tu reçois instantanément un bonus de bienvenue de +100.', invite_copied: 'Lien d’invitation copié !',
   wallet_title: 'Portefeuille TON', connected: 'Connecté', not_connected: 'Non connecté', onchain_balance: 'Solde on-chain de ORB', never_updated: 'jamais mis à jour', updated_at: 'mis à jour {time}',
-  wallet_address_label: 'Adresse de votre portefeuille TON', refresh_onchain: 'Actualiser le Solde On-chain', refresh_onchain_toast: 'Solde on-chain mis à jour.',
+  refresh_onchain: 'Actualiser le Solde On-chain', refresh_onchain_toast: 'Solde on-chain mis à jour.',
   verify_title: 'Vérification du Portefeuille', verified_badge: 'Portefeuille Vérifié', verify_once: 'Vérification unique (anti-bot)',
-  verify_send_html: 'Envoyez <b>exactement <span id="verifyAmount">0.05 GRAM</span></b> (la monnaie TON) depuis le portefeuille enregistré ci-dessus vers l’adresse de vérification du projet :',
-  verify_comment_label: 'avec le commentaire / mémo exact :', verify_wait: 'Après l’envoi du transfert, attendez ±1 minute puis appuyez sur le bouton ci-dessous.',
+  verify_send_html: 'Appuyez sur le bouton ci-dessous pour vérifier : votre application de portefeuille s’ouvrira avec un paiement unique de <b>0.05 GRAM</b> prêt à confirmer. Rien à saisir.',
+  verify_wait: 'Après confirmation dans votre portefeuille, nous vérifions automatiquement — généralement en moins d’une minute.',
   check_verification: 'Vérifier la Vérification', simulate_verify: 'Simuler la Vérification (Démo uniquement)',
   verify_reward_note: 'Les vraies récompenses ORB (un jetton sur TON) seront envoyées plus tard par le propriétaire à cette adresse de portefeuille au moment de la distribution. Les montants sont décidés à la distribution — aucun taux de change n’est promis.',
   withdraw_title: 'Retirer le Solde', withdraw_note_html: 'Retrait minimum de <b id="minWdText">10,000 $ORB</b>. Les retraits sont créés comme demandes et payés manuellement par le propriétaire vers votre portefeuille TON. Vous devez aussi détenir des $ORB on-chain égaux à <b>25 % du montant du retrait</b> dans votre portefeuille. Des <b>frais de 5 %</b> s’appliquent — vous recevez 95 %.',
   withdraw_placeholder: 'Montant, ex. : 10000', withdraw_btn: 'Retirer', history_title: 'Historique', no_withdrawals: 'Aucun retrait pour le moment.', paid_chip: 'Payé', waiting_chip: 'En attente',
-  verified_on: 'Vérifié le {date}', proof_tx: ' • Preuve de transfert : {tx}', simulated_suffix: ' • (simulation démo)', wallet_saved: 'Adresse de portefeuille TON enregistrée !', wallet_removed: 'Adresse de portefeuille supprimée.',
+  verified_on: 'Vérifié le {date}', proof_tx: ' • Preuve de transfert : {tx}', simulated_suffix: ' • (simulation démo)', wallet_saved: 'Portefeuille connecté — adresse enregistrée automatiquement !',
   checking_verify: 'Vérification de votre transfert sur le réseau TON…', verified_toast: 'Portefeuille vérifié ! Bon minage !', verify_notfound: 'Transfert de vérification introuvable pour le moment. Réessayez dans un instant.',
   verify_sim_toast: 'Vérification simulée (mode démo). En mode réel, un transfert de 0.05 GRAM est requis.', withdraw_amount_first: 'Saisissez d’abord un montant de retrait.', withdraw_created: 'Demande de retrait de {amt} $ORB créée ! En attente du paiement du propriétaire.',
   streak_toast: 'Série du jour {day} : +{amt} $ORB !', tasks_rewards: 'Tâches et Récompenses', streak_word: 'Série', day_word: 'jour', claim_today: 'Réclame du jour', claimed_yes: 'oui ✓', not_yet: 'pas encore',
   level_league_title: 'Niveau et Ligue', stats_title: 'Statistiques', tools_owned: 'Outils Possédés', mining_crew: 'Équipe de Minage', tools_preview: 'Collection d’Outils (aperçu)',
   tools_empty_inv: 'Aucun outil pour le moment. Ouvrez une Caisse d’Outils dans l’onglet Station !', joined_label: 'Inscrit le',
   ledger_mining: 'Récolte de minage', ledger_streak: 'Récompense de série', ledger_mission: 'Mission', ledger_commission: 'Commission d’ami', ledger_welcome: 'Bonus de bienvenue', ledger_withdraw: 'Retrait', ledger_upgrade: 'Amélioration de station', ledger_crate: 'Caisse d’Outils',
-  help_t: 'Aide', help_b: 'Comment jouer :\n1) Enregistrez l’adresse de votre portefeuille TON dans l’onglet Portefeuille.\n2) Vérifiez votre portefeuille (envoyez 0.05 GRAM avec votre code unique en commentaire) — une seule fois.\n3) Commencez à miner depuis l’Accueil ; les résultats remplissent le stockage et se réclament à tout moment.\n4) Cumulez des points avec la série quotidienne, les missions, les commissions d’amis et ouvrez des Caisses d’Outils pour des boosts permanents.\n5) Retirez à partir de 10,000 $ORB — le propriétaire paie manuellement vers votre portefeuille.\n\nLe minage se met en pause quand le stockage est plein ; réclamez d’abord pour continuer. Les niveaux et ligues sont basés sur votre solde on-chain de ORB. Vous devez aussi détenir des $ORB on-chain égaux à 25 % du montant du retrait dans votre portefeuille. Des frais de 5 % s’appliquent — vous recevez 95 %.',
+  help_t: 'Aide', help_b: 'Comment jouer :\n1) Connectez votre portefeuille TON dans l’onglet Portefeuille (adresse enregistrée automatiquement).\n2) Vérifiez votre portefeuille : connectez-le et appuyez sur « Payer 0.05 GRAM » dans l’onglet Portefeuille — une seule fois.\n3) Commencez à miner depuis l’Accueil ; les résultats remplissent le stockage et se réclament à tout moment.\n4) Cumulez des points avec la série quotidienne, les missions, les commissions d’amis et ouvrez des Caisses d’Outils pour des boosts permanents.\n5) Retirez à partir de 10,000 $ORB — le propriétaire paie manuellement vers votre portefeuille.\n\nLe minage se met en pause quand le stockage est plein ; réclamez d’abord pour continuer. Les niveaux et ligues sont basés sur votre solde on-chain de ORB. Vous devez aussi détenir des $ORB on-chain égaux à 25 % du montant du retrait dans votre portefeuille. Des frais de 5 % s’appliquent — vous recevez 95 %.',
   support_t: 'Assistance', support_b: 'Besoin d’aide ou vous avez trouvé un problème ?\n\nContactez le propriétaire du projet via les canaux officiels ORBIT (canal Telegram / compte X @woipokee1). Indiquez votre ID Telegram (visible dans le Profil) et décrivez le problème — par exemple une vérification non détectée ou un retrait impayé.\n\nRemarque : l’équipe ne vous demandera jamais votre phrase de récupération / mot de passe de portefeuille. Ne les partagez jamais avec personne.',
   terms_t: 'Conditions Générales', terms_b: '1. Les points dans l’app ORBIT sont des points de jeu (solde de l’app), pas des tokens crypto ni un moyen de paiement.\n2. Les récompenses on-chain en tokens ORB sont distribuées par le propriétaire à sa discrétion ; montants et délais sont décidés à la distribution, sans valeur d’échange promise.\n3. Les retraits de points sont créés comme demandes et payés manuellement par le propriétaire à l’adresse de portefeuille enregistrée ; vérifiez que l’adresse est correcte — une adresse erronée relève de la responsabilité de l’utilisateur.\n4. L’usage de bots, de comptes multiples pour abuser des parrainages/commissions ou d’autres triches est interdit. Les violations peuvent entraîner l’annulation du solde et du compte.\n5. La vérification du portefeuille utilise un transfert non remboursable de 0.05 GRAM ; c’est la preuve de propriété du portefeuille.\n6. Le service est fourni tel quel et peut changer à tout moment. Vous devez aussi détenir des $ORB on-chain égaux à 25 % du montant du retrait dans votre portefeuille. Des frais de 5 % s’appliquent — vous recevez 95 %.',
   privacy_t: 'Politique de Confidentialité', privacy_b: 'Données stockées par l’app :\n• Identité Telegram de base (ID, nom d’utilisateur, nom) de la Telegram Mini App.\n• L’adresse de portefeuille TON que vous enregistrez.\n• Activité dans l’app : solde de points, historique des transactions (registre), parrainages et statut de vérification.\n\nLes données servent uniquement à faire fonctionner l’app (minage, missions, commissions, retraits et panneau du propriétaire pour la distribution des récompenses). Nous ne vendons pas vos données. Les adresses de portefeuille et les transactions on-chain sont par nature publiques sur la blockchain TON.\n\nVous pouvez demander la suppression de votre compte via le canal d’Assistance.',
   connect_wallet: 'Connecter le Portefeuille', disconnect_wallet: 'Déconnecter', connected_via: 'Connecté via {app}', wallet_app: 'portefeuille',
-  send_verify_btn: 'Envoyer le Transfert de Vérification', send_verify_sent: 'Transfert envoyé ! Attendez ±1 minute, puis touchez « Vérifier la Vérification ».', send_verify_failed: 'Transfert annulé ou échoué. Vous pouvez toujours l’envoyer manuellement avec les infos ci-dessous.',
-  connect_first: 'Connectez d’abord votre portefeuille, ou utilisez les étapes manuelles ci-dessous.', tonconnect_unavailable: 'La connexion de portefeuille est indisponible pour le moment — utilisez la saisie manuelle d’adresse ci-dessous.',
+  send_verify_btn: 'Payer 0.05 GRAM', send_verify_sent: 'Paiement envoyé ! Vérification en cours…', send_verify_failed: 'Paiement annulé. Appuyez sur le bouton pour réessayer.',
+  connect_first: 'Connectez d’abord votre portefeuille.', tonconnect_unavailable: 'La connexion de portefeuille est indisponible pour le moment — réessayez plus tard.',
+  wallet_locked_note: 'Portefeuille lié à ce compte :',
+  wallet_locked_toast: 'Ce compte est lié à son portefeuille vérifié — impossible de le changer.',
+  reset_verification: 'Réinitialiser la vérification',
+  confirm_reset_verification: 'Réinitialiser la vérification de {name} ? Le verrouillage du portefeuille sera retiré et une nouvelle vérification sera requise.',
+  reset_verification_done: 'Vérification réinitialisée.',
+  ban_user: 'Bannir',
+  unban_user: 'Débannir',
+  banned_badge: 'Banni',
+  confirm_ban: 'Bannir {name} ? L’accès à l’app sera bloqué immédiatement.',
+  confirm_unban: 'Débannir {name} ? Il pourra réutiliser l’app.',
+  ban_done: 'Utilisateur banni.',
+  unban_done: 'Utilisateur débanni.',
+  banned_title: 'Compte banni',
+  banned_text: 'Votre compte a été banni par le propriétaire et ne peut plus utiliser ORBIT. En cas d’erreur, contactez le canal officiel ORBIT.',
 },
 };
 let lang = 'en';
@@ -1873,13 +2056,17 @@ function coinBurst() {
 }
 
 /* ------------------------------- API server ------------------------------- */
+function showBanned() {
+  const b = $('bannedScreen'); if (b) b.hidden = false;
+  const l = $('loading'); if (l) { l.dataset.done = '1'; l.hidden = true; }
+}
 async function api(path, opts) {
   opts = opts || {};
   const headers = { 'Content-Type': 'application/json' };
   if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
   const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { const err = new Error(j.error || ('HTTP ' + r.status)); err.state = j.state; err.payload = j; throw err; }
+  if (!r.ok) { if (j.banned) showBanned(); const err = new Error(j.error || ('HTTP ' + r.status)); err.state = j.state; err.payload = j; throw err; }
   return j;
 }
 
@@ -1967,7 +2154,7 @@ const Local = {
       storageFull: storage >= cap, miningStatus: !u.miningStartedAt ? 'belum' : (storage >= cap ? 'penuh' : 'aktif'),
       wallet: { address: u.tonAddress || '', connected: !!u.tonAddress, gomining: r4(u.onchain.gomining || 0), gram: u.onchain.gram, fetchedAt: u.onchain.fetchedAt || 0 },
       verified: !!u.verified, verifiedAt: u.verifiedAt, verifyTx: u.verifyTx,
-      verifyWallet: CFG.VERIFY_WALLET, verifyAmountLabel: fmt(0.05) + ' GRAM', verifyComment: 'GM-' + u.id,
+      verifyWallet: null, verifyAmountLabel: fmt(0.05) + ' GRAM', verifyComment: null,
       streak: { day: u.streakDay, nextDay: sn.nextDay, claimedToday: sn.claimedToday, claimedUpTo: sn.claimedToday ? u.streakDay : (sn.nextDay > 1 ? sn.nextDay - 1 : 0), currentDay: sn.claimedToday ? u.streakDay : sn.nextDay, nextReward: sn.claimedToday ? 0 : r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * mult), rewards: CFG.STREAK_REWARDS, milestones: CFG.STREAK_MILESTONES },
       tasks, claimableCount: claimable,
       upgrades: Object.fromEntries(Object.entries(CFG.UPGRADES).map(([k, d]) => [k, { type: k, name: d.name, level: u.upgrades[k], max: d.max, nextCost: u.upgrades[k] >= d.max ? null : 500 * (u.upgrades[k] + 1) }])),
@@ -1984,7 +2171,7 @@ const Local = {
   act(action, payload) {
     const u = this.db.user, now = Date.now(), r4 = this.r4.bind(this);
     if (action === 'start') {
-      if (!u.verified) throw new Error('Akun belum terverifikasi. Simpan wallet TON lalu selesaikan verifikasi dulu ya.');
+      if (!u.verified) throw new Error('Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya.');
       if (u.miningStartedAt) throw new Error('Mining sudah berjalan.');
       u.miningStartedAt = now;
     } else if (action === 'claim') {
@@ -2013,10 +2200,12 @@ const Local = {
       this.ledger('misi', reward, 'Misi: ' + m.title);
       this.save(); return { reward, state: this.state() };
     } else if (action === 'wallet') {
-      u.tonAddress = (payload && payload.address || '').trim();
+      const newAddr = (payload && payload.address || '').trim();
+      if (u.verified && u.tonAddress && newAddr !== u.tonAddress) throw new Error('Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.');
+      u.tonAddress = newAddr;
       u.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
     } else if (action === 'verifySimulate') {
-      if (!u.tonAddress) throw new Error('Simpan alamat wallet TON kamu dulu sebelum verifikasi.');
+      if (!u.tonAddress) throw new Error('Hubungkan wallet TON kamu dulu sebelum verifikasi.');
       u.verified = true; u.verifyTx = 'demo-simulasi'; u.verifiedAt = now;
       if (!(u.onchain.gomining > 0)) u.onchain.gomining = 2500; // demo saja: contoh hold on-chain
     } else if (action === 'verifyCheck') {
@@ -2024,7 +2213,7 @@ const Local = {
     } else if (action === 'withdraw') {
       const amount = r4(Number(payload && payload.amount));
       if (!u.verified) throw new Error('Akun belum terverifikasi.');
-      if (!u.tonAddress) throw new Error('Simpan alamat wallet TON dulu.');
+      if (!u.tonAddress) throw new Error('Hubungkan wallet TON dulu.');
       if (!isFinite(amount) || amount <= 0) throw new Error('Jumlah penarikan tidak valid.');
       if (amount < CFG.MIN_WITHDRAW) throw new Error('Minimal penarikan ' + CFG.MIN_WITHDRAW + ' $ORB.');
       if (amount > u.balance) throw new Error('Saldo tidak cukup.');
@@ -2557,22 +2746,21 @@ function renderFriends() {
 function renderDompet() {
   const s = STATE; if (!s) return;
   const w = s.wallet;
-  $('walletStatusDot').className = 'statusDot' + (w.connected ? '' : ' off');
-  $('walletStatusText').textContent = w.connected ? t('connected') : t('not_connected');
+  const isConn = (typeof tcWallet !== 'undefined' && !!tcWallet) || (s.demoMode && w.connected);
+  $('walletStatusDot').className = 'statusDot' + (isConn ? '' : ' off');
+  $('walletStatusText').textContent = isConn ? t('connected') : t('not_connected');
   $('ocGomi').textContent = w.connected ? fmt(w.gomining) : '—';
   $('ocGram').textContent = w.connected && w.gram != null ? fmt(w.gram) : '—';
   $('ocUpdated').textContent = w.fetchedAt ? t('updated_at', { time: new Date(w.fetchedAt).toLocaleTimeString(LOCALES[lang]) }) : t('never_updated');
-  if (document.activeElement !== $('walletInput')) $('walletInput').value = w.address || '';
-  $('setWalletVal').textContent = w.connected ? t('connected') : t('not_connected');
+  $('setWalletVal').textContent = isConn ? t('connected') : t('not_connected');
   $('verifiedBox').hidden = !s.verified;
-  $('verifySteps').hidden = s.verified || !w.connected;
+  $('verifySteps').hidden = s.verified;
   if (s.verified) {
     $('verifyRecord').textContent = t('verified_on', { date: s.verifiedAt ? new Date(s.verifiedAt).toLocaleString(LOCALES[lang]) : '-' }) + (s.verifyTx && s.verifyTx !== 'demo-simulasi' ? t('proof_tx', { tx: s.verifyTx }) : '') + (s.verifyTx === 'demo-simulasi' ? t('simulated_suffix') : '');
   }
-  $('verifyWalletInput').value = s.verifyWallet;
-  $('verifyCommentInput').value = s.verifyComment;
-  $('verifyAmount').textContent = s.verifyAmountLabel;
+  $('walletLockedNote').textContent = s.verified ? ('🔒 ' + t('wallet_locked_note') + ' ' + truncAddr(w.address)) : '';
   $('verifySimBtn').hidden = !(s.demoMode && !s.verified && w.connected);
+  $('verifySendBtn').hidden = !!s.demoMode;
   $('minWdText').textContent = fmt(s.minWithdraw) + ' $ORB';
   renderWdRules();
   renderPayouts();
@@ -2791,13 +2979,44 @@ async function renderOwner() {
       const nt = document.createElement('div'); nt.className = 'nt';
       nt.textContent = (u.firstName || u.username || '—') + (u.username ? ' @' + u.username : '');
       const dt = document.createElement('div'); dt.className = 'dt';
-      dt.textContent = 'ID ' + u.id + ' • ' + t('joined_label') + ' ' + fmtD(u.joinedAt) + (u.verified ? ' • ' + t('verified_badge') : '') + ' • Ref ' + (u.referrals || 0);
+      dt.textContent = 'ID ' + u.id + ' • ' + t('joined_label') + ' ' + fmtD(u.joinedAt) + (u.verified ? ' • ' + t('verified_badge') : '') + (u.banned ? ' • 🚫 ' + t('banned_badge') : '') + ' • Ref ' + (u.referrals || 0);
       const dt2 = document.createElement('div'); dt2.className = 'dt';
       dt2.textContent = truncAddr(u.tonAddress);
       inf.appendChild(nt); inf.appendChild(dt); inf.appendChild(dt2);
       const am = document.createElement('div'); am.className = 'am'; am.textContent = fmt(u.balance);
       row.appendChild(ic); row.appendChild(inf); row.appendChild(am);
       usr.appendChild(row);
+      const btnRow = document.createElement('div');
+      btnRow.style.display = 'flex'; btnRow.style.gap = '8px'; btnRow.style.flexWrap = 'wrap';
+      usr.appendChild(btnRow);
+      if (!STATE.user || String(u.id) !== String(STATE.user.id)) {
+        const bb = document.createElement('button');
+        bb.className = 'btn ghost small'; bb.style.margin = '2px 0 10px';
+        bb.textContent = u.banned ? ('✅ ' + t('unban_user')) : ('🚫 ' + t('ban_user'));
+        bb.onclick = async () => {
+          const ok = await confirmDialog(t(u.banned ? 'confirm_unban' : 'confirm_ban', { name: (u.firstName || u.username || u.id) }));
+          if (!ok) return;
+          try {
+            await api('/api/admin/users/' + encodeURIComponent(u.id) + '/ban', { method: 'POST', body: { banned: !u.banned } });
+            toast(t(u.banned ? 'unban_done' : 'ban_done')); buzz('success'); renderOwner();
+          } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+        };
+        btnRow.appendChild(bb);
+      }
+      if (u.verified) {
+        const rb = document.createElement('button');
+        rb.className = 'btn ghost small'; rb.style.margin = '2px 0 10px';
+        rb.textContent = '🔓 ' + t('reset_verification');
+        rb.onclick = async () => {
+          const ok = await confirmDialog(t('confirm_reset_verification', { name: (u.firstName || u.username || u.id) }));
+          if (!ok) return;
+          try {
+            await api('/api/admin/users/' + encodeURIComponent(u.id) + '/reset-verification', { method: 'POST', body: {} });
+            toast(t('reset_verification_done')); buzz('success'); renderOwner();
+          } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+        };
+        btnRow.appendChild(rb);
+      }
     });
   } catch (e) {
     pend.innerHTML = '<div class="empty">' + t('error_generic') + '</div>'; rec.innerHTML = ''; usr.innerHTML = '';
@@ -2906,17 +3125,6 @@ $('crateBtn').onclick = async () => {
     buzz('success'); coinBurst();
     $('crateResult').textContent = t('crate_result', { icon: '', name: t('eq_' + r.item.id) }).replace(/\s{2,}/g, ' ');
     toast(t('crate_toast', { name: t('eq_' + r.item.id) }));
-  } catch (e) { handleErr(e); }
-};
-$('walletSave').onclick = async () => {
-  buzz();
-  const address = $('walletInput').value.trim();
-  try {
-    const r = await act('wallet', { address });
-    if (r.state) setState(r.state);
-    renderAll();
-    buzz('success');
-    toast(address ? t('wallet_saved') : t('wallet_removed'));
   } catch (e) { handleErr(e); }
 };
 $('walletRefresh').onclick = async () => {
@@ -3066,11 +3274,11 @@ function buildCommentPayload(text) {
 }
 function updateTcUi() {
   const sendBtn = $('verifySendBtn');
-  if (sendBtn) sendBtn.hidden = !(tonConnectUI && tcWallet && STATE && !STATE.verified && STATE.wallet && STATE.wallet.connected);
+  if (sendBtn) sendBtn.hidden = !STATE || STATE.verified || STATE.demoMode;
   if (tcWallet) {
     const info = $('tcInfo'); if (info) info.hidden = false;
     const connectBtn = $('tcConnectBtn'); if (connectBtn) connectBtn.hidden = true;
-    const addrEl = $('tcAddrLine'); if (addrEl) addrEl.textContent = rawToFriendly(tcWallet.account.address);
+    const addrEl = $('tcAddrLine'); if (addrEl) { const fa = rawToFriendly(tcWallet.account.address); addrEl.textContent = truncAddr(fa); addrEl.title = fa; }
     const appEl = $('tcAppLine');
     if (appEl) appEl.textContent = t('connected_via', { app: (tcWallet.device && tcWallet.device.appName) || t('wallet_app') });
   } else {
@@ -3078,12 +3286,32 @@ function updateTcUi() {
     const connectBtn = $('tcConnectBtn'); if (connectBtn) connectBtn.hidden = false;
   }
 }
+function friendlyToRaw(addr) {
+  try {
+    const str = String(addr || '').trim();
+    if (/^-?\d+:[0-9a-fA-F]{64}$/.test(str)) return str.toLowerCase();
+    const bin = atob(str.replace(/-/g, '+').replace(/_/g, '/'));
+    if (bin.length !== 36) return null;
+    const wc = bin.charCodeAt(1) === 0xff ? -1 : bin.charCodeAt(1);
+    let hex = '';
+    for (let i = 2; i < 34; i++) hex += bin.charCodeAt(i).toString(16).padStart(2, '0');
+    return wc + ':' + hex;
+  } catch (e) { return null; }
+}
 async function handleTcWallet(wallet) {
   tcWallet = wallet || null;
   updateTcUi();
+  if (!wallet && STATE) renderDompet();
   if (wallet && STATE) {
     const friendly = rawToFriendly(wallet.account.address);
-    if (friendly && STATE.wallet && STATE.wallet.address !== friendly) {
+    // Wallet terkunci setelah verifikasi: wallet lain tidak mengubah alamat tersimpan.
+    if (STATE.verified && STATE.wallet && STATE.wallet.address &&
+        friendlyToRaw(friendly) !== friendlyToRaw(STATE.wallet.address)) {
+      toast(t('wallet_locked_toast'));
+      renderDompet();
+      return;
+    }
+    if (friendly && STATE.wallet && friendlyToRaw(STATE.wallet.address) !== friendlyToRaw(friendly)) {
       try {
         const r = await act('wallet', { address: friendly });
         if (r.state) setState(r.state);
@@ -3117,22 +3345,58 @@ $('tcDisconnect').onclick = async () => {
   buzz();
   if (tonConnectUI) { try { await tonConnectUI.disconnect(); } catch (e) {} }
 };
+let verifyPolling = false;
+async function pollVerification() {
+  if (verifyPolling) return;
+  verifyPolling = true;
+  const btn = $('verifySendBtn'), chk = $('verifyCheckBtn');
+  btn.disabled = true; chk.disabled = true;
+  btn.textContent = t('checking_verify');
+  try {
+    for (let i = 0; i < 18; i++) {
+      await new Promise(r => setTimeout(r, i === 0 ? 3000 : 5000));
+      let r = null;
+      try { r = await act('verify/check'); } catch (e) { r = null; }
+      if (r && r.state) setState(r.state);
+      if (r && r.verified) {
+        buzz('success'); coinBurst(); toast(t('verified_toast'));
+        return;
+      }
+    }
+    toast(t('verify_notfound'));
+  } finally {
+    verifyPolling = false;
+    btn.disabled = false; chk.disabled = false;
+    btn.textContent = t('send_verify_btn');
+    renderAll();
+  }
+}
 $('verifySendBtn').onclick = async () => {
   buzz();
-  if (!tonConnectUI || !tcWallet) { toast(t('connect_first')); return; }
-  if (!STATE || !STATE.verifyWallet || !STATE.verifyComment) { toast(t('connect_first')); return; }
+  if (verifyPolling) return;
+  if (!tonConnectUI || !tcWallet) {
+    toast(t('connect_first'));
+    if (tonConnectUI) tonConnectUI.openModal();
+    return;
+  }
+  if (!STATE || !STATE.verifyWallet || !STATE.verifyComment) { toast(t('error_generic')); return; }
+  const btn = $('verifySendBtn');
+  btn.disabled = true;
   try {
     await tonConnectUI.sendTransaction({
       validUntil: Math.floor(Date.now() / 1000) + 600,
       messages: [{
         address: STATE.verifyWallet,
-        amount: '100000000', /* 0.05 GRAM in nano */
+        amount: '50000000', /* 0.05 GRAM in nano */
         payload: buildCommentPayload(STATE.verifyComment),
       }],
     });
     buzz('success');
     toast(t('send_verify_sent'));
+    btn.disabled = false;
+    pollVerification();
   } catch (e) {
+    btn.disabled = false;
     toast(t('send_verify_failed'));
   }
 };
@@ -3160,8 +3424,18 @@ applyStaticI18n();
     setState(Local.state());
   }
   if (MODE === 'local' || (STATE && STATE.demoMode)) $('demoBanner').style.display = 'block';
+  if (STATE && (MODE === 'local' || STATE.demoMode) && !STATE.wallet.connected) {
+    try {
+      const r = await act('wallet', { address: 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJKZ' });
+      if (r && r.state) setState(r.state);
+    } catch (e) {}
+  }
   displayedBalance = 0;
-  $('loading').hidden = true;
+  if (STATE && STATE.banned) showBanned();
+  const loadEl = $('loading');
+  loadEl.dataset.done = '1';
+  loadEl.classList.add('fadeout');
+  setTimeout(() => { loadEl.hidden = true; }, 480);
   showTab('beranda');
   renderAll();
   initTonConnect();
