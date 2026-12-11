@@ -33,11 +33,11 @@ const CONFIG = {
 
   /* --- Streak harian: perjalanan 30 hari (pengganti check-in lama) --- */
   STREAK_REWARDS: [
-    50, 60, 80, 100, 150, 200, 300,
-    320, 350, 380, 420, 460, 500, 600,
-    640, 680, 720, 780, 840, 900, 1000,
-    1050, 1100, 1150, 1220, 1280, 1350, 1400, 1450, 1500,
+    8, 12, 20, 32, 48, 68, 125, 80, 95, 112,
+    132, 155, 180, 300, 210, 240, 275, 310, 350, 400,
+    600, 475, 525, 575, 650, 725, 800, 1200, 1000, 1500,
   ],
+  STREAK_MILESTONES: [3, 5, 7, 10, 12, 14, 21, 28, 30], // hari milestone (ditandai ◇ di UI)
 
   /* --- Referral: komisi 5% dari klaim mining teman TERVERIFIKASI --- */
   COMMISSION_RATE: 0.05,
@@ -567,8 +567,13 @@ function buildState(user) {
       day: user.streakDay,
       nextDay: streak.nextDay,
       claimedToday: streak.claimedToday,
+      // Untuk grid Daily streak: hari yang sudah terklaim di siklus berjalan
+      // & hari "sekarang" (terklaim hari ini, atau berikutnya yang bisa diklaim).
+      claimedUpTo: streak.claimedToday ? user.streakDay : (streak.nextDay > 1 ? streak.nextDay - 1 : 0),
+      currentDay: streak.claimedToday ? user.streakDay : streak.nextDay,
       nextReward: streak.claimedToday ? 0 : round4(CONFIG.STREAK_REWARDS[streak.nextDay - 1] * bonusMult(user)),
       rewards: CONFIG.STREAK_REWARDS,
+      milestones: CONFIG.STREAK_MILESTONES,
     },
     tasks: missions,
     claimableCount,
