@@ -107,6 +107,13 @@
   .benefitRow .bt{font-weight:700;font-size:14px}
   .ownedBadge{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#2f7bff,#0042c2);box-shadow:0 8px 24px rgba(0,87,255,.45)}
   html[data-theme="dark"] .nftBar{background:rgba(148,163,184,.22)}
+  .nftPromo{position:relative;display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#0a0e14,#101826 55%,#0a1a3a);border:1px solid rgba(0,87,255,.55);box-shadow:0 10px 28px rgba(0,20,70,.4),0 0 22px rgba(0,87,255,.3),inset 0 1px 0 rgba(255,255,255,.14);overflow:hidden}
+  .nftPromo::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%);pointer-events:none}
+  .nftPromo img{flex:none;width:58px;height:58px;border-radius:12px;object-fit:cover;border:1.5px solid #aeb9c9;box-shadow:0 0 0 1.5px rgba(0,87,255,.8),0 6px 16px rgba(0,0,0,.5)}
+  .nftPromo .pt{font-weight:800;font-size:15px;line-height:1.25}
+  .nftPromo .pd{font-size:12px;color:#b9c9e2;line-height:1.4;margin-top:2px}
+  .nftPromo .pc{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.04em;color:#fff;background:linear-gradient(135deg,#2f7bff,#0042c2);border-radius:999px;padding:3px 10px;box-shadow:0 4px 14px rgba(0,87,255,.55)}
+  .nftPromo .px{position:absolute;top:6px;right:6px;z-index:2;width:26px;height:26px;border:none;border-radius:50%;background:rgba(255,255,255,.12);color:#dbe7ff;font-size:14px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .bar{height:6px;border-radius:999px;background:rgba(100,116,139,.25);overflow:hidden;position:relative}
   .bar>div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0046cc,#2f7bff);box-shadow:0 0 8px rgba(0,87,255,.55);transition:width .6s ease;position:relative;overflow:hidden}
   .bar>div::after{content:'';position:absolute;inset:0;background:none}
@@ -483,6 +490,16 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <div class="heroTag"><b class="hm" data-i18n="hero_title">Dig your points, build your station ⛏️</b><span data-i18n="hero_sub">Harvest $ORB every day — starting at 500/day</span></div>
     </div>
 
+    <div class="nftPromo" id="nftPromo" hidden>
+      <img src="/nft-orbit.jpg" alt="ORBIT NFT">
+      <div style="min-width:0">
+        <div class="pt" data-i18n="nft_promo_title">ORBIT NFT — Only 100 slots!</div>
+        <div class="pd" data-i18n="nft_promo_sub">Mint for 5 GRAM • withdraw from 5,000 ORB • 1.5% fee</div>
+        <span class="pc" id="nftPromoCount"></span>
+      </div>
+      <button class="px" id="nftPromoClose" aria-label="Close">✕</button>
+    </div>
+
     <div class="card">
       <div class="balanceLabel" data-i18n="app_balance">App Balance</div>
       <div class="balance"><span id="balanceVal">0</span> <span class="coinSym">$ORB</span></div>
@@ -534,14 +551,6 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <span class="bdg" id="misiBadge" hidden>0</span><span class="arr">›</span>
     </div>
 
-    <div class="twoCol">
-      <div class="card entryCard" data-goto="tambang">
-        <div><div style="font-size:26px"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px"><path d="M3 21V10.5L12 4l9 6.5V21"/><path d="M7 21v-6.5h10V21"/><path d="M7 17.5h10"/></svg></div><div class="tt" style="font-weight:800" data-i18n="station_card">Mining Station</div><div class="dd" data-i18n="station_card_sub">Upgrade your mining gear</div></div>
-      </div>
-      <div class="card entryCard" data-goto="tambang" data-scroll="crateCard">
-        <div><div style="font-size:26px"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true" style="width:26px;height:26px"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7"/><path d="M12 10v11"/><path d="M12 10c-4 0-5-1.6-5-3 0-1.4 1-2.4 2.3-2.4C11 4.6 12 6.5 12 10Zm0 0c4 0 5-1.6 5-3 0-1.4-1-2.4-2.3-2.4C13 4.6 12 6.5 12 10Z"/></svg></div><div class="tt" style="font-weight:800" data-i18n="crate_card">Tool Crate</div><div class="dd" data-i18n="crate_card_sub">Open a crate, get a permanent boost tool</div></div>
-      </div>
-    </div>
   </section>
 
   <!-- ============ MINING ============ -->
@@ -585,26 +594,6 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     </div>
   </section>
 
-  <!-- ============ TAMBANG ============ -->
-  <section id="tab-tambang" class="page" hidden>
-    <div class="card" style="text-align:center">
-      <div style="font-size:34px"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px"><path d="M3 21V10.5L12 4l9 6.5V21"/><path d="M7 21v-6.5h10V21"/><path d="M7 17.5h10"/></svg><svg class="icn" viewBox="0 0 24 24" aria-hidden="true" style="width:30px;height:30px"><path d="M3.5 7.5C6.5 4.6 17.5 4.6 20.5 7.5"/><path d="M3.5 7.5l1.2 3"/><path d="M20.5 7.5l-1.2 3"/><path d="M12 6.2 18.5 20"/></svg></div>
-      <h2 class="sec" style="margin-bottom:4px" data-i18n="station_yours">Your Mining Station</h2>
-      <div class="note" data-i18n="station_intro">Build a stronger station: a sharper pickaxe, a bigger warehouse, a faster cart. Upgrades are paid from your points balance.</div>
-    </div>
-    <div id="upgradeList"></div>
-    <div class="card">
-      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="10" rx="2"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M3 13.5h18"/><path d="M10 13.5v2h4v-2"/></svg><span data-i18n="tool_collection">Tool Collection</span></h2>
-      <div class="invGrid" id="invGrid"></div>
-      <div class="note" style="margin-top:8px" data-i18n="tools_note">Tools come from Tool Crates. Their effects are permanent and stack with how many you own.</div>
-    </div>
-    <div class="card" id="crateCard">
-      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="4"/><path d="M6 14v7h12v-7"/><path d="M12 10v11"/><path d="M12 10c-4 0-5-1.6-5-3 0-1.4 1-2.4 2.3-2.4C11 4.6 12 6.5 12 10Zm0 0c4 0 5-1.6 5-3 0-1.4-1-2.4-2.3-2.4C13 4.6 12 6.5 12 10Z"/></svg><span data-i18n="crate_title">Tool Crate</span></h2>
-      <div style="font-size:14px;line-height:1.55" data-i18n-html="crate_desc">Open a crate for <b style="color:var(--gold2)" id="crateCostText">500 $ORB</b> and get 1 random tool with a permanent boost: Iron Pickaxe (+2% speed), Mining Lamp (+2% bonus), Tunnel Fan / Wheelbarrow (+5% storage).</div>
-      <div id="crateResult" style="text-align:center;font-size:15px;font-weight:800;margin-top:10px;min-height:20px"></div>
-      <button class="bigbtn" id="crateBtn" data-i18n="open_crate">Open Tool Crate</button>
-    </div>
-  </section>
 
   <!-- ============ PASAR ============ -->
   <section id="tab-pasar" class="page" hidden>
@@ -916,9 +905,8 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
 <nav id="tabbar">
   <button data-tab="beranda" class="active"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span data-i18n="tab_home">Home</span></button>
   <button data-tab="mining"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5C6.5 4.6 17.5 4.6 20.5 7.5"/><path d="M3.5 7.5l1.2 3"/><path d="M20.5 7.5l-1.2 3"/><path d="M12 6.2 18.5 20"/></svg></span><span data-i18n="tab_mining">Mining</span></button>
-  <button data-tab="tambang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12l5 3v-3l5 3V8h3v13"/><path d="M2.5 21h19"/><path d="M6.8 18h.8M10.8 18h.8M14.8 18h.8"/></svg></span><span data-i18n="tab_station">Station</span></button>
-  <button data-tab="pasar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 8.5 12l3.5 3L17.5 8"/><path d="M14 8h3.5v3.5"/></svg></span><span data-i18n="tab_market">Market</span></button>
   <button data-tab="nft"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span data-i18n="tab_nft">NFT</span></button>
+  <button data-tab="pasar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 8.5 12l3.5 3L17.5 8"/><path d="M14 8h3.5v3.5"/></svg></span><span data-i18n="tab_market">Market</span></button>
   <button data-tab="teman"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span data-i18n="tab_friends">Friends</span></button>
   <button data-tab="dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span><span data-i18n="tab_wallet">Wallet</span></button>
 </nav>
@@ -1064,7 +1052,7 @@ en: {
   verify_sim_toast: 'Verification simulated (demo mode). In real mode a 0.05 GRAM transfer is required.', withdraw_amount_first: 'Enter a withdrawal amount first.', withdraw_created: 'Withdrawal request of {amt} $ORB created! Waiting for the owner to pay.',
   streak_toast: 'Day {day} streak: +{amt} $ORB!', tasks_rewards: 'Tasks & Rewards', streak_word: 'Streak', day_word: 'day', claim_today: 'Claimed today', claimed_yes: 'yes ✓', not_yet: 'not yet',
   level_league_title: 'Level & League', stats_title: 'Statistics', tools_owned: 'Tools Owned', mining_crew: 'Mining Crew', tools_preview: 'Tool Collection (preview)',
-  tools_empty_inv: 'No tools yet. Open a Tool Crate in the Station tab!', joined_label: 'Joined',
+  tools_empty_inv: 'No tools yet.', joined_label: 'Joined',
   ledger_mining: 'Mining claim', ledger_streak: 'Streak reward', ledger_mission: 'Mission', ledger_commission: 'Friend commission', ledger_welcome: 'Welcome bonus', ledger_withdraw: 'Withdrawal', ledger_upgrade: 'Station upgrade', ledger_crate: 'Tool Crate',
   help_t: 'Help', help_b: 'How to play:\n1) Connect your TON wallet in the Wallet tab (your address is saved automatically).\n2) Verify your wallet: connect it and tap "Pay 0.05 GRAM" in the Wallet tab — one time only.\n3) Start mining from Home; results fill storage and can be claimed anytime.\n4) Collect points from the daily streak, missions, friend commissions, and open Tool Crates for permanent boosts.\n5) Withdraw from 10,000 $ORB — paid manually by the owner to your wallet.\n\nMining pauses when storage is full; claim first to continue. Levels & leagues are based on your on-chain ORB balance. You must also hold on-chain $ORB equal to 25% of the withdrawal amount in your wallet. A 5% fee applies — you receive 95%.',
   support_t: 'Support', support_b: 'Need help or found a problem?\n\nContact the project owner through the official ORBIT channels (Telegram channel / X account @woipokee1). Include your Telegram ID (shown in Profile) and describe the issue — for example a verification that was not detected or an unpaid withdrawal.\n\nNote: the team will never ask for your seed phrase / wallet password. Never share it with anyone.',
@@ -1158,7 +1146,7 @@ id: {
   verify_sim_toast: 'Verifikasi disimulasikan (mode demo). Di mode sungguhan perlu transfer 0,05 GRAM.', withdraw_amount_first: 'Isi jumlah penarikan dulu ya.', withdraw_created: 'Permintaan tarik {amt} $ORB dibuat! Menunggu dibayar pemilik.',
   streak_toast: 'Streak hari ke-{day}: +{amt} $ORB!', tasks_rewards: 'Tugas & Hadiah', streak_word: 'Streak', day_word: 'hari ke', claim_today: 'Klaim hari ini', claimed_yes: 'sudah ✓', not_yet: 'belum',
   level_league_title: 'Level & Liga', stats_title: 'Statistik', tools_owned: 'Alat Dimiliki', mining_crew: 'Kru Tambang', tools_preview: 'Koleksi Alat (pratinjau)',
-  tools_empty_inv: 'Belum punya alat. Buka Peti Alat di tab Tambang!', joined_label: 'Bergabung',
+  tools_empty_inv: 'Belum punya alat.', joined_label: 'Bergabung',
   ledger_mining: 'Klaim mining', ledger_streak: 'Hadiah streak', ledger_mission: 'Misi', ledger_commission: 'Komisi teman', ledger_welcome: 'Bonus selamat datang', ledger_withdraw: 'Penarikan', ledger_upgrade: 'Upgrade stasiun', ledger_crate: 'Peti Alat',
   help_t: 'Bantuan', help_b: 'Cara bermain:\n1) Hubungkan wallet TON kamu di tab Dompet (alamat tersimpan otomatis).\n2) Verifikasi wallet: hubungkan wallet lalu tekan "Bayar 0,05 GRAM" di tab Dompet — sekali saja.\n3) Mulai mining dari Beranda; hasil masuk penyimpanan dan bisa diklaim kapan saja.\n4) Kumpulkan poin dari streak harian, misi, komisi teman, dan buka Peti Alat untuk boost permanen.\n5) Tarik saldo mulai 10.000 $ORB — dibayar manual oleh pemilik ke wallet kamu.\n\nMining berhenti saat penyimpanan penuh; klaim dulu untuk lanjut. Level & liga dihitung dari saldo ORB on-chain di wallet kamu. Kamu juga wajib hold $ORB on-chain sebesar 25% dari jumlah penarikan di wallet kamu. Ada fee 5% — kamu menerima 95%.',
   support_t: 'Dukungan', support_b: 'Butuh bantuan atau menemukan masalah?\n\nHubungi pemilik proyek lewat kanal resmi ORBIT (channel Telegram / akun X @woipokee1). Sertakan ID Telegram kamu (ada di Profil) dan ceritakan masalahnya — misalnya verifikasi belum terbaca atau penarikan belum dibayar.\n\nCatatan: tim tidak pernah meminta seed phrase / kata sandi wallet kamu. Jangan pernah membagikannya ke siapa pun.',
@@ -1252,7 +1240,7 @@ ru: {
   verify_sim_toast: 'Верификация симулирована (демо-режим). В реальном режиме нужен перевод 0.05 GRAM.', withdraw_amount_first: 'Сначала введите сумму вывода.', withdraw_created: 'Запрос на вывод {amt} $ORB создан! Ожидает оплаты владельцем.',
   streak_toast: 'Серия, день {day}: +{amt} $ORB!', tasks_rewards: 'Задания и награды', streak_word: 'Серия', day_word: 'день', claim_today: 'Забрано сегодня', claimed_yes: 'да ✓', not_yet: 'ещё нет',
   level_league_title: 'Уровень и лига', stats_title: 'Статистика', tools_owned: 'Инструментов', mining_crew: 'Команда', tools_preview: 'Коллекция инструментов (предпросмотр)',
-  tools_empty_inv: 'Инструментов пока нет. Откройте ящик на вкладке «Станция»!', joined_label: 'Присоединился',
+  tools_empty_inv: 'Инструментов пока нет.', joined_label: 'Присоединился',
   ledger_mining: 'Забор добычи', ledger_streak: 'Награда серии', ledger_mission: 'Задание', ledger_commission: 'Комиссия друга', ledger_welcome: 'Приветственный бонус', ledger_withdraw: 'Вывод', ledger_upgrade: 'Улучшение станции', ledger_crate: 'Ящик инструментов',
   help_t: 'Помощь', help_b: 'Как играть:\n1) Подключите TON-кошелёк во вкладке «Кошелёк» (адрес сохранится автоматически).\n2) Верифицируйте кошелёк: подключите его и нажмите «Оплатить 0.05 GRAM» во вкладке «Кошелёк» — только один раз.\n3) Запускайте майнинг на Главной; добыча наполняет хранилище и забирается в любое время.\n4) Собирайте очки за ежедневную серию, задания, комиссии друзей и открывайте ящики ради постоянных бустов.\n5) Выводите от 10,000 $ORB — владелец платит вручную на ваш кошелёк.\n\nМайнинг ставится на паузу при полном хранилище; сначала заберите добычу. Уровни и лиги зависят от ончейн-баланса ORB. Также нужно держать ончейн $ORB в размере 25% от суммы вывода в кошельке. Комиссия 5% — вы получите 95%.',
   support_t: 'Поддержка', support_b: 'Нужна помощь или нашли проблему?\n\nСвяжитесь с владельцем проекта через официальные каналы ORBIT (Telegram-канал / аккаунт X @woipokee1). Укажите свой Telegram ID (он в Профиле) и опишите проблему — например, не засчиталась верификация или не оплачен вывод.\n\nВажно: команда никогда не попросит вашу сид-фразу / пароль кошелька. Никому их не сообщайте.',
@@ -1346,7 +1334,7 @@ hi: {
   verify_sim_toast: 'वेरिफ़िकेशन सिमुलेट हो गया (डेमो मोड)। असली मोड में 0.05 GRAM ट्रांसफ़र ज़रूरी है।', withdraw_amount_first: 'पहले विथड्रॉअल राशि डालें।', withdraw_created: '{amt} $ORB का विथड्रॉअल अनुरोध बन गया! मालिक के भुगतान की प्रतीक्षा है।',
   streak_toast: 'दिन {day} स्ट्रीक: +{amt} $ORB!', tasks_rewards: 'कार्य और इनाम', streak_word: 'स्ट्रीक', day_word: 'दिन', claim_today: 'आज का क्लेम', claimed_yes: 'हाँ ✓', not_yet: 'अभी नहीं',
   level_league_title: 'लेवल और लीग', stats_title: 'आँकड़े', tools_owned: 'मौजूद टूल', mining_crew: 'माइनिंग टीम', tools_preview: 'टूल कलेक्शन (प्रीव्यू)',
-  tools_empty_inv: 'अभी कोई टूल नहीं। स्टेशन टैब में टूल क्रेट खोलें!', joined_label: 'जुड़े',
+  tools_empty_inv: 'अभी कोई टूल नहीं।', joined_label: 'जुड़े',
   ledger_mining: 'माइनिंग क्लेम', ledger_streak: 'स्ट्रीक इनाम', ledger_mission: 'मिशन', ledger_commission: 'दोस्त कमीशन', ledger_welcome: 'वेलकम बोनस', ledger_withdraw: 'विथड्रॉअल', ledger_upgrade: 'स्टेशन अपग्रेड', ledger_crate: 'टूल क्रेट',
   help_t: 'मदद', help_b: 'कैसे खेलें:\n1) वॉलेट टैब में अपना TON वॉलेट कनेक्ट करें (पता अपने आप सेव हो जाएगा)।\n2) वॉलेट वेरिफ़ाई करें: वॉलेट कनेक्ट करके वॉलेट टैब में "0.05 GRAM भुगतान करें" दबाएँ — सिर्फ़ एक बार।\n3) होम से माइनिंग शुरू करें; कमाई स्टोरेज में भरती है और कभी भी क्लेम हो सकती है।\n4) रोज़ की स्ट्रीक, मिशन, दोस्त कमीशन से पॉइंट जमा करें और स्थायी बूस्ट के लिए टूल क्रेट खोलें।\n5) 10,000 $ORB से विथड्रॉ करें — मालिक मैन्युअल रूप से आपके वॉलेट पर चुकाता है।\n\nस्टोरेज भरने पर माइनिंग रुक जाती है; जारी रखने के लिए पहले क्लेम करें। लेवल और लीग आपके ऑन-चेन ORB बैलेंस पर आधारित हैं। आपको अपने वॉलेट में विथड्रॉअल राशि के 25% के बराबर ऑन-चेन $ORB भी रखना होगा। 5% फीस लगेगी — आपको 95% मिलेगा।',
   support_t: 'सपोर्ट', support_b: 'मदद चाहिए या कोई समस्या मिली?\n\nआधिकारिक ORBIT चैनलों (Telegram चैनल / X अकाउंट @woipokee1) से प्रोजेक्ट मालिक से संपर्क करें। अपना Telegram ID (प्रोफ़ाइल में है) शामिल करें और समस्या बताएँ — जैसे वेरिफ़िकेशन न पहचाना जाना या विथड्रॉअल का भुगतान न होना।\n\nनोट: टीम कभी आपकी सीड फ़्रेज़ / वॉलेट पासवर्ड नहीं माँगेगी। इसे किसी के साथ कभी साझा न करें।',
@@ -1440,7 +1428,7 @@ bn: {
   verify_sim_toast: 'যাচাই সিমুলেট হয়েছে (ডেমো মোড)। আসল মোডে 0.05 GRAM ট্রান্সফার প্রয়োজন।', withdraw_amount_first: 'আগে উত্তোলনের পরিমাণ লিখুন।', withdraw_created: '{amt} $ORB উত্তোলনের অনুরোধ তৈরি! মালিকের পরিশোধের অপেক্ষায়।',
   streak_toast: 'দিন {day} স্ট্রিক: +{amt} $ORB!', tasks_rewards: 'কাজ ও পুরস্কার', streak_word: 'স্ট্রিক', day_word: 'দিন', claim_today: 'আজকের ক্লেইম', claimed_yes: 'হ্যাঁ ✓', not_yet: 'এখনো না',
   level_league_title: 'লেভেল ও লিগ', stats_title: 'পরিসংখ্যান', tools_owned: 'মালিকানাধীন টুল', mining_crew: 'মাইনিং দল', tools_preview: 'টুল সংগ্রহ (প্রিভিউ)',
-  tools_empty_inv: 'এখনো কোনো টুল নেই। স্টেশন ট্যাবে টুল ক্রেট খুলুন!', joined_label: 'যোগ দিয়েছেন',
+  tools_empty_inv: 'এখনো কোনো টুল নেই।', joined_label: 'যোগ দিয়েছেন',
   ledger_mining: 'মাইনিং ক্লেইম', ledger_streak: 'স্ট্রিক পুরস্কার', ledger_mission: 'মিশন', ledger_commission: 'বন্ধু কমিশন', ledger_welcome: 'স্বাগত বোনাস', ledger_withdraw: 'উত্তোলন', ledger_upgrade: 'স্টেশন আপগ্রেড', ledger_crate: 'টুল ক্রেট',
   help_t: 'সাহায্য', help_b: 'কীভাবে খেলবেন:\n1) ওয়ালেট ট্যাবে আপনার TON ওয়ালেট সংযুক্ত করুন (ঠিকানা স্বয়ংক্রিয়ভাবে সংরক্ষিত হবে)।\n2) ওয়ালেট যাচাই করুন: ওয়ালেট সংযুক্ত করে ওয়ালেট ট্যাবে "0.05 GRAM পরিশোধ করুন" চাপুন — মাত্র একবার।\n3) হোম থেকে মাইনিং শুরু করুন; ফল স্টোরেজে জমে এবং যেকোনো সময় ক্লেইম করা যায়।\n4) দৈনিক স্ট্রিক, মিশন, বন্ধু কমিশন থেকে পয়েন্ট সংগ্রহ করুন এবং স্থায়ী বুস্টের জন্য টুল ক্রেট খুলুন।\n5) 10,000 $ORB থেকে তুলুন — মালিক ম্যানুয়ালি আপনার ওয়ালেটে পরিশোধ করেন।\n\nস্টোরেজ পূর্ণ হলে মাইনিং থামে; চালিয়ে যেতে আগে ক্লেইম করুন। লেভেল ও লিগ আপনার অন-চেইন ORB ব্যালেন্সের উপর ভিত্তি করে। আপনার ওয়ালেটে উত্তোলনের পরিমাণের 25%-এর সমান অন-চেইন $ORB ধরে রাখতে হবে। 5% ফি প্রযোজ্য — আপনি 95% পাবেন।',
   support_t: 'সাপোর্ট', support_b: 'সাহায্য দরকার বা সমস্যা পেয়েছেন?\n\nঅফিসিয়াল ORBIT চ্যানেল (Telegram চ্যানেল / X অ্যাকাউন্ট @woipokee1) দিয়ে প্রকল্প মালিকের সাথে যোগাযোগ করুন। আপনার Telegram ID (প্রোফাইলে আছে) উল্লেখ করুন এবং সমস্যা বর্ণনা করুন — যেমন যাচাই শনাক্ত না হওয়া বা উত্তোলন অপরিশোধিত থাকা।\n\nদ্রষ্টব্য: দল কখনো আপনার সিড ফ্রেজ / ওয়ালেট পাসওয়ার্ড চাইবে না। কারো সাথে কখনো শেয়ার করবেন না।',
@@ -1534,7 +1522,7 @@ pl: {
   verify_sim_toast: 'Weryfikacja zasymulowana (tryb demo). W trybie prawdziwym wymagany jest przelew 0.05 GRAM.', withdraw_amount_first: 'Najpierw wpisz kwotę wypłaty.', withdraw_created: 'Zlecenie wypłaty {amt} $ORB utworzone! Czeka na płatność właściciela.',
   streak_toast: 'Seria, dzień {day}: +{amt} $ORB!', tasks_rewards: 'Zadania i nagrody', streak_word: 'Seria', day_word: 'dzień', claim_today: 'Odebrano dziś', claimed_yes: 'tak ✓', not_yet: 'jeszcze nie',
   level_league_title: 'Poziom i liga', stats_title: 'Statystyki', tools_owned: 'Posiadane narzędzia', mining_crew: 'Ekipa górnicza', tools_preview: 'Kolekcja narzędzi (podgląd)',
-  tools_empty_inv: 'Brak narzędzi. Otwórz skrzynię w zakładce Stacja!', joined_label: 'Dołączył',
+  tools_empty_inv: 'Brak narzędzi.', joined_label: 'Dołączył',
   ledger_mining: 'Odbiór wydobycia', ledger_streak: 'Nagroda serii', ledger_mission: 'Misja', ledger_commission: 'Prowizja znajomego', ledger_welcome: 'Bonus powitalny', ledger_withdraw: 'Wypłata', ledger_upgrade: 'Ulepszenie stacji', ledger_crate: 'Skrzynia narzędzi',
   help_t: 'Pomoc', help_b: 'Jak grać:\n1) Połącz portfel TON w zakładce Portfel (adres zapisze się automatycznie).\n2) Zweryfikuj portfel: połącz go i naciśnij „Zapłać 0.05 GRAM” w zakładce Portfel — tylko raz.\n3) Zacznij wydobycie na stronie Start; wydobycie wypełnia magazyn i odbierasz je kiedy chcesz.\n4) Zbieraj punkty z codziennej serii, misji, prowizji znajomych i otwieraj skrzynie dla trwałych boostów.\n5) Wypłacaj od 10,000 $ORB — właściciel płaci ręcznie na twój portfel.\n\nWydobycie pauzuje, gdy magazyn jest pełny; najpierw odbierz wydobycie. Poziomy i ligi zależą od salda on-chain ORB. Musisz też trzymać on-chain $ORB równe 25% kwoty wypłaty w portfelu. Obowiązuje opłata 5% — otrzymasz 95%.',
   support_t: 'Wsparcie', support_b: 'Potrzebujesz pomocy albo znalazłeś problem?\n\nSkontaktuj się z właścicielem projektu przez oficjalne kanały ORBIT (kanał Telegram / konto X @woipokee1). Podaj swój Telegram ID (jest w Profilu) i opisz problem — np. nierozpoznaną weryfikację lub nieopłaconą wypłatę.\n\nUwaga: zespół nigdy nie poprosi o twoją frazę seed / hasło portfela. Nigdy ich nikomu nie udostępniaj.',
@@ -1628,7 +1616,7 @@ pt: {
   verify_sim_toast: 'Verificação simulada (modo demo). No modo real é preciso uma transferência de 0.05 GRAM.', withdraw_amount_first: 'Digite primeiro um valor de saque.', withdraw_created: 'Solicitação de saque de {amt} $ORB criada! Aguardando o pagamento do dono.',
   streak_toast: 'Sequência do dia {day}: +{amt} $ORB!', tasks_rewards: 'Tarefas e Recompensas', streak_word: 'Sequência', day_word: 'dia', claim_today: 'Coleta de hoje', claimed_yes: 'sim ✓', not_yet: 'ainda não',
   level_league_title: 'Nível e Liga', stats_title: 'Estatísticas', tools_owned: 'Ferramentas', mining_crew: 'Equipe de Mineração', tools_preview: 'Coleção de Ferramentas (prévia)',
-  tools_empty_inv: 'Nenhuma ferramenta ainda. Abra uma Caixa de Ferramentas na aba Estação!', joined_label: 'Entrou em',
+  tools_empty_inv: 'Nenhuma ferramenta ainda.', joined_label: 'Entrou em',
   ledger_mining: 'Coleta de mineração', ledger_streak: 'Recompensa de sequência', ledger_mission: 'Missão', ledger_commission: 'Comissão de amigo', ledger_welcome: 'Bônus de boas-vindas', ledger_withdraw: 'Saque', ledger_upgrade: 'Upgrade da estação', ledger_crate: 'Caixa de Ferramentas',
   help_t: 'Ajuda', help_b: 'Como jogar:\n1) Conecte sua carteira TON na aba Carteira (o endereço é salvo automaticamente).\n2) Verifique sua carteira: conecte-a e toque em "Pagar 0.05 GRAM" na aba Carteira — apenas uma vez.\n3) Comece a minerar no Início; os resultados enchem o armazenamento e podem ser coletados a qualquer momento.\n4) Junte pontos com a sequência diária, missões, comissões de amigos e abra Caixas de Ferramentas para boosts permanentes.\n5) Saque a partir de 10,000 $ORB — o dono paga manualmente para sua carteira.\n\nA mineração pausa quando o armazenamento enche; colete primeiro para continuar. Níveis e ligas são baseados no seu saldo on-chain de ORB. Você também precisa manter $ORB on-chain igual a 25% do valor do saque na carteira. Há uma taxa de 5% — você recebe 95%.',
   support_t: 'Suporte', support_b: 'Precisa de ajuda ou encontrou um problema?\n\nFale com o dono do projeto pelos canais oficiais do ORBIT (canal do Telegram / conta X @woipokee1). Inclua seu ID do Telegram (está no Perfil) e descreva o problema — por exemplo, uma verificação não detectada ou um saque não pago.\n\nObservação: a equipe nunca pedirá sua frase-semente / senha da carteira. Nunca compartilhe com ninguém.',
@@ -1722,7 +1710,7 @@ es: {
   verify_sim_toast: 'Verificación simulada (modo demo). En modo real se requiere una transferencia de 0.05 GRAM.', withdraw_amount_first: 'Ingresa primero una cantidad de retiro.', withdraw_created: 'Solicitud de retiro de {amt} $ORB creada. En espera del pago del dueño.',
   streak_toast: 'Racha del día {day}: +{amt} $ORB.', tasks_rewards: 'Tareas y Recompensas', streak_word: 'Racha', day_word: 'día', claim_today: 'Reclamo de hoy', claimed_yes: 'sí ✓', not_yet: 'todavía no',
   level_league_title: 'Nivel y Liga', stats_title: 'Estadísticas', tools_owned: 'Herramientas', mining_crew: 'Equipo de Minería', tools_preview: 'Colección de Herramientas (vista previa)',
-  tools_empty_inv: 'Sin herramientas aún. Abre una Caja de Herramientas en la pestaña Estación.', joined_label: 'Se unió el',
+  tools_empty_inv: 'Sin herramientas aún.', joined_label: 'Se unió el',
   ledger_mining: 'Reclamo de minería', ledger_streak: 'Recompensa de racha', ledger_mission: 'Misión', ledger_commission: 'Comisión de amigo', ledger_welcome: 'Bono de bienvenida', ledger_withdraw: 'Retiro', ledger_upgrade: 'Mejora de estación', ledger_crate: 'Caja de Herramientas',
   help_t: 'Ayuda', help_b: 'Cómo jugar:\n1) Conecta tu billetera TON en la pestaña Billetera (la dirección se guarda automáticamente).\n2) Verifica tu billetera: conéctala y toca "Pagar 0.05 GRAM" en la pestaña Cartera, solo una vez.\n3) Empieza a minar desde Inicio; los resultados llenan el almacenamiento y se reclaman cuando quieras.\n4) Junta puntos con la racha diaria, misiones, comisiones de amigos y abre Cajas de Herramientas para boosts permanentes.\n5) Retira desde 10,000 $ORB: el dueño paga manualmente a tu billetera.\n\nLa minería se pausa cuando el almacenamiento se llena; reclama primero para continuar. Los niveles y ligas se basan en tu saldo on-chain de ORB. También debes mantener $ORB on-chain igual al 25% del monto del retiro en tu billetera. Aplica una comisión del 5%: recibes el 95%.',
   support_t: 'Soporte', support_b: '¿Necesitas ayuda o encontraste un problema?\n\nContacta al dueño del proyecto por los canales oficiales de ORBIT (canal de Telegram / cuenta X @woipokee1). Incluye tu ID de Telegram (está en el Perfil) y describe el problema, por ejemplo una verificación no detectada o un retiro sin pagar.\n\nNota: el equipo nunca pedirá tu frase semilla / contraseña de billetera. Nunca la compartas con nadie.',
@@ -1816,7 +1804,7 @@ de: {
   verify_sim_toast: 'Verifizierung simuliert (Demo-Modus). Im echten Modus ist eine Überweisung von 0.05 GRAM nötig.', withdraw_amount_first: 'Gib zuerst einen Auszahlungsbetrag ein.', withdraw_created: 'Auszahlungsanfrage über {amt} $ORB erstellt! Wartet auf Zahlung des Besitzers.',
   streak_toast: 'Streak Tag {day}: +{amt} $ORB!', tasks_rewards: 'Aufgaben & Belohnungen', streak_word: 'Streak', day_word: 'Tag', claim_today: 'Heute abgeholt', claimed_yes: 'ja ✓', not_yet: 'noch nicht',
   level_league_title: 'Level & Liga', stats_title: 'Statistiken', tools_owned: 'Werkzeuge im Besitz', mining_crew: 'Mining-Crew', tools_preview: 'Werkzeug-Sammlung (Vorschau)',
-  tools_empty_inv: 'Noch keine Werkzeuge. Öffne eine Werkzeugkiste im Station-Tab!', joined_label: 'Beigetreten am',
+  tools_empty_inv: 'Noch keine Werkzeuge.', joined_label: 'Beigetreten am',
   ledger_mining: 'Mining-Abholung', ledger_streak: 'Streak-Belohnung', ledger_mission: 'Mission', ledger_commission: 'Freundesprovision', ledger_welcome: 'Willkommensbonus', ledger_withdraw: 'Auszahlung', ledger_upgrade: 'Stations-Upgrade', ledger_crate: 'Werkzeugkiste',
   help_t: 'Hilfe', help_b: 'So spielst du:\n1) Verbinde deine TON-Wallet im Wallet-Tab (Adresse wird automatisch gespeichert).\n2) Verifiziere deine Wallet: verbinde sie und tippe im Wallet-Tab auf „0.05 GRAM zahlen“ — nur einmal.\n3) Starte das Mining auf der Startseite; Ergebnisse füllen das Lager und können jederzeit abgeholt werden.\n4) Sammle Punkte aus dem täglichen Streak, Missionen, Freundesprovisionen und öffne Werkzeugkisten für permanente Boosts.\n5) Zahle ab 10,000 $ORB aus — der Besitzer zahlt manuell an deine Wallet.\n\nMining pausiert, wenn das Lager voll ist; hole zuerst ab, um fortzufahren. Level & Ligen basieren auf deinem On-Chain-ORB-Guthaben. Du musst außerdem On-Chain-$ORB in Höhe von 25% des Auszahlungsbetrags in deiner Wallet halten. Es gilt eine Gebühr von 5% — du erhältst 95%.',
   support_t: 'Support', support_b: 'Brauchst du Hilfe oder hast du ein Problem gefunden?\n\nKontaktiere den Projektbesitzer über die offiziellen ORBIT-Kanäle (Telegram-Kanal / X-Account @woipokee1). Gib deine Telegram-ID an (steht im Profil) und beschreibe das Problem — zum Beispiel eine nicht erkannte Verifizierung oder eine unbezahlte Auszahlung.\n\nHinweis: Das Team wird dich niemals nach deiner Seed-Phrase / deinem Wallet-Passwort fragen. Teile sie mit niemandem.',
@@ -1910,7 +1898,7 @@ fr: {
   verify_sim_toast: 'Vérification simulée (mode démo). En mode réel, un transfert de 0.05 GRAM est requis.', withdraw_amount_first: 'Saisissez d’abord un montant de retrait.', withdraw_created: 'Demande de retrait de {amt} $ORB créée ! En attente du paiement du propriétaire.',
   streak_toast: 'Série du jour {day} : +{amt} $ORB !', tasks_rewards: 'Tâches et Récompenses', streak_word: 'Série', day_word: 'jour', claim_today: 'Réclame du jour', claimed_yes: 'oui ✓', not_yet: 'pas encore',
   level_league_title: 'Niveau et Ligue', stats_title: 'Statistiques', tools_owned: 'Outils Possédés', mining_crew: 'Équipe de Minage', tools_preview: 'Collection d’Outils (aperçu)',
-  tools_empty_inv: 'Aucun outil pour le moment. Ouvrez une Caisse d’Outils dans l’onglet Station !', joined_label: 'Inscrit le',
+  tools_empty_inv: 'Aucun outil pour le moment.', joined_label: 'Inscrit le',
   ledger_mining: 'Récolte de minage', ledger_streak: 'Récompense de série', ledger_mission: 'Mission', ledger_commission: 'Commission d’ami', ledger_welcome: 'Bonus de bienvenue', ledger_withdraw: 'Retrait', ledger_upgrade: 'Amélioration de station', ledger_crate: 'Caisse d’Outils',
   help_t: 'Aide', help_b: 'Comment jouer :\n1) Connectez votre portefeuille TON dans l’onglet Portefeuille (adresse enregistrée automatiquement).\n2) Vérifiez votre portefeuille : connectez-le et appuyez sur « Payer 0.05 GRAM » dans l’onglet Portefeuille — une seule fois.\n3) Commencez à miner depuis l’Accueil ; les résultats remplissent le stockage et se réclament à tout moment.\n4) Cumulez des points avec la série quotidienne, les missions, les commissions d’amis et ouvrez des Caisses d’Outils pour des boosts permanents.\n5) Retirez à partir de 10,000 $ORB — le propriétaire paie manuellement vers votre portefeuille.\n\nLe minage se met en pause quand le stockage est plein ; réclamez d’abord pour continuer. Les niveaux et ligues sont basés sur votre solde on-chain de ORB. Vous devez aussi détenir des $ORB on-chain égaux à 25 % du montant du retrait dans votre portefeuille. Des frais de 5 % s’appliquent — vous recevez 95 %.',
   support_t: 'Assistance', support_b: 'Besoin d’aide ou vous avez trouvé un problème ?\n\nContactez le propriétaire du projet via les canaux officiels ORBIT (canal Telegram / compte X @woipokee1). Indiquez votre ID Telegram (visible dans le Profil) et décrivez le problème — par exemple une vérification non détectée ou un retrait impayé.\n\nRemarque : l’équipe ne vous demandera jamais votre phrase de récupération / mot de passe de portefeuille. Ne les partagez jamais avec personne.',
@@ -2088,6 +2076,16 @@ Object.assign(STRINGS.pt, { tab_nft: 'NFT', nft_title: 'Mintar NFT ORBIT', nft_d
 Object.assign(STRINGS.es, { tab_nft: 'NFT', nft_title: 'Mintear NFT ORBIT', nft_desc: 'Solo existirán 100 NFT ORBIT en la app. Cada uno está numerado y vinculado a tu cuenta de billetera verificada.', nft_minted_label: 'vendidos', nft_remaining: 'Quedan {count} lugares', nft_sold_out: 'Agotado', nft_benefits: 'Beneficios del Holder', nft_benefit_min_t: 'Retira desde 5.000 $ORB', nft_benefit_min_d: 'La mitad del retiro mínimo regular de 10.000 $ORB.', nft_benefit_fee_t: 'Comisión de retiro de solo 1,5%', nft_benefit_fee_d: 'En lugar de la comisión regular del 5%: conservas el 98,5% de cada retiro.', nft_hold_note: 'El requisito de mantener 25% de $ORB on-chain sigue aplicando a cada retiro.', nft_inapp_note: 'Es un coleccionable dentro de la app registrado en tu cuenta ORBIT: no está listado ni se puede comerciar en marketplaces de NFT.', nft_owned: 'Tienes el NFT ORBIT', nft_owned_note: 'Tus beneficios de holder están activos: retiro mínimo de 5.000 $ORB, comisión 1,5%.', nft_price_label: 'Precio del mint', nft_mint_btn: 'Mintear por 5 GRAM', nft_check_btn: 'Comprobar Pago del Mint', nft_sim_btn: 'Simular Mint (solo demo)', nft_mint_note: 'Toca Mintear y confirma el pago de 5 GRAM en tu billetera. Tu número de NFT se asigna automáticamente al detectarse el pago.', nft_verify_first: 'Verifica primero tu billetera (pestaña Billetera) y vuelve para mintear.', nft_checking: 'Comprobando pago…', nft_sent: '¡Pago enviado! Comprobando tu mint…', nft_failed: 'Pago cancelado. Toca Mintear para intentarlo de nuevo.', nft_notfound: 'Aún no se encontró el pago del mint. Espera un minuto y comprueba de nuevo.', nft_minted_toast: '🖼️ ¡El NFT ORBIT #{num} es tuyo!', nft_holder_terms: 'Condiciones de holder del NFT #{num} activas: retiro mínimo 5.000 $ORB, comisión 1,5%.', wd_fee_label_pct: 'Comisión ({pct}%)', nft_holders: 'Holders de NFT', nft_no_holders: 'Aún no se minteó ningún NFT.', export_nft_csv: 'Exportar CSV de Holders de NFT', nft_review_note: 'mint(s) pagado(s) necesitan revisión (agotado).', ledger_nft: 'Mint de NFT ORBIT' });
 Object.assign(STRINGS.de, { tab_nft: 'NFT', nft_title: 'ORBIT NFT minten', nft_desc: 'Es wird nur 100 ORBIT NFTs in der App geben. Jedes ist nummeriert und an dein verifiziertes Wallet-Konto gebunden.', nft_minted_label: 'verkauft', nft_remaining: '{count} Plätze übrig', nft_sold_out: 'Ausverkauft', nft_benefits: 'Holder-Vorteile', nft_benefit_min_t: 'Auszahlung ab 5.000 $ORB', nft_benefit_min_d: 'Die Hälfte der regulären Mindestauszahlung von 10.000 $ORB.', nft_benefit_fee_t: 'Nur 1,5% Auszahlungsgebühr', nft_benefit_fee_d: 'Statt der regulären 5% Gebühr — du behältst 98,5% jeder Auszahlung.', nft_hold_note: 'Die Anforderung, 25% On-Chain-$ORB zu halten, gilt weiterhin für jede Auszahlung.', nft_inapp_note: 'Dies ist ein In-App-Sammlerstück auf deinem ORBIT-Konto — es ist nicht auf NFT-Marktplätzen gelistet oder handelbar.', nft_owned: 'Du besitzt das ORBIT NFT', nft_owned_note: 'Deine Holder-Vorteile sind aktiv: Mindestauszahlung 5.000 $ORB, Gebühr 1,5%.', nft_price_label: 'Mint-Preis', nft_mint_btn: 'Für 5 GRAM minten', nft_check_btn: 'Mint-Zahlung prüfen', nft_sim_btn: 'Mint simulieren (nur Demo)', nft_mint_note: 'Tippe auf Minten und bestätige die 5-GRAM-Zahlung in deiner Wallet-App. Deine NFT-Nummer wird automatisch vergeben, sobald die Zahlung erkannt wird.', nft_verify_first: 'Verifiziere zuerst deine Wallet (Tab Wallet) und komm dann zum Minten zurück.', nft_checking: 'Zahlung wird geprüft…', nft_sent: 'Zahlung gesendet! Dein Mint wird geprüft…', nft_failed: 'Zahlung abgebrochen. Tippe auf Minten, um es erneut zu versuchen.', nft_notfound: 'Mint-Zahlung noch nicht gefunden. Warte etwa eine Minute und prüfe erneut.', nft_minted_toast: '🖼️ ORBIT NFT #{num} gehört dir!', nft_holder_terms: 'Holder-Konditionen für NFT #{num} aktiv: Mindestauszahlung 5.000 $ORB, Gebühr 1,5%.', wd_fee_label_pct: 'Gebühr ({pct}%)', nft_holders: 'NFT-Holder', nft_no_holders: 'Noch kein NFT gemintet.', export_nft_csv: 'NFT-Holder-CSV exportieren', nft_review_note: 'bezahlte Mint(s) brauchen Prüfung (ausverkauft).', ledger_nft: 'ORBIT NFT Mint' });
 Object.assign(STRINGS.fr, { tab_nft: 'NFT', nft_title: 'Minter le NFT ORBIT', nft_desc: 'Il n’existera que 100 NFT ORBIT dans l’app. Chacun est numéroté et lié à votre compte de portefeuille vérifié.', nft_minted_label: 'vendus', nft_remaining: '{count} places restantes', nft_sold_out: 'Épuisé', nft_benefits: 'Avantages du Holder', nft_benefit_min_t: 'Retrait dès 5 000 $ORB', nft_benefit_min_d: 'La moitié du retrait minimum habituel de 10 000 $ORB.', nft_benefit_fee_t: 'Frais de retrait de 1,5 % seulement', nft_benefit_fee_d: 'Au lieu des frais habituels de 5 % — vous gardez 98,5 % de chaque retrait.', nft_hold_note: 'L’exigence de détenir 25 % de $ORB on-chain s’applique toujours à chaque retrait.', nft_inapp_note: 'C’est un objet de collection dans l’app, enregistré sur votre compte ORBIT — il n’est ni listé ni échangeable sur les marketplaces NFT.', nft_owned: 'Vous possédez le NFT ORBIT', nft_owned_note: 'Vos avantages de holder sont actifs : retrait minimum 5 000 $ORB, frais 1,5 %.', nft_price_label: 'Prix du mint', nft_mint_btn: 'Minter pour 5 GRAM', nft_check_btn: 'Vérifier le Paiement du Mint', nft_sim_btn: 'Simuler le Mint (démo uniquement)', nft_mint_note: 'Appuyez sur Minter et confirmez le paiement de 5 GRAM dans votre portefeuille. Votre numéro de NFT est attribué automatiquement dès que le paiement est détecté.', nft_verify_first: 'Vérifiez d’abord votre portefeuille (onglet Portefeuille), puis revenez minter.', nft_checking: 'Vérification du paiement…', nft_sent: 'Paiement envoyé ! Vérification de votre mint…', nft_failed: 'Paiement annulé. Appuyez sur Minter pour réessayer.', nft_notfound: 'Paiement du mint introuvable pour le moment. Attendez environ une minute et réessayez.', nft_minted_toast: '🖼️ Le NFT ORBIT #{num} est à vous !', nft_holder_terms: 'Conditions holder du NFT #{num} actives : retrait minimum 5 000 $ORB, frais 1,5 %.', wd_fee_label_pct: 'Frais ({pct} %)', nft_holders: 'Holders NFT', nft_no_holders: 'Aucun NFT minté pour le moment.', export_nft_csv: 'Exporter le CSV des Holders NFT', nft_review_note: 'mint(s) payé(s) à examiner (épuisé).', ledger_nft: 'Mint NFT ORBIT' });
+Object.assign(STRINGS.en, { nft_promo_title: 'ORBIT NFT — Only 100 slots!', nft_promo_sub: 'Mint for 5 GRAM • withdraw from 5,000 ORB • 1.5% fee' });
+Object.assign(STRINGS.id, { nft_promo_title: 'NFT ORBIT — Cuma 100 slot!', nft_promo_sub: 'Mint 5 GRAM • withdraw mulai 5.000 ORB • fee 1,5%' });
+Object.assign(STRINGS.ru, { nft_promo_title: 'NFT ORBIT — всего 100 мест!', nft_promo_sub: 'Минт за 5 GRAM • вывод от 5 000 ORB • комиссия 1,5%' });
+Object.assign(STRINGS.hi, { nft_promo_title: 'ORBIT NFT — सिर्फ़ 100 स्लॉट!', nft_promo_sub: '5 GRAM में मिंट • 5,000 ORB से विथड्रॉअल • 1.5% फीस' });
+Object.assign(STRINGS.bn, { nft_promo_title: 'ORBIT NFT — মাত্র 100টি স্লট!', nft_promo_sub: '5 GRAM-এ মিন্ট • 5,000 ORB থেকে উত্তোলন • 1.5% ফি' });
+Object.assign(STRINGS.pl, { nft_promo_title: 'NFT ORBIT — tylko 100 miejsc!', nft_promo_sub: 'Mintuj za 5 GRAM • wypłata od 5 000 ORB • opłata 1,5%' });
+Object.assign(STRINGS.pt, { nft_promo_title: 'NFT ORBIT — só 100 vagas!', nft_promo_sub: 'Mintar por 5 GRAM • saque a partir de 5.000 ORB • taxa de 1,5%' });
+Object.assign(STRINGS.es, { nft_promo_title: 'NFT ORBIT — ¡solo 100 lugares!', nft_promo_sub: 'Mintea por 5 GRAM • retira desde 5.000 ORB • comisión 1,5%' });
+Object.assign(STRINGS.de, { nft_promo_title: 'ORBIT NFT — nur 100 Plätze!', nft_promo_sub: 'Für 5 GRAM minten • Auszahlung ab 5.000 ORB • 1,5% Gebühr' });
+Object.assign(STRINGS.fr, { nft_promo_title: 'NFT ORBIT — 100 places seulement !', nft_promo_sub: 'Minter pour 5 GRAM • retrait dès 5 000 ORB • frais 1,5 %' });
 /* Alasan ban (10 bahasa) */
 Object.assign(STRINGS.en, { ban_reason_title: 'Ban reason', ban_reason_ph: 'Reason (shown to the user)', ban_preset_multi: 'Multi-account', ban_preset_cheat: 'Cheating / Bot', ban_preset_abuse: 'Abuse', ban_reason_label: 'Reason:' });
 Object.assign(STRINGS.id, { ban_reason_title: 'Alasan ban', ban_reason_ph: 'Alasan (ditampilkan ke user)', ban_preset_multi: 'Multi-akun', ban_preset_cheat: 'Curang / Bot', ban_preset_abuse: 'Penyalahgunaan', ban_reason_label: 'Alasan:' });
@@ -2405,7 +2403,7 @@ async function fetchMarket() { if (MODE === 'local') return Local.market(); retu
 function setState(st) { STATE = st; clockOffset = (st.serverNow || Date.now()) - Date.now(); }
 
 /* -------------------------------- Navigasi -------------------------------- */
-const TAB_IDS = ['beranda', 'mining', 'tambang', 'pasar', 'nft', 'teman', 'dompet'];
+const TAB_IDS = ['beranda', 'mining', 'nft', 'pasar', 'teman', 'dompet'];
 const SCR_IDS = ['scr-misi', 'scr-levels', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif', 'scr-owner'];
 function hideAll() {
   TAB_IDS.forEach(t => { $('tab-' + t).hidden = true; });
@@ -2443,6 +2441,12 @@ document.querySelectorAll('[data-goto]').forEach(el => {
   };
 });
 $('gotoMining').onclick = () => showTab('mining');
+$('nftPromo').onclick = () => { buzz(); showTab('nft'); };
+$('nftPromoClose').onclick = (e) => {
+  e.stopPropagation(); buzz();
+  try { localStorage.setItem('gm_nft_promo_dismissed', new Date().toDateString()); } catch (err) {}
+  $('nftPromo').hidden = true;
+};
 $('gotoMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('gotoLevels').onclick = () => openLevels();
 $('lvlSearch').addEventListener('input', () => {
@@ -2510,7 +2514,17 @@ function renderHome() {
   mb.hidden = !s.claimableCount;
   mb.textContent = s.claimableCount;
   renderStreak();
+  renderNftPromo();
   tick();
+}
+function renderNftPromo() {
+  const el = $('nftPromo'); if (!el || !STATE) return;
+  const n = STATE.nft || { supply: CFG.NFT_SUPPLY, minted: 0, remaining: CFG.NFT_SUPPLY, owned: null };
+  let dismissed = false;
+  try { dismissed = localStorage.getItem('gm_nft_promo_dismissed') === new Date().toDateString(); } catch (e) {}
+  const hide = dismissed || !!n.owned || n.remaining <= 0;
+  el.hidden = hide;
+  if (!hide) $('nftPromoCount').textContent = fmt(n.minted) + '/' + fmt(n.supply) + ' ' + t('nft_minted_label') + ' ›';
 }
 function renderStreak() {
   const s = STATE; if (!s) return;
@@ -2746,51 +2760,6 @@ const UPG_DESC = {
   storage: lv => t('upg_desc_storage', { cap: fmt(STATE.storageCap) }),
   cart: lv => t('upg_desc_cart', { mult: fmt(STATE.boosts.bonusMult) }),
 };
-const UPG_ICONS = { pickaxe: 'pickaxe', storage: 'warehouse', cart: 'minecart' };
-const TOOL_ICONS = { beliung_besi: 'pickaxe', lampu_tambang: 'lamp', kipas_lorong: 'fan', gerobak: 'cart' };
-function renderTambang() {
-  const s = STATE; if (!s) return;
-  const box = $('upgradeList');
-  box.innerHTML = '';
-  ['pickaxe', 'storage', 'cart'].forEach(type => {
-    const u = s.upgrades[type], def = CFG.UPGRADES[type];
-    const card = document.createElement('div');
-    card.className = 'card';
-    const wrap = document.createElement('div');
-    wrap.className = 'upg';
-    const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon(UPG_ICONS[type] || 'box');
-    const info = document.createElement('div'); info.className = 'info';
-    const t = document.createElement('div'); t.className = 't'; t.textContent = tr('module_prefix') + ' ' + tr('upg_' + type);
-    const lvl = document.createElement('div'); lvl.className = 'lvl'; lvl.textContent = tr('level_word') + ' ' + u.level + ' / ' + u.max;
-    const d = document.createElement('div'); d.className = 'd'; d.innerHTML = UPG_DESC[type](u.level);
-    info.appendChild(t); info.appendChild(lvl); info.appendChild(d);
-    wrap.appendChild(ic); wrap.appendChild(info);
-    const btn = document.createElement('button');
-    if (u.nextCost == null) { btn.className = 'btn ghost'; btn.textContent = tr('max_btn'); btn.disabled = true; }
-    else {
-      btn.className = 'btn' + (s.balance < u.nextCost ? ' ghost' : '');
-      btn.innerHTML = icon('up') + '<span>' + fmt(u.nextCost) + '</span>';
-      btn.onclick = () => buyUpgrade(type);
-    }
-    wrap.appendChild(btn);
-    card.appendChild(wrap);
-    box.appendChild(card);
-  });
-  const grid = $('invGrid');
-  grid.innerHTML = '';
-  s.inventory.forEach(it => {
-    const c = document.createElement('div');
-    c.className = 'invCard';
-    const ef = tr(it.kind === 'rate' ? 'effect_rate' : it.kind === 'storage' ? 'effect_storage' : 'effect_bonus', { pct: fmt(it.per * 100) });
-    c.innerHTML = '<div class="ic"></div><div class="nm"></div><div class="ct"></div><div class="ef"></div>';
-    c.querySelector('.ic').innerHTML = icon(TOOL_ICONS[it.id] || 'toolbox');
-    c.querySelector('.nm').textContent = tr('eq_' + it.id);
-    c.querySelector('.ct').textContent = 'x' + it.count;
-    c.querySelector('.ef').textContent = ef;
-    grid.appendChild(c);
-  });
-  $('crateCostText').textContent = fmt(s.crateCost) + ' $ORB';
-}
 function renderMisi() {
   const s = STATE; if (!s) return;
   document.querySelectorAll('#misiFilters .fchip').forEach(ch => ch.classList.toggle('active', ch.dataset.filter === misiFilter));
@@ -3267,7 +3236,7 @@ function renderNft() {
   $('nftMintNote').textContent = !s.verified ? t('nft_verify_first') : t('nft_mint_note');
 }
 function renderAll() {
-  renderHeader(); renderHome(); renderMining(); renderTambang(); renderNft(); renderFriends(); renderDompet(); renderHistory();
+  renderHeader(); renderHome(); renderMining(); renderNft(); renderFriends(); renderDompet(); renderHistory();
 }
 
 /* --------------------------------- Events --------------------------------- */
@@ -3322,25 +3291,6 @@ async function claimTask(taskId) {
     toast(t('mission_done_toast', { amt: fmt(r.reward) }));
   } catch (e) { handleErr(e); }
 }
-async function buyUpgrade(type) {
-  buzz();
-  try {
-    const r = await act('upgrades/buy', { type });
-    setState(r.state); renderAll();
-    buzz('success');
-    toast(t('upgrade_toast', { name: t('upg_' + type), lvl: r.newLevel }));
-  } catch (e) { handleErr(e); }
-}
-$('crateBtn').onclick = async () => {
-  buzz();
-  try {
-    const r = await act('crates/buy');
-    setState(r.state); renderAll();
-    buzz('success'); coinBurst();
-    $('crateResult').textContent = t('crate_result', { icon: '', name: t('eq_' + r.item.id) }).replace(/\s{2,}/g, ' ');
-    toast(t('crate_toast', { name: t('eq_' + r.item.id) }));
-  } catch (e) { handleErr(e); }
-};
 $('walletRefresh').onclick = async () => {
   buzz();
   try { setState(await fetchState()); renderAll(); toast(t('refresh_onchain_toast')); } catch (e) { handleErr(e); }
