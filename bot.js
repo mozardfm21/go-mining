@@ -87,6 +87,7 @@ async function handleMessage(msg) {
         `⛏️ Mine *500 $ORB* every day\n` +
         `🎯 Complete missions & daily check-in\n` +
         `👥 Invite friends, earn 5% commission\n\n` +
+        `📣 Channel: @orbitmining_1\n\n` +
         `Tap below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {

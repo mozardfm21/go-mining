@@ -248,11 +248,14 @@ const TZ = 'Asia/Jakarta';
 const dtf = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
 function jakartaDate(ts) { return dtf.format(new Date(ts)); }
 function round4(n) { return Math.round(n * 10000) / 10000; }
-function addLedger(userId, type, amount, note) {
-  db.ledger.push({
+/* key+params: label ledger dirender frontend sesuai bahasa user (note = fallback/admin). */
+function addLedger(userId, type, amount, note, key, params) {
+  const entry = {
     id: 'lg_' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'),
     userId, type, amount: round4(amount), note: note || '', createdAt: Date.now(),
-  });
+  };
+  if (key) { entry.key = key; entry.params = params || {}; }
+  db.ledger.push(entry);
   if (db.ledger.length > 20000) db.ledger = db.ledger.slice(-20000);
 }
 function ledgerOf(userId, type, limit) {
@@ -349,7 +352,7 @@ function assignNft(user, tx) {
   const rec = { number, userId: user.id, username: user.username || '', tonAddress: user.tonAddress || '', tx: tx || null, mintedAt: Date.now() };
   db.nftMints.push(rec);
   user.nft = { number, mintedAt: rec.mintedAt, tx: rec.tx };
-  addLedger(user.id, 'nft', 0, 'Mint NFT ORBIT #' + number + ' (' + CONFIG.NFT_PRICE_LABEL + ')');
+  addLedger(user.id, 'nft', 0, 'Mint NFT ORBIT #' + number + ' (' + CONFIG.NFT_PRICE_LABEL + ')', 'nft', { num: number, price: CONFIG.NFT_PRICE_LABEL });
   return { status: 'minted', number };
 }
 function notifyNftMint(user, number) {
@@ -382,7 +385,7 @@ function createUser(tgUser, startParam) {
     if (inviterId && inviterId !== id && db.users[inviterId]) {
       user.referredBy = inviterId;
       user.balance += CONFIG.REFERRAL_WELCOME_BONUS;
-      addLedger(id, 'sambutan', CONFIG.REFERRAL_WELCOME_BONUS, 'Bonus selamat datang dari undangan teman');
+      addLedger(id, 'sambutan', CONFIG.REFERRAL_WELCOME_BONUS, 'Bonus selamat datang dari undangan teman', 'welcome');
       const inviter = db.users[inviterId];
       const totalRefs = referralsOf(inviterId).length + 1;
       notifyTelegram(inviterId,
@@ -591,7 +594,7 @@ async function getMarket() {
     return data;
   } catch (_) {
     if (marketCache.data) return { ...marketCache.data, stale: true };
-    return { ok: false, error: 'Harga pasar belum bisa dimuat. Coba lagi sebentar ya.' };
+    return { ok: false, code: 'MARKET_UNAVAILABLE', error: 'Harga pasar belum bisa dimuat. Coba lagi sebentar ya.' };
   }
 }
 
@@ -1073,15 +1076,15 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     let tgUser = null, startParam = null;
     if (body && body.demo === true) {
-      if (!DEMO_MODE) return sendJson(res, 403, { error: 'Mode demo nonaktif (BOT_TOKEN terisi).' });
+      if (!DEMO_MODE) return sendJson(res, 403, { error: 'Mode demo nonaktif (BOT_TOKEN terisi).', code: 'DEMO_DISABLED' });
       const d = body.demoUser || {};
       if (d.id == null) return sendJson(res, 400, { error: 'demoUser.id wajib diisi.' });
       tgUser = { id: d.id, username: d.username || 'demo', first_name: d.first_name || d.firstName || 'Demo' };
       startParam = body.startParam || null;
     } else if (body && typeof body.initData === 'string' && body.initData) {
-      if (DEMO_MODE) return sendJson(res, 400, { error: 'Server mode demo: BOT_TOKEN belum diisi.' });
+      if (DEMO_MODE) return sendJson(res, 400, { error: 'Server mode demo: BOT_TOKEN belum diisi.', code: 'DEMO_SERVER_NO_TOKEN' });
       const v = validateInitData(body.initData);
-      if (!v) return sendJson(res, 401, { error: 'initData tidak valid / kedaluwarsa.' });
+      if (!v) return sendJson(res, 401, { error: 'initData tidak valid / kedaluwarsa.', code: 'INITDATA_INVALID' });
       tgUser = v.user;
       startParam = v.startParam || body.startParam || null;
     } else {
@@ -1098,9 +1101,9 @@ async function handleApi(req, res, pathname) {
   }
 
   const user = authUser(req);
-  if (!user) return sendJson(res, 401, { error: 'Sesi tidak valid. Silakan login ulang.' });
+  if (!user) return sendJson(res, 401, { error: 'Sesi tidak valid. Silakan login ulang.', code: 'SESSION_INVALID' });
   if (user.banned) {
-    return sendJson(res, 403, { error: 'Akun kamu diblokir oleh pemilik.', banned: true, state: buildState(user) });
+    return sendJson(res, 403, { error: 'Akun kamu diblokir oleh pemilik.', code: 'BANNED', banned: true, state: buildState(user) });
   }
   user.lastActiveAt = Date.now();
 
@@ -1122,14 +1125,14 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     const addr = (body && typeof body.address === 'string') ? body.address.trim() : '';
     if (addr && !isValidTonAddress(addr)) {
-      return sendJson(res, 400, { error: 'Format alamat TON tidak dikenal.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Format alamat TON tidak dikenal.', code: 'WALLET_ADDRESS_INVALID', state: buildState(user) });
     }
     // Wallet terkunci permanen setelah terverifikasi: alamat terverifikasi
     // terikat ke akun, percobaan ganti/hapus ditolak server.
     const boundAddr = user.verifiedAddress || (user.verified ? user.tonAddress : '');
     if (user.verified && boundAddr) {
       if (!addr || tonToRaw(addr) !== tonToRaw(boundAddr)) {
-        return sendJson(res, 403, { error: 'Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.', locked: true, state: buildState(user) });
+        return sendJson(res, 403, { error: 'Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.', code: 'WALLET_LOCKED', locked: true, state: buildState(user) });
       }
       return sendJson(res, 200, { ok: true, locked: true, tonAddress: user.tonAddress, state: buildState(user) });
     }
@@ -1143,10 +1146,10 @@ async function handleApi(req, res, pathname) {
   /* ---- Verifikasi ---- */
   if (req.method === 'POST' && pathname === '/api/verify/check') {
     if (user.verified) return sendJson(res, 200, { ok: true, verified: true, state: buildState(user) });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum cek verifikasi.', state: buildState(user) });
-    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol "Simulasi Verifikasi" ya.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum cek verifikasi.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol "Simulasi Verifikasi" ya.', code: 'DEMO_USE_SIMULATE', state: buildState(user) });
     const r = await checkVerificationOnChain(user);
-    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', code: 'TON_CHECK_RETRY', retry: true, state: buildState(user) });
     if (r.status === 'found') {
       user.verified = true;
       user.verifiedAddress = user.tonAddress;
@@ -1162,12 +1165,12 @@ async function handleApi(req, res, pathname) {
       }
       return sendJson(res, 200, { ok: true, verified: true, tx: r.tx, state: buildState(user) });
     }
-    return sendJson(res, 200, { ok: false, verified: false, message: 'Transfer verifikasi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
+    return sendJson(res, 200, { ok: false, verified: false, code: 'VERIFY_NOT_FOUND', message: 'Transfer verifikasi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
   }
 
   if (req.method === 'POST' && pathname === '/api/verify/simulate') {
-    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi verifikasi hanya tersedia di mode demo.' });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum verifikasi.', state: buildState(user) });
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi verifikasi hanya tersedia di mode demo.', code: 'SIMULATE_DEMO_ONLY' });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum verifikasi.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
     user.verified = true;
     user.verifiedAddress = user.tonAddress;
     user.verifyTx = 'demo-simulasi';
@@ -1179,11 +1182,11 @@ async function handleApi(req, res, pathname) {
   /* ---- Mint NFT ORBIT (wajib terverifikasi; 100 slot; 1 per akun) ---- */
   if (req.method === 'POST' && pathname === '/api/nft/check') {
     if (isNftHolder(user)) return sendJson(res, 200, { ok: true, owned: true, number: user.nft.number, state: buildState(user) });
-    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', state: buildState(user) });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum mint NFT.', state: buildState(user) });
-    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi mint ya.', state: buildState(user) });
+    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', code: 'NFT_VERIFY_FIRST', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum mint NFT.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi mint ya.', code: 'DEMO_USE_SIMULATE', state: buildState(user) });
     const r = await checkNftPaymentOnChain(user);
-    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', code: 'TON_CHECK_RETRY', retry: true, state: buildState(user) });
     if (r.status === 'found') {
       const a = assignNft(user, r.tx);
       saveDb();
@@ -1194,30 +1197,30 @@ async function handleApi(req, res, pathname) {
       if (a.status === 'owned') return sendJson(res, 200, { ok: true, owned: true, number: a.number, state: buildState(user) });
       if (a.status === 'sold_out') {
         if (ADMIN_TG_ID) notifyTelegram(ADMIN_TG_ID, '⚠️ Pembayaran mint NFT masuk tapi slot sudah habis — perlu ditinjau/refund. User: ' + displayName(user) + ' (' + user.id + '), wallet: ' + user.tonAddress);
-        return sendJson(res, 200, { ok: false, soldOut: true, message: 'Maaf, 100 slot NFT sudah habis. Pembayaranmu tercatat dan akan ditinjau pemilik.', state: buildState(user) });
+        return sendJson(res, 200, { ok: false, soldOut: true, code: 'NFT_SOLD_OUT_REVIEW', message: 'Maaf, 100 slot NFT sudah habis. Pembayaranmu tercatat dan akan ditinjau pemilik.', state: buildState(user) });
       }
-      return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai untuk mint.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai untuk mint.', code: 'PAYMENT_ALREADY_USED', state: buildState(user) });
     }
     const soldOut = nftMintedCount() >= CONFIG.NFT_SUPPLY;
-    return sendJson(res, 200, { ok: false, soldOut, message: soldOut ? 'Maaf, 100 slot NFT sudah habis.' : 'Pembayaran mint belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
+    return sendJson(res, 200, { ok: false, soldOut, code: soldOut ? 'NFT_SOLD_OUT' : 'MINT_NOT_FOUND', message: soldOut ? 'Maaf, 100 slot NFT sudah habis.' : 'Pembayaran mint belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
   }
 
   if (req.method === 'POST' && pathname === '/api/nft/simulate') {
-    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi mint hanya tersedia di mode demo.' });
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi mint hanya tersedia di mode demo.', code: 'SIMULATE_DEMO_ONLY' });
     if (isNftHolder(user)) return sendJson(res, 200, { ok: true, owned: true, number: user.nft.number, state: buildState(user) });
-    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', state: buildState(user) });
+    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', code: 'NFT_VERIFY_FIRST', state: buildState(user) });
     const a = assignNft(user, 'demo-simulasi-' + user.id);
     saveDb();
     if (a.status === 'minted') return sendJson(res, 200, { ok: true, minted: true, simulated: true, number: a.number, state: buildState(user) });
-    if (a.status === 'sold_out') return sendJson(res, 200, { ok: false, soldOut: true, message: 'Maaf, 100 slot NFT sudah habis.', state: buildState(user) });
-    return sendJson(res, 400, { error: 'Mint gagal.', state: buildState(user) });
+    if (a.status === 'sold_out') return sendJson(res, 200, { ok: false, soldOut: true, code: 'NFT_SOLD_OUT', message: 'Maaf, 100 slot NFT sudah habis.', state: buildState(user) });
+    return sendJson(res, 400, { error: 'Mint gagal.', code: 'MINT_FAILED', state: buildState(user) });
   }
 
   /* ---- Cek link channel/bot: bot sudah admin? (auto-verify) ---- */
   if (req.method === 'POST' && pathname === '/api/missions/check-channel') {
     const body = await readBody(req);
     const link = String((body && body.link) || '').trim().slice(0, 500);
-    if (!link) return sendJson(res, 400, { error: 'Link wajib diisi.', state: buildState(user) });
+    if (!link) return sendJson(res, 400, { error: 'Link wajib diisi.', code: 'LINK_REQUIRED', state: buildState(user) });
     const det = await detectChannelMission(link);
     return sendJson(res, 200, { ok: true, botUsername: botUsername(), ...det });
   }
@@ -1228,15 +1231,15 @@ async function handleApi(req, res, pathname) {
     const title = String((body && body.title) || '').trim().slice(0, 80);
     const link = String((body && body.link) || '').trim().slice(0, 500);
     const desc = String((body && body.desc) || '').trim().slice(0, 300);
-    if (!title) return sendJson(res, 400, { error: 'Judul promosi wajib diisi.', state: buildState(user) });
+    if (!title) return sendJson(res, 400, { error: 'Judul promosi wajib diisi.', code: 'PROMO_TITLE_REQUIRED', state: buildState(user) });
     if (!PROMO_LINK_RE.test(link)) {
-      return sendJson(res, 400, { error: 'Link harus URL channel/bot Telegram (https://t.me/…).', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Link harus URL channel/bot Telegram (https://t.me/…).', code: 'PROMO_LINK_INVALID', state: buildState(user) });
     }
     if (!db.promoRequests) db.promoRequests = [];
     const activeReq = db.promoRequests.find(r => String(r.userId) === String(user.id) &&
       (r.status === 'awaiting_payment' || r.status === 'pending'));
     if (activeReq) {
-      return sendJson(res, 400, { error: 'Kamu masih punya pengajuan promosi yang berjalan. Tunggu sampai selesai dulu ya.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Kamu masih punya pengajuan promosi yang berjalan. Tunggu sampai selesai dulu ya.', code: 'PROMO_ACTIVE_EXISTS', state: buildState(user) });
     }
     const det = await detectChannelMission(link);
     const request = {
@@ -1260,15 +1263,15 @@ async function handleApi(req, res, pathname) {
     if (!request) {
       const mine = myPromoRequest(user);
       if (mine && mine.status === 'pending') return sendJson(res, 200, { ok: true, pending: true, request: mine, state: buildState(user) });
-      return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', code: 'PROMO_NO_PENDING', state: buildState(user) });
     }
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum membayar promosi.', state: buildState(user) });
-    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi pembayaran ya.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum membayar promosi.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi pembayaran ya.', code: 'DEMO_USE_SIMULATE', state: buildState(user) });
     const r = await checkPromoPaymentOnChain(user, request);
-    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', code: 'TON_CHECK_RETRY', retry: true, state: buildState(user) });
     if (r.status === 'found') {
       if (r.tx && db.promoRequests.some(x => x.id !== request.id && x.tx === r.tx)) {
-        return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai.', state: buildState(user) });
+        return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai.', code: 'PAYMENT_ALREADY_USED', state: buildState(user) });
       }
       request.status = 'pending';
       request.tx = r.tx;
@@ -1277,13 +1280,13 @@ async function handleApi(req, res, pathname) {
       notifyPromoRequest(user, request);
       return sendJson(res, 200, { ok: true, pending: true, request: promoRequestView(request), state: buildState(user) });
     }
-    return sendJson(res, 200, { ok: false, message: 'Pembayaran promosi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
+    return sendJson(res, 200, { ok: false, code: 'PROMO_NOT_FOUND', message: 'Pembayaran promosi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
   }
 
   if (req.method === 'POST' && pathname === '/api/promo/simulate') {
-    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi pembayaran hanya tersedia di mode demo.' });
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi pembayaran hanya tersedia di mode demo.', code: 'SIMULATE_DEMO_ONLY' });
     const request = (db.promoRequests || []).find(r => String(r.userId) === String(user.id) && r.status === 'awaiting_payment');
-    if (!request) return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', state: buildState(user) });
+    if (!request) return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', code: 'PROMO_NO_PENDING', state: buildState(user) });
     request.status = 'pending';
     request.tx = 'demo-simulasi-' + request.id;
     request.paidAt = Date.now();
@@ -1295,9 +1298,9 @@ async function handleApi(req, res, pathname) {
   /* ---- Mining (wajib terverifikasi) ---- */
   if (req.method === 'POST' && pathname === '/api/mining/start') {
     if (!user.verified) {
-      return sendJson(res, 403, { error: 'Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', state: buildState(user) });
+      return sendJson(res, 403, { error: 'Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', code: 'NOT_VERIFIED_MINING', state: buildState(user) });
     }
-    if (user.miningStartedAt) return sendJson(res, 400, { error: 'Mining sudah berjalan.', state: buildState(user) });
+    if (user.miningStartedAt) return sendJson(res, 400, { error: 'Mining sudah berjalan.', code: 'MINING_ALREADY_RUNNING', state: buildState(user) });
     user.miningStartedAt = Date.now();
     saveDb();
     return sendJson(res, 200, { ok: true, state: buildState(user) });
@@ -1307,12 +1310,12 @@ async function handleApi(req, res, pathname) {
     const now = Date.now();
     const amount = accrued(user, now);
     if (!user.miningStartedAt || amount <= 0) {
-      return sendJson(res, 400, { error: 'Belum ada hasil mining untuk diklaim.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Belum ada hasil mining untuk diklaim.', code: 'NOTHING_TO_CLAIM', state: buildState(user) });
     }
     const credited = round4(amount);
     user.balance += credited;
     user.totalMined += credited;
-    addLedger(user.id, 'mining', credited, 'Klaim hasil mining');
+    addLedger(user.id, 'mining', credited, 'Klaim hasil mining', 'mining');
     user.miningStartedAt = amount >= effCap(user) ? null : now;
     // Komisi 5% untuk pengundang, dari klaim teman yang TERVERIFIKASI.
     if (user.verified && user.referredBy) {
@@ -1323,7 +1326,7 @@ async function handleApi(req, res, pathname) {
         if (comm > 0) {
           inviter.balance += comm;
           inviter.commissionEarnings += comm;
-          addLedger(inviter.id, 'komisi', comm, 'Komisi 5% dari klaim ' + (user.firstName || user.username || ('ID ' + user.id)));
+          addLedger(inviter.id, 'komisi', comm, 'Komisi 5% dari klaim ' + (user.firstName || user.username || ('ID ' + user.id)), 'commission', { name: user.firstName || user.username || ('ID ' + user.id) });
         }
       }
     }
@@ -1336,13 +1339,13 @@ async function handleApi(req, res, pathname) {
     const now = Date.now();
     const info = streakNext(user, now);
     if (info.claimedToday) {
-      return sendJson(res, 400, { error: 'Hadiah streak hari ini sudah diklaim. Besok lagi ya!', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Hadiah streak hari ini sudah diklaim. Besok lagi ya!', code: 'STREAK_ALREADY_CLAIMED', state: buildState(user) });
     }
     const reward = round4(CONFIG.STREAK_REWARDS[info.nextDay - 1] * bonusMult(user));
     user.streakDay = info.nextDay;
     user.lastStreakDate = jakartaDate(now);
     user.balance += reward;
-    addLedger(user.id, 'streak', reward, 'Hadiah streak hari ke-' + info.nextDay);
+    addLedger(user.id, 'streak', reward, 'Hadiah streak hari ke-' + info.nextDay, 'streak', { day: info.nextDay });
     saveDb();
     return sendJson(res, 200, { ok: true, reward, day: info.nextDay, state: buildState(user) });
   }
@@ -1355,9 +1358,9 @@ async function handleApi(req, res, pathname) {
     // (user banned sudah tertahan gerbang banned di atas).
     const custom = (db.customMissions || []).find(m => m.id === taskId);
     if (custom) {
-      if (custom.active === false) return sendJson(res, 400, { error: 'Misi ini sudah tidak aktif.', state: buildState(user) });
+      if (custom.active === false) return sendJson(res, 400, { error: 'Misi ini sudah tidak aktif.', code: 'MISSION_INACTIVE', state: buildState(user) });
       if (!user.customClaimed) user.customClaimed = {};
-      if (user.customClaimed[custom.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
+      if (user.customClaimed[custom.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', code: 'MISSION_ALREADY_CLAIMED', state: buildState(user) });
       // Misi channel auto-verify: join dicek server (auto-approve).
       // Bot kehilangan admin / Bot API gagal -> fallback honor-system.
       const joinCheck = await verifyMissionJoin(custom, user);
@@ -1371,15 +1374,15 @@ async function handleApi(req, res, pathname) {
       user.customClaimed[custom.id] = Date.now();
       custom.claimCount = (custom.claimCount || 0) + 1;
       user.balance = round4(user.balance + reward);
-      addLedger(user.id, 'misi', reward, 'Misi: ' + custom.title);
+      addLedger(user.id, 'misi', reward, 'Misi: ' + custom.title, 'mission_custom', { title: custom.title });
       saveDb();
       return sendJson(res, 200, { ok: true, reward, state: buildState(user) });
     }
     const mission = CONFIG.MISSIONS.find(m => m.id === taskId);
-    if (!mission) return sendJson(res, 404, { error: 'Misi tidak ditemukan.' });
-    if (user.tasksClaimed[mission.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
+    if (!mission) return sendJson(res, 404, { error: 'Misi tidak ditemukan.', code: 'MISSION_NOT_FOUND' });
+    if (user.tasksClaimed[mission.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', code: 'MISSION_ALREADY_CLAIMED', state: buildState(user) });
     const ms = missionState(user, mission);
-    if (!ms.canClaim) return sendJson(res, 400, { error: 'Syarat misi belum terpenuhi.', state: buildState(user) });
+    if (!ms.canClaim) return sendJson(res, 400, { error: 'Syarat misi belum terpenuhi.', code: 'MISSION_REQUIREMENT_NOT_MET', state: buildState(user) });
     if (mission.id === 'join_channel') {
       if (!CHANNEL_ID) return sendJson(res, 400, { error: 'Misi channel belum dikonfigurasi.', code: 'CHANNEL_NOT_CONFIGURED', state: buildState(user) });
       const member = await checkChannelMembership(user.id);
@@ -1389,7 +1392,7 @@ async function handleApi(req, res, pathname) {
     const reward = round4(mission.reward * bonusMult(user));
     user.tasksClaimed[mission.id] = Date.now();
     user.balance += reward;
-    addLedger(user.id, 'misi', reward, 'Misi: ' + mission.title);
+    addLedger(user.id, 'misi', reward, 'Misi: ' + mission.title, 'mission', { mission: mission.id });
     saveDb();
     return sendJson(res, 200, { ok: true, reward, state: buildState(user) });
   }
@@ -1399,16 +1402,16 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     const type = body && body.type;
     const def = CONFIG.UPGRADES[type];
-    if (!def) return sendJson(res, 400, { error: 'Jenis upgrade tidak dikenal.', state: buildState(user) });
+    if (!def) return sendJson(res, 400, { error: 'Jenis upgrade tidak dikenal.', code: 'UPGRADE_UNKNOWN', state: buildState(user) });
     const level = user.upgrades[type];
-    if (level >= def.max) return sendJson(res, 400, { error: def.name + ' sudah level maksimal.', state: buildState(user) });
+    if (level >= def.max) return sendJson(res, 400, { error: def.name + ' sudah level maksimal.', code: 'UPGRADE_MAX_LEVEL', params: { upgrade: type }, state: buildState(user) });
     const cost = CONFIG.upgradeCost(level + 1);
     if (user.balance < cost) {
-      return sendJson(res, 400, { error: 'Saldo tidak cukup. Upgrade ' + def.name + ' ke level ' + (level + 1) + ' butuh ' + cost + ' $ORB.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Upgrade ' + def.name + ' ke level ' + (level + 1) + ' butuh ' + cost + ' $ORB.', code: 'INSUFFICIENT_BALANCE_UPGRADE', params: { upgrade: type, level: level + 1, cost }, state: buildState(user) });
     }
     user.balance = round4(user.balance - cost);
     user.upgrades[type] = level + 1;
-    addLedger(user.id, 'upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1));
+    addLedger(user.id, 'upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1), 'upgrade', { upgrade: type, level: level + 1 });
     saveDb();
     return sendJson(res, 200, { ok: true, type, newLevel: level + 1, cost, state: buildState(user) });
   }
@@ -1416,12 +1419,12 @@ async function handleApi(req, res, pathname) {
   /* ---- Peti Alat ---- */
   if (req.method === 'POST' && pathname === '/api/crates/buy') {
     if (user.balance < CONFIG.CRATE_COST) {
-      return sendJson(res, 400, { error: 'Saldo tidak cukup. Peti Alat berharga ' + CONFIG.CRATE_COST + ' $ORB.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Saldo tidak cukup. Peti Alat berharga ' + CONFIG.CRATE_COST + ' $ORB.', code: 'INSUFFICIENT_BALANCE_CRATE', params: { cost: CONFIG.CRATE_COST }, state: buildState(user) });
     }
     user.balance = round4(user.balance - CONFIG.CRATE_COST);
     const itemId = CONFIG.CRATE_ITEMS[crypto.randomInt(CONFIG.CRATE_ITEMS.length)];
     user.inventory[itemId] = (user.inventory[itemId] || 0) + 1;
-    addLedger(user.id, 'peti', -CONFIG.CRATE_COST, 'Buka Peti Alat: dapat ' + CONFIG.EQUIPMENT[itemId].name);
+    addLedger(user.id, 'peti', -CONFIG.CRATE_COST, 'Buka Peti Alat: dapat ' + CONFIG.EQUIPMENT[itemId].name, 'crate', { item: itemId });
     saveDb();
     return sendJson(res, 200, { ok: true, item: { id: itemId, ...CONFIG.EQUIPMENT[itemId] }, state: buildState(user) });
   }
@@ -1430,18 +1433,18 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'POST' && pathname === '/api/withdraw') {
     const body = await readBody(req);
     const amount = round4(Number(body && body.amount));
-    if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', state: buildState(user) });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', state: buildState(user) });
-    if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', state: buildState(user) });
+    if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', code: 'NOT_VERIFIED_WITHDRAW', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
+    if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', code: 'WITHDRAW_AMOUNT_INVALID', state: buildState(user) });
     const terms = withdrawTerms(user);
-    if (amount < terms.minWithdraw) return sendJson(res, 400, { error: 'Minimal penarikan ' + terms.minWithdraw + ' $ORB.', state: buildState(user) });
-    if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', state: buildState(user) });
+    if (amount < terms.minWithdraw) return sendJson(res, 400, { error: 'Minimal penarikan ' + terms.minWithdraw + ' $ORB.', code: 'WITHDRAW_BELOW_MIN', params: { min: terms.minWithdraw }, state: buildState(user) });
+    if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', code: 'INSUFFICIENT_BALANCE_WITHDRAW', state: buildState(user) });
     // Syarat hold: saldo on-chain $ORB di wallet terverifikasi >= 25% jumlah penarikan.
     await refreshOnchain(user);
     const onchainHold = round4((user.onchain && user.onchain.gomining) || 0);
     const holdRequired = round4(amount * CONFIG.WITHDRAW_HOLD_RATE);
     if (onchainHold < holdRequired) {
-      return sendJson(res, 400, { error: 'Hold on-chain belum cukup: penarikan ' + amount + ' $ORB wajib hold minimal ' + holdRequired + ' $ORB on-chain (25%) di wallet kamu. Hold kamu saat ini ' + onchainHold + ' $ORB.', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Hold on-chain belum cukup: penarikan ' + amount + ' $ORB wajib hold minimal ' + holdRequired + ' $ORB on-chain (25%) di wallet kamu. Hold kamu saat ini ' + onchainHold + ' $ORB.', code: 'INSUFFICIENT_HOLD', params: { amount, required: holdRequired, hold: onchainHold }, state: buildState(user) });
     }
     const fee = round4(amount * terms.feeRate);
     const net = round4(amount - fee);
@@ -1453,7 +1456,7 @@ async function handleApi(req, res, pathname) {
       status: 'pending', createdAt: Date.now(), paidAt: null,
     };
     db.payouts.push(payout);
-    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (fee ' + (terms.feeRate * 100) + '%: ' + fee + ' $ORB, diterima ' + net + ' $ORB; menunggu dibayar pemilik)');
+    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (fee ' + (terms.feeRate * 100) + '%: ' + fee + ' $ORB, diterima ' + net + ' $ORB; menunggu dibayar pemilik)', 'withdraw', { pct: Math.round(terms.feeRate * 1000) / 10, fee, net });
     saveDb();
     if (ADMIN_TG_ID) {
       const who = user.username ? '@' + user.username : (user.firstName || 'User');
@@ -1626,7 +1629,7 @@ async function handleApi(req, res, pathname) {
     const admin = requireAdmin(req, res);
     if (!admin) return;
     const idx = (db.customMissions || []).findIndex(m => m.id === decodeURIComponent(missionMatch[1]));
-    if (idx < 0) return sendJson(res, 404, { error: 'Misi tidak ditemukan.' });
+    if (idx < 0) return sendJson(res, 404, { error: 'Misi tidak ditemukan.', code: 'MISSION_NOT_FOUND' });
     if (req.method === 'DELETE') {
       const removed = db.customMissions.splice(idx, 1)[0];
       saveDb();
@@ -1776,7 +1779,7 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { entries });
   }
 
-  return sendJson(res, 404, { error: 'Endpoint tidak ditemukan.' });
+  return sendJson(res, 404, { error: 'Endpoint tidak ditemukan.', code: 'ENDPOINT_NOT_FOUND' });
 }
 
 const server = http.createServer((req, res) => {
@@ -1785,7 +1788,7 @@ const server = http.createServer((req, res) => {
   if (pathname.startsWith('/api/')) {
     handleApi(req, res, pathname).catch(err => {
       console.error('API error:', err);
-      if (!res.headersSent) sendJson(res, 500, { error: 'Kesalahan server.' });
+      if (!res.headersSent) sendJson(res, 500, { error: 'Kesalahan server.', code: 'SERVER_ERROR' });
     });
   } else if (req.method === 'GET') {
     serveStatic(req, res, pathname);
