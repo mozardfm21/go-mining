@@ -116,12 +116,18 @@ const ADMIN_TG_ID = process.env.ADMIN_TG_ID || '';
 const CHANNEL_ID = process.env.CHANNEL_ID || ''; // @username atau -100... — misi join_channel disembunyikan bila kosong
 const DEMO_MODE = !BOT_TOKEN;
 const TG_API_BASE = (process.env.TG_API_BASE || 'https://api.telegram.org').replace(/\/+$/, '');
+const MYMEMORY_BASE = (process.env.MYMEMORY_BASE || 'https://api.mymemory.translated.net').replace(/\/+$/, '');
+const MYMEMORY_EMAIL = process.env.MYMEMORY_EMAIL || ''; // opsional: menaikkan kuota harian MyMemory
+const GOOGLE_TRANSLATE_BASE = (process.env.GOOGLE_TRANSLATE_BASE || 'https://translate.googleapis.com').replace(/\/+$/, '');
+const ANNOUNCE_DELAY_MS = Math.max(0, parseInt(process.env.ANNOUNCE_DELAY_MS || '50', 10) || 0); // pacing DM broadcast (~20/dtk, aman dari limit Telegram)
+const SUPPORTED_LANGS = ['en', 'id', 'ru', 'hi', 'bn', 'pl', 'pt', 'es', 'de', 'fr'];
+function normLang(l) { return SUPPORTED_LANGS.includes(l) ? l : 'en'; }
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 
 /* ------------------------------ Penyimpanan ------------------------------ */
-let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: [], promoRequests: [], meta: { economyV2: true } };
+let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: [], promoRequests: [], announcements: [], meta: { economyV2: true } };
 function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -134,11 +140,15 @@ function loadDb() {
         nftReview: Array.isArray(parsed.nftReview) ? parsed.nftReview : [],
         customMissions: Array.isArray(parsed.customMissions) ? parsed.customMissions : [],
         promoRequests: Array.isArray(parsed.promoRequests) ? parsed.promoRequests : [],
+        announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
         meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       };
       migrateEconomyV2();
     }
   } catch (_) { /* mulai kosong */ }
+  // Broadcast yang terputus restart ditandai interrupted (tidak dilanjut
+  // otomatis agar tidak ada DM dobel); pemilik bisa kirim ulang manual.
+  (db.announcements || []).forEach(a => { if (a.status === 'sending') { a.status = 'interrupted'; a.finishedAt = a.finishedAt || Date.now(); } });
   maybeResetOnBoot();
   Object.values(db.users).forEach(ensureUserDefaults);
 }
@@ -202,7 +212,7 @@ function wipeAllUserData(reason, metaPatch) {
   // Misi kustom buatan pemilik dipertahankan (konten promosi, bukan data
   // user); klaim user ikut terhapus bersama users, jadi user baru bisa
   // mengklaimnya lagi dari awal.
-  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: db.customMissions || [], promoRequests: [], meta };
+  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: db.customMissions || [], promoRequests: [], announcements: [], meta };
   saveDb();
   console.log('⚠️  RESET TOTAL SEMUA USER (' + reason + ')');
   console.log('    Backup: ' + backupPath);
@@ -239,6 +249,7 @@ function ensureUserDefaults(u) {
   if (u.nft === undefined) u.nft = null; // { number, mintedAt, tx } bila sudah mint NFT ORBIT
   if (!u.tasksClaimed) u.tasksClaimed = {};
   if (!u.customClaimed) u.customClaimed = {}; // { missionId: timestamp } misi kustom pemilik
+  u.lang = normLang(u.lang); // bahasa aplikasi pilihan user (sinkron dari frontend; default Inggris)
   return u;
 }
 loadDb();
@@ -379,6 +390,7 @@ function createUser(tgUser, startParam) {
     upgrades: { pickaxe: 0, storage: 0, cart: 0 },
     inventory: {}, onchain: { gomining: 0, gram: null, fetchedAt: 0 },
     streakDay: 0, lastStreakDate: null, tasksClaimed: {},
+    lang: normLang(String(tgUser.language_code || '').slice(0, 2).toLowerCase()),
   });
   if (startParam && typeof startParam === 'string' && startParam.startsWith('ref_')) {
     const inviterId = startParam.slice(4);
@@ -772,6 +784,209 @@ function notifyTelegram(chatId, text) {
     }).catch(() => {});
   } catch (e) { /* abaikan */ }
 }
+/* ---------------- Announcement broadcast (Panel Owner) ----------------
+   Pemilik menulis pengumuman sekali; tiap user menerima DM bot dalam
+   bahasa aplikasi pilihannya (user.lang, sinkron dari frontend).
+   Terjemahan via MyMemory (gratis, tanpa key), SEKALI per bahasa
+   (bukan per user), hasil bisa diedit pemilik di preview sebelum kirim.
+   Bahasa yang gagal diterjemahkan -> fallback teks asli. */
+const ANNOUNCE_MAX_CHARS = 1000;
+const ANNOUNCE_HEADER = {
+  en: '📣 ORBIT Announcement', id: '📣 Pengumuman ORBIT', ru: '📣 Объявление ORBIT',
+  hi: '📣 ORBIT घोषणा', bn: '📣 ORBIT ঘোষণা', pl: '📣 Ogłoszenie ORBIT',
+  pt: '📣 Anúncio ORBIT', es: '📣 Anuncio de ORBIT', de: '📣 ORBIT-Ankündigung',
+  fr: '📣 Annonce ORBIT',
+};
+function announceRecipients() {
+  return Object.values(db.users).filter(u => !u.banned);
+}
+function announceRecipientInfo() {
+  const byLang = {};
+  SUPPORTED_LANGS.forEach(l => { byLang[l] = 0; });
+  const recips = announceRecipients();
+  recips.forEach(u => { byLang[normLang(u.lang)]++; });
+  return { total: recips.length, byLang };
+}
+/* MyMemory membatasi ~500 karakter per query (anonim): teks dipecah
+   per baris/kalimat <=450 karakter lalu digabung lagi. */
+function chunkForTranslate(text) {
+  const chunks = [];
+  let cur = '';
+  const push = () => { if (cur) { chunks.push(cur); cur = ''; } };
+  String(text).split('\n').forEach((line, i, arr) => {
+    const piece = line + (i < arr.length - 1 ? '\n' : '');
+    if ((cur + piece).length <= 450) { cur += piece; return; }
+    push();
+    if (piece.length <= 450) { cur = piece; return; }
+    // Baris sangat panjang: pecah per kalimat, lalu per kata bila perlu.
+    piece.split(/(?<=[.!?])\s+/).forEach(sent => {
+      const sp = sent + ' ';
+      if ((cur + sp).length <= 450) { cur += sp; return; }
+      push();
+      if (sp.length <= 450) { cur = sp; return; }
+      sp.split(' ').forEach(w => {
+        if ((cur + w + ' ').length > 450) push();
+        cur += w + ' ';
+      });
+    });
+  });
+  push();
+  return chunks.length ? chunks : [String(text)];
+}
+async function translateChunkMyMemory(text, src, dst) {
+  const url = MYMEMORY_BASE + '/get?q=' + encodeURIComponent(text) +
+    '&langpair=' + encodeURIComponent(src + '|' + dst) +
+    (MYMEMORY_EMAIL ? '&de=' + encodeURIComponent(MYMEMORY_EMAIL) : '');
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('mymemory_http_' + r.status);
+  const j = await r.json();
+  const status = String(j.responseStatus || '');
+  const out = j.responseData && j.responseData.translatedText;
+  if (status !== '200' || !out || typeof out !== 'string') throw new Error('mymemory_status_' + status);
+  if (/MYMEMORY WARNING|INVALID (EMAIL|SOURCE|TARGET)|QUERY LENGTH LIMIT|YOU USED ALL AVAILABLE/i.test(out)) {
+    throw new Error('mymemory_rejected');
+  }
+  return out;
+}
+/* Cadangan bila MyMemory gagal/kuota habis: endpoint publik Google
+   Translate (gtx, tanpa key). Keduanya gagal -> caller fallback teks asli. */
+async function translateChunkGoogle(text, src, dst) {
+  const url = GOOGLE_TRANSLATE_BASE + '/translate_a/single?client=gtx&sl=' + encodeURIComponent(src) +
+    '&tl=' + encodeURIComponent(dst) + '&dt=t&q=' + encodeURIComponent(text);
+  const r = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error('google_http_' + r.status);
+  const j = await r.json().catch(() => null);
+  if (!Array.isArray(j) || !Array.isArray(j[0])) throw new Error('google_bad_response');
+  const out = j[0].map(seg => (seg && seg[0]) || '').join('');
+  if (!out.trim()) throw new Error('google_empty');
+  return out;
+}
+async function translateChunk(text, src, dst) {
+  try {
+    return await translateChunkMyMemory(text, src, dst);
+  } catch (e1) {
+    try {
+      return await translateChunkGoogle(text, src, dst);
+    } catch (e2) {
+      throw new Error('mymemory:' + e1.message + ' google:' + e2.message);
+    }
+  }
+}
+async function translateText(text, src, dst) {
+  if (src === dst) return text;
+  const parts = [];
+  for (const chunk of chunkForTranslate(text)) {
+    parts.push(await translateChunk(chunk, src, dst));
+  }
+  return parts.join('').trim();
+}
+/* Terjemahkan ke semua bahasa yang punya penerima (+ bahasa sumber).
+   Balas { translations, failedLangs }; bahasa gagal -> teks asli. */
+async function buildTranslations(text, sourceLang, edited) {
+  const info = announceRecipientInfo();
+  const langs = SUPPORTED_LANGS.filter(l => l === sourceLang || info.byLang[l] > 0);
+  const translations = {};
+  const failedLangs = [];
+  for (const l of langs) {
+    if (edited && typeof edited[l] === 'string' && edited[l].trim()) {
+      translations[l] = edited[l].trim().slice(0, 3500);
+      continue;
+    }
+    if (l === sourceLang) { translations[l] = text; continue; }
+    try {
+      translations[l] = await translateText(text, sourceLang, l);
+    } catch (e) {
+      console.log('Announcement: terjemahan ' + sourceLang + '->' + l + ' gagal (' + e.message + ') — fallback teks asli.');
+      translations[l] = text;
+      failedLangs.push(l);
+    }
+  }
+  return { translations, failedLangs };
+}
+function announcementTextFor(ann, lang) {
+  const body = (ann.translations && ann.translations[lang]) || ann.text;
+  return (ANNOUNCE_HEADER[lang] || ANNOUNCE_HEADER.en) + '\n\n' + body +
+    (ann.linkUrl ? '\n\n' + ann.linkUrl : '');
+}
+/* Kirim satu DM broadcast (teks polos, tanpa parse_mode agar teks
+   pemilik tidak rusak oleh Markdown). Balas { ok, status, retryAfter }. */
+async function sendBotDm(chatId, text) {
+  if (!BOT_TOKEN) return { ok: false, status: 0, description: 'no_bot_token' };
+  try {
+    const r = await fetch(TG_API_BASE + '/bot' + BOT_TOKEN + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: false }),
+      signal: AbortSignal.timeout(10000),
+    });
+    const j = await r.json().catch(() => null);
+    if (j && j.ok) return { ok: true, status: r.status };
+    return {
+      ok: false, status: r.status,
+      description: (j && j.description) || ('http_' + r.status),
+      retryAfter: j && j.parameters && j.parameters.retry_after ? Number(j.parameters.retry_after) : null,
+    };
+  } catch (e) {
+    return { ok: false, status: 0, description: String(e && e.message || e).slice(0, 120) };
+  }
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let announceSendingId = null;
+/* Loop pengiriman background: pacing antar-DM, 429 dicoba ulang sekali
+   setelah retry_after, user yang memblokir bot dihitung gagal (tidak
+   menghentikan broadcast). Progres disimpan berkala ke db. */
+async function runAnnouncement(ann) {
+  announceSendingId = ann.id;
+  const recips = announceRecipients();
+  ann.total = recips.length;
+  try {
+    for (let i = 0; i < recips.length; i++) {
+      const u = recips[i];
+      const lang = normLang(u.lang);
+      let r = await sendBotDm(u.id, announcementTextFor(ann, lang));
+      if (!r.ok && r.status === 429 && r.retryAfter) {
+        await sleep(Math.min(r.retryAfter, 60) * 1000);
+        r = await sendBotDm(u.id, announcementTextFor(ann, lang));
+      }
+      if (r.ok) ann.sent++; else ann.failed++;
+      if (i % 20 === 19) saveDb();
+      if (ANNOUNCE_DELAY_MS > 0 && i < recips.length - 1) await sleep(ANNOUNCE_DELAY_MS);
+    }
+    ann.status = 'done';
+  } catch (e) {
+    ann.status = 'interrupted';
+    console.log('Announcement ' + ann.id + ' terputus: ' + (e && e.message));
+  }
+  ann.finishedAt = Date.now();
+  announceSendingId = null;
+  saveDb();
+  console.log('📣 Announcement ' + ann.id + ' selesai: terkirim ' + ann.sent + '/' + ann.total + ', gagal ' + ann.failed + '.');
+  if (ADMIN_TG_ID) {
+    notifyTelegram(ADMIN_TG_ID,
+      '📣 *Announcement selesai*\n\n' +
+      'Terkirim: ' + ann.sent + ' dari ' + ann.total + ' user\n' +
+      'Gagal: ' + ann.failed + (ann.failed ? ' (bot diblokir / tidak bisa dihubungi)' : '') +
+      (ann.failedLangs && ann.failedLangs.length ? '\nTerjemahan gagal (pakai teks asli): ' + ann.failedLangs.join(', ') : ''));
+  }
+}
+function announcementView(a) {
+  return {
+    id: a.id, text: a.text, sourceLang: a.sourceLang, linkUrl: a.linkUrl || '',
+    status: a.status, total: a.total || 0, sent: a.sent || 0, failed: a.failed || 0,
+    failedLangs: a.failedLangs || [], createdAt: a.createdAt, finishedAt: a.finishedAt || null,
+  };
+}
+function parseAnnouncementInput(body) {
+  body = body || {};
+  const text = typeof body.text === 'string' ? body.text.trim() : '';
+  if (!text) return { error: 'Teks announcement wajib diisi.' };
+  if (text.length > ANNOUNCE_MAX_CHARS) return { error: 'Teks announcement maksimal ' + ANNOUNCE_MAX_CHARS + ' karakter.' };
+  const sourceLang = normLang(body.sourceLang);
+  let linkUrl = typeof body.linkUrl === 'string' ? body.linkUrl.trim() : '';
+  if (linkUrl && !/^https?:\/\/\S+$/.test(linkUrl)) return { error: 'Link harus diawali http:// atau https://.' };
+  if (linkUrl.length > 500) return { error: 'Link terlalu panjang.' };
+  return { text, sourceLang, linkUrl };
+}
 function displayName(u) {
   const n = (u.firstName || 'Miner') + (u.username ? ' (@' + u.username + ')' : '');
   return n.replace(/[*_`[\]]/g, '');
@@ -908,6 +1123,11 @@ function buildState(user) {
   if (pendingPo) notices.push({ kind: 'payout', key: 'payout', vars: { amount: pendingPo.amount } });
   if (!streak.claimedToday) notices.push({ kind: 'streak', key: 'streak', vars: { day: streak.nextDay } });
   if (claimableCount > 0) notices.push({ kind: 'misi', key: 'misi', vars: { count: claimableCount } });
+  (db.announcements || [])
+    .filter(a => a.createdAt >= (user.joinedAt || 0) && now - a.createdAt < 14 * 86400000)
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 3)
+    .forEach(a => notices.push({ kind: 'announcement', key: 'announcement', text: announcementTextFor(a, normLang(user.lang)), createdAt: a.createdAt }));
   return {
     coin: CONFIG.COIN,
     serverNow: now,
@@ -1092,6 +1312,7 @@ async function handleApi(req, res, pathname) {
     }
     const isNewUser = !db.users[String(tgUser.id)];
     const user = getOrCreateUser(tgUser, startParam);
+    if (body && SUPPORTED_LANGS.includes(body.lang)) user.lang = body.lang; // sinkron bahasa pilihan user
     console.log('AUTH user=' + tgUser.id + ' new=' + isNewUser + ' startParam=' + (startParam || '-') + ' referredBy=' + (user.referredBy || '-'));
     await refreshOnchain(user);
     const token = crypto.randomBytes(24).toString('hex');
@@ -1111,6 +1332,16 @@ async function handleApi(req, res, pathname) {
     await refreshOnchain(user);
     saveDb();
     return sendJson(res, 200, { state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/lang') {
+    const body = await readBody(req);
+    if (!body || !SUPPORTED_LANGS.includes(body.lang)) {
+      return sendJson(res, 400, { error: 'Bahasa tidak didukung.', code: 'LANG_UNSUPPORTED' });
+    }
+    user.lang = body.lang;
+    saveDb();
+    return sendJson(res, 200, { ok: true, lang: user.lang });
   }
 
   if (req.method === 'GET' && pathname === '/api/market') {
@@ -1517,7 +1748,7 @@ async function handleApi(req, res, pathname) {
           tonAddress: u.tonAddress || '', verified: !!u.verified, banned: !!u.banned, banReason: u.banned ? (u.banReason || '') : '', bannedAt: u.banned ? u.bannedAt : null, nftNumber: isNftHolder(u) ? u.nft.number : null,
           level: lvl.level, league: lvl.league, onchainOrb: lvl.balance,
           upgrades: u.upgrades, equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
-          streakDay: u.streakDay, lastActiveAt: u.lastActiveAt,
+          streakDay: u.streakDay, lastActiveAt: u.lastActiveAt, lang: normLang(u.lang),
         };
       });
     const pending = db.payouts.filter(p => p.status === 'pending');
@@ -1537,7 +1768,7 @@ async function handleApi(req, res, pathname) {
       const hu = db.users[m.userId];
       return { number: m.number, userId: m.userId, username: hu ? hu.username : m.username || '', firstName: hu ? hu.firstName : '', tonAddress: m.tonAddress || '', mintedAt: m.mintedAt, tx: m.tx || null };
     });
-    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
+    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic), announce: { recipients: announceRecipientInfo(), sendingId: announceSendingId, recent: (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(announcementView) } });
   }
 
   if (req.method === 'GET' && pathname === '/api/admin/payouts') {
@@ -1710,6 +1941,65 @@ async function handleApi(req, res, pathname) {
     notifyTelegram(request.userId,
       '📣 *Promo misi kamu tayang!*\n\n"' + String(request.title).replace(/[*_`[\]]/g, '') + '" sekarang tampil sebagai misi di ORBIT dengan reward ' + reward + ' $ORB. Terima kasih!');
     return sendJson(res, 200, { ok: true, request: promoRequestView(request), mission: adminMissionView(mission) });
+  }
+
+  /* ---- Announcement broadcast (Panel Owner) ---- */
+  if (req.method === 'POST' && pathname === '/api/admin/announce/preview') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    const parsed = parseAnnouncementInput(body);
+    if (parsed.error) return sendJson(res, 400, { error: parsed.error });
+    const { translations, failedLangs } = await buildTranslations(parsed.text, parsed.sourceLang, null);
+    return sendJson(res, 200, {
+      ok: true, sourceLang: parsed.sourceLang, translations, failedLangs,
+      recipients: announceRecipientInfo(),
+    });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/announce') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    const parsed = parseAnnouncementInput(body);
+    if (parsed.error) return sendJson(res, 400, { error: parsed.error });
+    const clientId = typeof body.clientId === 'string' ? body.clientId.slice(0, 64) : '';
+    if (clientId) {
+      const existing = (db.announcements || []).find(a => a.clientId === clientId);
+      if (existing) return sendJson(res, 200, { ok: true, duplicate: true, announcement: announcementView(existing) });
+    }
+    if (announceSendingId) {
+      return sendJson(res, 409, { error: 'Announcement lain masih dikirim. Tunggu selesai dulu ya.' });
+    }
+    const edited = (body.translations && typeof body.translations === 'object') ? body.translations : null;
+    const built = await buildTranslations(parsed.text, parsed.sourceLang, edited);
+    const translations = built.translations;
+    const failedLangs = [...new Set([...(Array.isArray(body.failedLangs) ? body.failedLangs.filter(l => SUPPORTED_LANGS.includes(l)) : []), ...built.failedLangs])];
+    const ann = {
+      id: 'ann_' + Date.now().toString(36) + crypto.randomBytes(2).toString('hex'),
+      clientId: clientId || null,
+      text: parsed.text, sourceLang: parsed.sourceLang, linkUrl: parsed.linkUrl,
+      translations, failedLangs,
+      status: 'sending', total: announceRecipients().length, sent: 0, failed: 0,
+      createdAt: Date.now(), finishedAt: null,
+    };
+    if (!Array.isArray(db.announcements)) db.announcements = [];
+    db.announcements.push(ann);
+    if (db.announcements.length > 50) db.announcements = db.announcements.slice(-50);
+    saveDb();
+    runAnnouncement(ann); // background; progres via GET status / Panel Owner
+    return sendJson(res, 202, { ok: true, announcement: announcementView(ann) });
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/announce/status') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const list = (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt);
+    return sendJson(res, 200, {
+      sendingId: announceSendingId,
+      recipients: announceRecipientInfo(),
+      recent: list.slice(0, 5).map(announcementView),
+    });
   }
 
   /* Reset total semua user dari Panel Owner: backup JSON dulu, lalu hapus

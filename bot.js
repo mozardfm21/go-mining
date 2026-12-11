@@ -80,20 +80,36 @@ async function handleMessage(msg) {
       appUrl += (appUrl.includes('?') ? '&' : '?') + 'startapp=' + encodeURIComponent(payload);
     }
     const name = from.first_name || 'Miner';
-    await tg('sendMessage', {
-      chat_id: chatId,
-      text:
-        `🪐 Welcome to *ORBIT*, ${name}!\n\n` +
-        `⛏️ Mine *500 $ORB* every day\n` +
-        `🎯 Complete missions & daily check-in\n` +
-        `👥 Invite friends, earn 5% commission\n\n` +
-        `📣 Channel: @orbitmining_1\n\n` +
-        `Tap below to start 👇`,
-      parse_mode: 'Markdown',
-      reply_markup: {
-        inline_keyboard: [[{ text: '⛏️ Open ORBIT', web_app: { url: appUrl } }]],
-      },
-    });
+    const caption =
+      `🪐 Welcome to *ORBIT*, ${name}!\n\n` +
+      `⛏️ Mine *500 $ORB* every day\n` +
+      `🎯 Complete missions & daily check-in\n` +
+      `👥 Invite friends, earn 5% commission\n\n` +
+      `📣 Channel: @orbitmining_1\n\n` +
+      `Tap below to start 👇`;
+    const replyMarkup = {
+      inline_keyboard: [[{ text: '⛏️ Open ORBIT', web_app: { url: appUrl } }]],
+    };
+    // Foto sambutan (artwork NFT) dari server app; fallback teks kalau gagal.
+    const photoUrl = WEBAPP_URL ? WEBAPP_URL.replace(/\/$/, '') + '/nft-orbit.jpg' : '';
+    let sent = null;
+    if (photoUrl) {
+      sent = await tg('sendPhoto', {
+        chat_id: chatId,
+        photo: photoUrl,
+        caption,
+        parse_mode: 'Markdown',
+        reply_markup: replyMarkup,
+      }).catch(() => null);
+    }
+    if (!sent || sent.ok === false) {
+      await tg('sendMessage', {
+        chat_id: chatId,
+        text: caption,
+        parse_mode: 'Markdown',
+        reply_markup: replyMarkup,
+      });
+    }
     return;
   }
 
