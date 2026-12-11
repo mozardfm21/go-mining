@@ -804,6 +804,13 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
 
   <!-- ============ MISSION CENTRE ============ -->
   <section id="tab-misi" class="page" hidden>
+    <div class="card" id="adsCard">
+      <h2 class="sec"><span data-i18n="ads_title">🎬 Watch Ads</span></h2>
+      <div class="note" id="adsSub"></div>
+      <div class="note" id="adsStatus" style="margin-top:8px"></div>
+      <button class="bigbtn" id="adsWatchBtn" style="margin-top:12px"><span id="adsWatchLabel" data-i18n="ads_watch_btn">Watch Ad</span></button>
+      <div class="note" id="adsDemoNote" style="margin-top:8px" hidden data-i18n="ads_sim_note">Demo mode: simulated ad, no real ad is shown.</div>
+    </div>
     <div class="card streakCard" id="streakCard">
       <button class="streakHead" id="streakToggle" aria-expanded="false" aria-controls="streakBody">
         <svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg>
@@ -829,13 +836,6 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       </div>
       <div id="taskList"></div>
       <div class="note" style="margin-top:8px" data-i18n="missions_note">Social missions are self-claim — finish them first, then tap Claim. Milestone missions fill up automatically from your activity.</div>
-    </div>
-    <div class="card" id="adsCard">
-      <h2 class="sec"><span data-i18n="ads_title">🎬 Watch Ads</span></h2>
-      <div class="note" id="adsSub"></div>
-      <div class="note" id="adsStatus" style="margin-top:8px"></div>
-      <button class="bigbtn" id="adsWatchBtn" style="margin-top:12px"><span id="adsWatchLabel" data-i18n="ads_watch_btn">Watch Ad</span></button>
-      <div class="note" id="adsDemoNote" style="margin-top:8px" hidden data-i18n="ads_sim_note">Demo mode: simulated ad, no real ad is shown.</div>
     </div>
     <div class="card" id="promoCard">
       <h2 class="sec"><span data-i18n="promo_card_title">📣 Promote your channel or bot here</span></h2>
