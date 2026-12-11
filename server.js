@@ -72,6 +72,14 @@ const CONFIG = {
   PROMO_PRICE_LABEL: '0.2 GRAM',
   PROMO_REWARD: 200,                 // reward tetap misi promosi: pengklaim dapat 200 ORB
 
+  /* --- Iklan berhadiah Adsgram (tab Missions -> Watch Ads) ---
+     Block ID diisi pemilik di Panel Owner (db.settings.adsgramBlockId);
+     selama kosong, kartu iklan tampil "Coming soon" & klaim ditolak. */
+  AD_REWARD: 10,                     // reward tetap per iklan selesai (ORB)
+  AD_LIMIT: 10,                      // maks iklan per user per jendela 24 jam bergulir
+  AD_WINDOW_MS: 24 * 3600 * 1000,    // jendela bergulir sejak klaim iklan pertama
+  AD_MIN_INTERVAL_MS: 20 * 1000,     // jeda minimum antar klaim (anti-abuse)
+
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
   VERIFY_AMOUNT_NANO: 50000000,      // tepat 0,05 GRAM/TON (nano)
@@ -127,7 +135,7 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 
 /* ------------------------------ Penyimpanan ------------------------------ */
-let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: [], promoRequests: [], announcements: [], meta: { economyV2: true } };
+let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: [], promoRequests: [], announcements: [], settings: { adsgramBlockId: '', adsTotalClaims: 0 }, meta: { economyV2: true } };
 function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -141,6 +149,7 @@ function loadDb() {
         customMissions: Array.isArray(parsed.customMissions) ? parsed.customMissions : [],
         promoRequests: Array.isArray(parsed.promoRequests) ? parsed.promoRequests : [],
         announcements: Array.isArray(parsed.announcements) ? parsed.announcements : [],
+        settings: parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : { adsgramBlockId: '', adsTotalClaims: 0 },
         meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       };
       migrateEconomyV2();
@@ -149,6 +158,9 @@ function loadDb() {
   // Broadcast yang terputus restart ditandai interrupted (tidak dilanjut
   // otomatis agar tidak ada DM dobel); pemilik bisa kirim ulang manual.
   (db.announcements || []).forEach(a => { if (a.status === 'sending') { a.status = 'interrupted'; a.finishedAt = a.finishedAt || Date.now(); } });
+  if (!db.settings || typeof db.settings !== 'object') db.settings = { adsgramBlockId: '', adsTotalClaims: 0 };
+  if (typeof db.settings.adsgramBlockId !== 'string') db.settings.adsgramBlockId = '';
+  if (!isFinite(db.settings.adsTotalClaims)) db.settings.adsTotalClaims = 0;
   maybeResetOnBoot();
   Object.values(db.users).forEach(ensureUserDefaults);
 }
@@ -212,7 +224,7 @@ function wipeAllUserData(reason, metaPatch) {
   // Misi kustom buatan pemilik dipertahankan (konten promosi, bukan data
   // user); klaim user ikut terhapus bersama users, jadi user baru bisa
   // mengklaimnya lagi dari awal.
-  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: db.customMissions || [], promoRequests: [], announcements: [], meta };
+  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: db.customMissions || [], promoRequests: [], announcements: [], settings: { adsgramBlockId: adsBlockId(), adsTotalClaims: 0 }, meta };
   saveDb();
   console.log('⚠️  RESET TOTAL SEMUA USER (' + reason + ')');
   console.log('    Backup: ' + backupPath);
@@ -249,6 +261,7 @@ function ensureUserDefaults(u) {
   if (u.nft === undefined) u.nft = null; // { number, mintedAt, tx } bila sudah mint NFT ORBIT
   if (!u.tasksClaimed) u.tasksClaimed = {};
   if (!u.customClaimed) u.customClaimed = {}; // { missionId: timestamp } misi kustom pemilik
+  if (!Array.isArray(u.adClaims)) u.adClaims = []; // [timestamp klaim iklan Adsgram] jendela 24 jam bergulir
   u.lang = normLang(u.lang); // bahasa aplikasi pilihan user (sinkron dari frontend; default Inggris)
   return u;
 }
@@ -1095,6 +1108,51 @@ function notifyPromoRequest(user, r) {
       'Approve / reject di Panel Owner → Promo Requests.');
   }
 }
+/* ---- Iklan berhadiah Adsgram ----
+   Reward dikreditkan server setelah frontend melaporkan iklan selesai
+   (callback onReward / show() resolve). Server menegakkan limit 10 iklan
+   per jendela 24 jam bergulir + jeda minimum 20 detik antar klaim.
+   Tanpa Block ID (belum dikonfigurasi pemilik) klaim ditolak — tidak ada
+   reward palsu; pengecualian hanya simulasi eksplisit di mode demo. */
+function adsBlockId() {
+  return String((db.settings && db.settings.adsgramBlockId) || '').trim();
+}
+function adsClaimsInWindow(user, now) {
+  return (user.adClaims || []).filter(ts => isFinite(ts) && ts > now - CONFIG.AD_WINDOW_MS).sort((a, b) => a - b);
+}
+function adsState(user, now) {
+  now = now || Date.now();
+  const claims = adsClaimsInWindow(user, now);
+  const used = claims.length;
+  return {
+    reward: CONFIG.AD_REWARD,
+    limit: CONFIG.AD_LIMIT,
+    usedToday: used,
+    remaining: Math.max(0, CONFIG.AD_LIMIT - used),
+    // Slot berikutnya bebas 24 jam setelah klaim tertua di jendela ini.
+    resetAt: claims.length ? claims[0] + CONFIG.AD_WINDOW_MS : null,
+    configured: !!adsBlockId(),
+    blockId: adsBlockId(),
+  };
+}
+function adsStats(now) {
+  now = now || Date.now();
+  let claimsToday = 0, uniqueToday = 0;
+  Object.values(db.users).forEach(u => {
+    const n = adsClaimsInWindow(u, now).length;
+    claimsToday += n;
+    if (n > 0) uniqueToday++;
+  });
+  return {
+    blockId: adsBlockId(),
+    configured: !!adsBlockId(),
+    reward: CONFIG.AD_REWARD,
+    limit: CONFIG.AD_LIMIT,
+    totalClaims: (db.settings && db.settings.adsTotalClaims) || 0,
+    claimsToday,
+    uniqueUsersToday: uniqueToday,
+  };
+}
 function upgradeState(user, type) {
   const def = CONFIG.UPGRADES[type];
   const level = user.upgrades[type];
@@ -1216,6 +1274,7 @@ function buildState(user) {
       reward: CONFIG.PROMO_REWARD,
       myRequest: myPromoRequest(user),
     },
+    ads: adsState(user, now),
     payouts: myPayouts,
     notices,
     totalUsers: Object.keys(db.users).length,
@@ -1581,6 +1640,43 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, reward, day: info.nextDay, state: buildState(user) });
   }
 
+  /* ---- Iklan berhadiah Adsgram: klaim reward setelah iklan selesai ----
+     User banned sudah tertahan gerbang banned di atas. */
+  if (req.method === 'POST' && pathname === '/api/ads/claim') {
+    const body = await readBody(req);
+    const simulated = !!(body && body.simulated);
+    if (simulated && !DEMO_MODE) {
+      return sendJson(res, 400, { error: 'Simulasi iklan hanya tersedia di mode demo.', code: 'ADS_SIMULATE_DEMO_ONLY', state: buildState(user) });
+    }
+    if (!simulated && !adsBlockId()) {
+      return sendJson(res, 400, { error: 'Iklan belum dikonfigurasi pemilik.', code: 'ADS_NOT_CONFIGURED', state: buildState(user) });
+    }
+    const now = Date.now();
+    user.adClaims = adsClaimsInWindow(user, now); // pangkas klaim di luar jendela 24 jam
+    if (user.adClaims.length >= CONFIG.AD_LIMIT) {
+      return sendJson(res, 400, {
+        error: 'Batas iklan hari ini sudah habis (' + CONFIG.AD_LIMIT + '/24 jam). Coba lagi nanti ya.',
+        code: 'ADS_LIMIT_REACHED', params: { limit: CONFIG.AD_LIMIT }, state: buildState(user),
+      });
+    }
+    const lastClaim = user.adClaims.length ? user.adClaims[user.adClaims.length - 1] : 0;
+    const waitMs = lastClaim + CONFIG.AD_MIN_INTERVAL_MS - now;
+    if (lastClaim && waitMs > 0) {
+      return sendJson(res, 400, {
+        error: 'Tunggu sebentar sebelum iklan berikutnya ya.',
+        code: 'ADS_TOO_FAST', params: { s: Math.ceil(waitMs / 1000) }, state: buildState(user),
+      });
+    }
+    const reward = CONFIG.AD_REWARD;
+    user.adClaims.push(now);
+    user.balance = round4(user.balance + reward);
+    if (!db.settings) db.settings = { adsgramBlockId: '', adsTotalClaims: 0 };
+    db.settings.adsTotalClaims = (db.settings.adsTotalClaims || 0) + 1;
+    addLedger(user.id, 'ads', reward, 'Hadiah nonton iklan', 'ads');
+    saveDb();
+    return sendJson(res, 200, { ok: true, reward, state: buildState(user) });
+  }
+
   /* ---- Misi ---- */
   if (req.method === 'POST' && pathname === '/api/tasks/claim') {
     const body = await readBody(req);
@@ -1768,7 +1864,7 @@ async function handleApi(req, res, pathname) {
       const hu = db.users[m.userId];
       return { number: m.number, userId: m.userId, username: hu ? hu.username : m.username || '', firstName: hu ? hu.firstName : '', tonAddress: m.tonAddress || '', mintedAt: m.mintedAt, tx: m.tx || null };
     });
-    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic), announce: { recipients: announceRecipientInfo(), sendingId: announceSendingId, recent: (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(announcementView) } });
+    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic), ads: adsStats(), announce: { recipients: announceRecipientInfo(), sendingId: announceSendingId, recent: (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(announcementView) } });
   }
 
   if (req.method === 'GET' && pathname === '/api/admin/payouts') {
@@ -1825,6 +1921,29 @@ async function handleApi(req, res, pathname) {
   }
 
   /* ---- Kelola misi kustom (Panel Owner → Manage Missions) ---- */
+  /* ---- Pengaturan Adsgram (Panel Owner): Block ID + statistik iklan ---- */
+  if (req.method === 'GET' && pathname === '/api/admin/ads') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    return sendJson(res, 200, { ads: adsStats() });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/ads') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    const blockId = String((body && body.blockId) || '').trim().slice(0, 64);
+    // Format Block ID Adsgram: Reward = angka, Interstitial = int-xxx,
+    // Task = task-xxx. Kosong = nonaktifkan iklan (Coming soon).
+    if (blockId && !/^[A-Za-z0-9_-]+$/.test(blockId)) {
+      return sendJson(res, 400, { error: 'Format Block ID tidak valid (hanya huruf, angka, - dan _).' });
+    }
+    if (!db.settings) db.settings = { adsgramBlockId: '', adsTotalClaims: 0 };
+    db.settings.adsgramBlockId = blockId;
+    saveDb();
+    return sendJson(res, 200, { ok: true, ads: adsStats() });
+  }
+
   if (req.method === 'GET' && pathname === '/api/admin/missions') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
