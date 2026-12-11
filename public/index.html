@@ -482,7 +482,7 @@
     <h1>ORBIT</h1>
     <div class="sub" data-i18n="tagline">Your digital gold mine</div>
   </div>
-  <button class="iconBtn" id="themeBtn" aria-label="Theme"></button>
+  <button class="iconBtn" id="themeBtn" aria-label="Theme" data-i18n-aria="theme"></button>
   <button class="iconBtn" id="bellBtn"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bellBadge" hidden>0</span></button>
   <button class="profileChip" id="profileChip">
     <span class="avatar" id="avatarInit">?</span>
@@ -550,7 +550,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
         <div class="pd" data-i18n-html="nft_promo_sub">Mint <s>15 GRAM</s> 5 GRAM • +25% mining • withdraw from 5,000 ORB • 1.5% fee</div>
         <span class="pc" id="nftPromoCount"></span>
       </div>
-      <button class="px" id="nftPromoClose" aria-label="Close">✕</button>
+      <button class="px" id="nftPromoClose" aria-label="Close" data-i18n-aria="close_aria">✕</button>
     </div>
 
     <div class="card">
@@ -660,7 +660,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <section id="tab-teman" class="page" hidden>
     <div class="card" style="text-align:center">
       <div style="font-size:15px" data-i18n="invite_earn">Invite &amp; Earn</div>
-      <div style="font-size:34px;font-weight:800;color:var(--gold2)">Komisi 5%</div>
+      <div style="font-size:34px;font-weight:800;color:var(--gold2)" data-i18n="commission_hero">5% Commission</div>
       <div class="note" data-i18n-html="commission_note">From every mining claim by <b>verified</b> friends who joined through your link — paid to your balance automatically, forever.</div>
       <div class="chipRow" style="margin-top:12px">
         <div class="statChip"><div class="v" id="refCountVal">0</div><div class="k" data-i18n="invited">Invited</div></div>
@@ -1006,7 +1006,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sheetHead">
       <h3 data-i18n="ban_reason_title">Ban reason</h3>
-      <button class="sheetClose" id="banSheetClose" aria-label="Close">✕</button>
+      <button class="sheetClose" id="banSheetClose" aria-label="Close" data-i18n-aria="close_aria">✕</button>
     </div>
     <div class="note" id="banSheetUser" style="margin-bottom:10px"></div>
     <div class="filterRow" id="banPresets">
@@ -1023,7 +1023,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sheetHead">
       <h3 data-i18n="reset_all_users">Reset All Users</h3>
-      <button class="sheetClose" id="resetSheetClose" aria-label="Close">✕</button>
+      <button class="sheetClose" id="resetSheetClose" aria-label="Close" data-i18n-aria="close_aria">✕</button>
     </div>
     <div class="note" style="margin-bottom:10px" data-i18n="reset_all_warn">This permanently deletes every user and all their data (a backup is saved on the server first). Type RESET to confirm.</div>
     <input type="text" id="resetConfirmInput" maxlength="10" autocomplete="off" autocapitalize="characters" data-i18n-ph="reset_all_ph" placeholder="Type RESET" style="width:100%;margin-top:4px">
@@ -1035,7 +1035,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sheetHead">
       <h3 data-i18n="promo_form_title">Promote Your Channel / Bot</h3>
-      <button class="sheetClose" id="promoSheetClose" aria-label="Close">✕</button>
+      <button class="sheetClose" id="promoSheetClose" aria-label="Close" data-i18n-aria="close_aria">✕</button>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       <input type="text" id="promoTitle" maxlength="80" data-i18n-ph="promo_title_ph" placeholder="Mission title (e.g. Join My Channel)">
@@ -2099,6 +2099,7 @@ function applyStaticI18n() {
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
   const native = (LANGS.find(l => l[0] === lang) || LANGS[0])[1];
   if ($('langVal')) $('langVal').textContent = native;
   if ($('profLangVal')) $('profLangVal').textContent = native;
@@ -2291,6 +2292,29 @@ Object.assign(STRINGS.es, { nft_promo_badge: '-66% PROMO', nft_promo_note: 'Prec
 Object.assign(STRINGS.de, { nft_promo_badge: '-66% AKTION', nft_promo_note: 'Normalpreis 15 GRAM — minte jetzt für nur 5 GRAM, solange die Aktion läuft. Wenn die 100 Plätze weg sind, sind sie weg.' });
 Object.assign(STRINGS.fr, { nft_promo_badge: '-66% PROMO', nft_promo_note: "Prix normal 15 GRAM — mintez maintenant pour 5 GRAM seulement pendant la promo. Une fois les 100 places parties, c'est fini." });
 
+/* Pesan error server ter-lokalisasi (10 bahasa) — server kirim code+params,
+   frontend render sesuai bahasa UI. Fallback: pesan server (Indonesia). */
+Object.assign(STRINGS.en, { commission_hero: '5% Commission', err_DEMO_DISABLED: 'Demo mode is disabled.', err_DEMO_SERVER_NO_TOKEN: 'Server is in demo mode (BOT_TOKEN not set).', err_INITDATA_INVALID: 'Session data is invalid or expired. Please reopen the app.', err_SESSION_INVALID: 'Session is invalid. Please log in again.', err_BANNED: 'Your account has been blocked by the owner.', err_WALLET_ADDRESS_INVALID: 'That TON wallet address format is not recognized.', err_DEMO_USE_SIMULATE: 'Demo mode: use the Simulate button.', err_SIMULATE_DEMO_ONLY: 'Simulation is only available in demo mode.', err_TON_CHECK_RETRY: 'Could not check the TON network right now. Try again in a moment.', err_NFT_SOLD_OUT_REVIEW: 'Sorry, all 100 NFT slots are gone. Your payment was recorded and will be reviewed by the owner.', err_PAYMENT_ALREADY_USED: 'This payment has already been used.', err_MINT_FAILED: 'Mint failed.', err_LINK_REQUIRED: 'Link is required.', err_PROMO_TITLE_REQUIRED: 'Promo title is required.', err_PROMO_LINK_INVALID: 'Link must be a Telegram channel/bot URL (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'You still have a promo submission in progress. Please wait until it finishes.', err_PROMO_NO_PENDING: 'No promo submission is waiting for payment.', err_NOT_VERIFIED_MINING: 'Account not verified yet. Connect your TON wallet and complete verification first — then mining can start.', err_MINING_ALREADY_RUNNING: 'Mining is already running.', err_NOTHING_TO_CLAIM: 'No mining results to claim yet.', err_STREAK_ALREADY_CLAIMED: "Today's streak reward has already been claimed. Come back tomorrow!", err_MISSION_INACTIVE: 'This mission is no longer active.', err_MISSION_ALREADY_CLAIMED: 'This mission has already been claimed.', err_MISSION_NOT_FOUND: 'Mission not found.', err_MISSION_REQUIREMENT_NOT_MET: 'Mission requirements are not met yet.', err_UPGRADE_UNKNOWN: 'Unknown upgrade type.', err_UPGRADE_MAX_LEVEL: '{name} is already at max level.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Insufficient balance. Upgrading {name} to level {level} needs {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Insufficient balance. A Tool Crate costs {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Account not verified yet. Complete wallet verification first.', err_WITHDRAW_AMOUNT_INVALID: 'Invalid withdrawal amount.', err_WITHDRAW_BELOW_MIN: 'Minimum withdrawal is {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Insufficient balance for this withdrawal.', err_INSUFFICIENT_HOLD: 'On-chain hold is not enough: withdrawing {amount} $ORB requires holding at least {required} $ORB on-chain (25%) in your wallet. Your current hold is {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint not found.', err_DEMO_MARKET: 'Local demo mode — market price is unavailable. Market links can still be opened.' });
+Object.assign(STRINGS.id, { commission_hero: 'Komisi 5%', err_DEMO_DISABLED: 'Mode demo nonaktif.', err_DEMO_SERVER_NO_TOKEN: 'Server mode demo: BOT_TOKEN belum diisi.', err_INITDATA_INVALID: 'Data sesi tidak valid / kedaluwarsa. Buka ulang aplikasinya ya.', err_SESSION_INVALID: 'Sesi tidak valid. Silakan login ulang.', err_BANNED: 'Akun kamu diblokir oleh pemilik.', err_WALLET_ADDRESS_INVALID: 'Format alamat TON tidak dikenal.', err_DEMO_USE_SIMULATE: 'Mode demo: gunakan tombol Simulasi ya.', err_SIMULATE_DEMO_ONLY: 'Simulasi hanya tersedia di mode demo.', err_TON_CHECK_RETRY: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', err_NFT_SOLD_OUT_REVIEW: 'Maaf, 100 slot NFT sudah habis. Pembayaranmu tercatat dan akan ditinjau pemilik.', err_PAYMENT_ALREADY_USED: 'Pembayaran ini sudah pernah dipakai.', err_MINT_FAILED: 'Mint gagal.', err_LINK_REQUIRED: 'Link wajib diisi.', err_PROMO_TITLE_REQUIRED: 'Judul promosi wajib diisi.', err_PROMO_LINK_INVALID: 'Link harus URL channel/bot Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Kamu masih punya pengajuan promosi yang berjalan. Tunggu sampai selesai dulu ya.', err_PROMO_NO_PENDING: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', err_NOT_VERIFIED_MINING: 'Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', err_MINING_ALREADY_RUNNING: 'Mining sudah berjalan.', err_NOTHING_TO_CLAIM: 'Belum ada hasil mining untuk diklaim.', err_STREAK_ALREADY_CLAIMED: 'Hadiah streak hari ini sudah diklaim. Besok lagi ya!', err_MISSION_INACTIVE: 'Misi ini sudah tidak aktif.', err_MISSION_ALREADY_CLAIMED: 'Misi ini sudah diklaim.', err_MISSION_NOT_FOUND: 'Misi tidak ditemukan.', err_MISSION_REQUIREMENT_NOT_MET: 'Syarat misi belum terpenuhi.', err_UPGRADE_UNKNOWN: 'Jenis upgrade tidak dikenal.', err_UPGRADE_MAX_LEVEL: '{name} sudah level maksimal.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Saldo tidak cukup. Upgrade {name} ke level {level} butuh {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Saldo tidak cukup. Peti Alat berharga {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', err_WITHDRAW_AMOUNT_INVALID: 'Jumlah penarikan tidak valid.', err_WITHDRAW_BELOW_MIN: 'Minimal penarikan {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Saldo tidak cukup untuk penarikan ini.', err_INSUFFICIENT_HOLD: 'Hold on-chain belum cukup: penarikan {amount} $ORB wajib hold minimal {required} $ORB on-chain (25%) di wallet kamu. Hold kamu saat ini {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint tidak ditemukan.', err_DEMO_MARKET: 'Mode demo lokal — harga pasar tidak tersedia. Tautan pasar tetap bisa dibuka.' });
+Object.assign(STRINGS.ru, { commission_hero: 'Комиссия 5%', err_DEMO_DISABLED: 'Демо-режим отключён.', err_DEMO_SERVER_NO_TOKEN: 'Сервер в демо-режиме (BOT_TOKEN не задан).', err_INITDATA_INVALID: 'Данные сессии недействительны или истекли. Переоткройте приложение.', err_SESSION_INVALID: 'Сессия недействительна. Войдите снова.', err_BANNED: 'Ваш аккаунт заблокирован владельцем.', err_WALLET_ADDRESS_INVALID: 'Формат адреса TON-кошелька не распознан.', err_DEMO_USE_SIMULATE: 'Демо-режим: используйте кнопку симуляции.', err_SIMULATE_DEMO_ONLY: 'Симуляция доступна только в демо-режиме.', err_TON_CHECK_RETRY: 'Не удалось проверить сеть TON. Попробуйте чуть позже.', err_NFT_SOLD_OUT_REVIEW: 'Извините, все 100 мест NFT закончились. Ваш платёж записан и будет проверен владельцем.', err_PAYMENT_ALREADY_USED: 'Этот платёж уже был использован.', err_MINT_FAILED: 'Минт не удался.', err_LINK_REQUIRED: 'Ссылка обязательна.', err_PROMO_TITLE_REQUIRED: 'Название промо обязательно.', err_PROMO_LINK_INVALID: 'Ссылка должна быть URL канала/бота Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'У вас уже есть активная заявка на промо. Дождитесь её завершения.', err_PROMO_NO_PENDING: 'Нет заявки на промо, ожидающей оплаты.', err_NOT_VERIFIED_MINING: 'Аккаунт ещё не верифицирован. Подключите TON-кошелёк и завершите верификацию — затем можно майнить.', err_MINING_ALREADY_RUNNING: 'Майнинг уже идёт.', err_NOTHING_TO_CLAIM: 'Пока нет результатов майнинга для получения.', err_STREAK_ALREADY_CLAIMED: 'Награда за серию на сегодня уже получена. Возвращайтесь завтра!', err_MISSION_INACTIVE: 'Это задание больше не активно.', err_MISSION_ALREADY_CLAIMED: 'Это задание уже выполнено.', err_MISSION_NOT_FOUND: 'Задание не найдено.', err_MISSION_REQUIREMENT_NOT_MET: 'Условия задания ещё не выполнены.', err_UPGRADE_UNKNOWN: 'Неизвестный тип улучшения.', err_UPGRADE_MAX_LEVEL: '{name} уже на максимальном уровне.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Недостаточно средств. Улучшение {name} до уровня {level} стоит {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Недостаточно средств. Ящик с инструментами стоит {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Аккаунт ещё не верифицирован. Сначала завершите верификацию кошелька.', err_WITHDRAW_AMOUNT_INVALID: 'Неверная сумма вывода.', err_WITHDRAW_BELOW_MIN: 'Минимальный вывод — {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Недостаточно средств для этого вывода.', err_INSUFFICIENT_HOLD: 'Ончейн-холда не хватает: для вывода {amount} $ORB нужно держать минимум {required} $ORB ончейн (25%) в кошельке. Ваш текущий холд — {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Эндпоинт не найден.', err_DEMO_MARKET: 'Локальный демо-режим — рыночная цена недоступна. Ссылки на рынок всё равно можно открыть.' });
+Object.assign(STRINGS.hi, { commission_hero: '5% कमीशन', err_DEMO_DISABLED: 'डेमो मोड बंद है।', err_DEMO_SERVER_NO_TOKEN: 'सर्वर डेमो मोड में है (BOT_TOKEN सेट नहीं)।', err_INITDATA_INVALID: 'सेशन डेटा अमान्य या समाप्त है। ऐप फिर से खोलें।', err_SESSION_INVALID: 'सेशन अमान्य है। फिर से लॉगिन करें।', err_BANNED: 'आपका अकाउंट मालिक द्वारा ब्लॉक किया गया है।', err_WALLET_ADDRESS_INVALID: 'TON वॉलेट पते का प्रारूप पहचाना नहीं गया।', err_DEMO_USE_SIMULATE: 'डेमो मोड: सिमुलेट बटन का उपयोग करें।', err_SIMULATE_DEMO_ONLY: 'सिमुलेशन सिर्फ़ डेमो मोड में उपलब्ध है।', err_TON_CHECK_RETRY: 'अभी TON नेटवर्क जाँचा नहीं जा सका। थोड़ी देर में फिर कोशिश करें।', err_NFT_SOLD_OUT_REVIEW: 'माफ़ करें, सभी 100 NFT स्लॉट ख़त्म हो गए। आपका भुगतान दर्ज है और मालिक उसकी समीक्षा करेगा।', err_PAYMENT_ALREADY_USED: 'यह भुगतान पहले ही उपयोग हो चुका है।', err_MINT_FAILED: 'मिंट विफल रहा।', err_LINK_REQUIRED: 'लिंक ज़रूरी है।', err_PROMO_TITLE_REQUIRED: 'प्रमो शीर्षक ज़रूरी है।', err_PROMO_LINK_INVALID: 'लिंक Telegram चैनल/बॉट URL होना चाहिए (https://t.me/…)।', err_PROMO_ACTIVE_EXISTS: 'आपका एक प्रमो सबमिशन पहले से चल रहा है। उसके पूरा होने तक प्रतीक्षा करें।', err_PROMO_NO_PENDING: 'भुगतान की प्रतीक्षा में कोई प्रमो सबमिशन नहीं है।', err_NOT_VERIFIED_MINING: 'अकाउंट अभी सत्यापित नहीं है। TON वॉलेट कनेक्ट करके पहले सत्यापन पूरा करें — फिर माइनिंग शुरू होगी।', err_MINING_ALREADY_RUNNING: 'माइनिंग पहले से चल रही है।', err_NOTHING_TO_CLAIM: 'अभी क्लेम करने के लिए कोई माइनिंग परिणाम नहीं है।', err_STREAK_ALREADY_CLAIMED: 'आज का स्ट्रीक इनाम पहले ही क्लेम हो चुका है। कल फिर आएँ!', err_MISSION_INACTIVE: 'यह मिशन अब सक्रिय नहीं है।', err_MISSION_ALREADY_CLAIMED: 'यह मिशन पहले ही क्लेम हो चुका है।', err_MISSION_NOT_FOUND: 'मिशन नहीं मिला।', err_MISSION_REQUIREMENT_NOT_MET: 'मिशन की शर्तें अभी पूरी नहीं हुईं।', err_UPGRADE_UNKNOWN: 'अज्ञात अपग्रेड प्रकार।', err_UPGRADE_MAX_LEVEL: '{name} पहले से अधिकतम लेवल पर है।', err_INSUFFICIENT_BALANCE_UPGRADE: 'बैलेंस अपर्याप्त। {name} को लेवल {level} तक अपग्रेड करने में {cost} $ORB चाहिए।', err_INSUFFICIENT_BALANCE_CRATE: 'बैलेंस अपर्याप्त। टूल क्रेट की कीमत {cost} $ORB है।', err_NOT_VERIFIED_WITHDRAW: 'अकाउंट अभी सत्यापित नहीं है। पहले वॉलेट सत्यापन पूरा करें।', err_WITHDRAW_AMOUNT_INVALID: 'अमान्य विथड्रॉअल राशि।', err_WITHDRAW_BELOW_MIN: 'न्यूनतम विथड्रॉअल {min} $ORB है।', err_INSUFFICIENT_BALANCE_WITHDRAW: 'इस विथड्रॉअल के लिए बैलेंस अपर्याप्त है।', err_INSUFFICIENT_HOLD: 'ऑन-चेन होल्ड पर्याप्त नहीं: {amount} $ORB निकालने के लिए वॉलेट में कम से कम {required} $ORB ऑन-चेन (25%) रखना ज़रूरी है। आपका वर्तमान होल्ड {hold} $ORB है।', err_ENDPOINT_NOT_FOUND: 'एंडपॉइंट नहीं मिला।', err_DEMO_MARKET: 'लोकल डेमो मोड — मार्केट कीमत उपलब्ध नहीं। मार्केट लिंक फिर भी खोले जा सकते हैं।' });
+Object.assign(STRINGS.bn, { commission_hero: '5% কমিশন', err_DEMO_DISABLED: 'ডেমো মোড বন্ধ।', err_DEMO_SERVER_NO_TOKEN: 'সার্ভার ডেমো মোডে আছে (BOT_TOKEN সেট করা নেই)।', err_INITDATA_INVALID: 'সেশন ডেটা অবৈধ বা মেয়াদোত্তীর্ণ। অ্যাপ আবার খুলুন।', err_SESSION_INVALID: 'সেশন অবৈধ। আবার লগিন করুন।', err_BANNED: 'আপনার অ্যাকাউন্ট মালিক ব্লক করেছেন।', err_WALLET_ADDRESS_INVALID: 'TON ওয়ালেট ঠিকানার ফরম্যাট চেনা যায়নি।', err_DEMO_USE_SIMULATE: 'ডেমো মোড: সিমুলেট বোতাম ব্যবহার করুন।', err_SIMULATE_DEMO_ONLY: 'সিমুলেশন শুধু ডেমো মোডে উপলব্ধ।', err_TON_CHECK_RETRY: 'এখন TON নেটওয়ার্ক যাচাই করা যায়নি। একটু পরে আবার চেষ্টা করুন।', err_NFT_SOLD_OUT_REVIEW: 'দুঃখিত, 100টি NFT স্লটই শেষ। আপনার পেমেন্ট নথিভুক্ত হয়েছে এবং মালিক পর্যালোচনা করবেন।', err_PAYMENT_ALREADY_USED: 'এই পেমেন্ট আগেই ব্যবহার হয়েছে।', err_MINT_FAILED: 'মিন্ট ব্যর্থ হয়েছে।', err_LINK_REQUIRED: 'লিংক আবশ্যক।', err_PROMO_TITLE_REQUIRED: 'প্রোমো শিরোনাম আবশ্যক।', err_PROMO_LINK_INVALID: 'লিংকটি Telegram চ্যানেল/বট URL হতে হবে (https://t.me/…)।', err_PROMO_ACTIVE_EXISTS: 'আপনার একটি প্রোমো জমা ইতিমধ্যে চলছে। শেষ হওয়া পর্যন্ত অপেক্ষা করুন।', err_PROMO_NO_PENDING: 'পেমেন্টের অপেক্ষায় কোনো প্রোমো জমা নেই।', err_NOT_VERIFIED_MINING: 'অ্যাকাউন্ট এখনো যাচাই হয়নি। TON ওয়ালেট সংযুক্ত করে আগে যাচাই শেষ করুন — তারপর মাইনিং শুরু হবে।', err_MINING_ALREADY_RUNNING: 'মাইনিং ইতিমধ্যে চলছে।', err_NOTHING_TO_CLAIM: 'দাবি করার মতো মাইনিং ফলাফল এখনো নেই।', err_STREAK_ALREADY_CLAIMED: 'আজকের স্ট্রিক পুরস্কার ইতিমধ্যে দাবি হয়েছে। কাল আবার আসুন!', err_MISSION_INACTIVE: 'এই মিশন আর সক্রিয় নয়।', err_MISSION_ALREADY_CLAIMED: 'এই মিশন ইতিমধ্যে দাবি হয়েছে।', err_MISSION_NOT_FOUND: 'মিশন পাওয়া যায়নি।', err_MISSION_REQUIREMENT_NOT_MET: 'মিশনের শর্ত এখনো পূরণ হয়নি।', err_UPGRADE_UNKNOWN: 'অজানা আপগ্রেড ধরন।', err_UPGRADE_MAX_LEVEL: '{name} ইতিমধ্যে সর্বোচ্চ লেভেলে আছে।', err_INSUFFICIENT_BALANCE_UPGRADE: 'ব্যালেন্স অপর্যাপ্ত। {name} লেভেল {level}-এ আপগ্রেড করতে {cost} $ORB লাগবে।', err_INSUFFICIENT_BALANCE_CRATE: 'ব্যালেন্স অপর্যাপ্ত। টুল ক্রেটের দাম {cost} $ORB।', err_NOT_VERIFIED_WITHDRAW: 'অ্যাকাউন্ট এখনো যাচাই হয়নি। আগে ওয়ালেট যাচাই শেষ করুন।', err_WITHDRAW_AMOUNT_INVALID: 'অবৈধ উত্তোলনের পরিমাণ।', err_WITHDRAW_BELOW_MIN: 'সর্বনিম্ন উত্তোলন {min} $ORB।', err_INSUFFICIENT_BALANCE_WITHDRAW: 'এই উত্তোলনের জন্য ব্যালেন্স অপর্যাপ্ত।', err_INSUFFICIENT_HOLD: 'অন-চেইন হোল্ড যথেষ্ট নয়: {amount} $ORB তুলতে ওয়ালেটে কমপক্ষে {required} $ORB অন-চেইন (25%) রাখতে হবে। আপনার বর্তমান হোল্ড {hold} $ORB।', err_ENDPOINT_NOT_FOUND: 'এন্ডপয়েন্ট পাওয়া যায়নি।', err_DEMO_MARKET: 'লোকাল ডেমো মোড — বাজার দাম উপলব্ধ নয়। বাজারের লিংক তবু খোলা যাবে।' });
+Object.assign(STRINGS.pl, { commission_hero: 'Prowizja 5%', err_DEMO_DISABLED: 'Tryb demo jest wyłączony.', err_DEMO_SERVER_NO_TOKEN: 'Serwer jest w trybie demo (brak BOT_TOKEN).', err_INITDATA_INVALID: 'Dane sesji są nieprawidłowe lub wygasły. Otwórz aplikację ponownie.', err_SESSION_INVALID: 'Sesja jest nieprawidłowa. Zaloguj się ponownie.', err_BANNED: 'Twoje konto zostało zablokowane przez właściciela.', err_WALLET_ADDRESS_INVALID: 'Nie rozpoznano formatu adresu portfela TON.', err_DEMO_USE_SIMULATE: 'Tryb demo: użyj przycisku symulacji.', err_SIMULATE_DEMO_ONLY: 'Symulacja jest dostępna tylko w trybie demo.', err_TON_CHECK_RETRY: 'Nie udało się teraz sprawdzić sieci TON. Spróbuj za chwilę.', err_NFT_SOLD_OUT_REVIEW: 'Przepraszamy, wszystkie 100 miejsc NFT zniknęły. Twoja płatność została zapisana i właściciel ją sprawdzi.', err_PAYMENT_ALREADY_USED: 'Ta płatność została już użyta.', err_MINT_FAILED: 'Mint się nie powiódł.', err_LINK_REQUIRED: 'Link jest wymagany.', err_PROMO_TITLE_REQUIRED: 'Tytuł promocji jest wymagany.', err_PROMO_LINK_INVALID: 'Link musi być URL kanału/bota Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Masz już zgłoszenie promocyjne w toku. Poczekaj, aż się zakończy.', err_PROMO_NO_PENDING: 'Brak zgłoszenia promocyjnego oczekującego na płatność.', err_NOT_VERIFIED_MINING: 'Konto nie jest jeszcze zweryfikowane. Podłącz portfel TON i dokończ weryfikację — potem wydobycie może ruszyć.', err_MINING_ALREADY_RUNNING: 'Wydobycie już trwa.', err_NOTHING_TO_CLAIM: 'Nie ma jeszcze wyników wydobycia do odebrania.', err_STREAK_ALREADY_CLAIMED: 'Dzisiejsza nagroda za serię została już odebrana. Wróć jutro!', err_MISSION_INACTIVE: 'Ta misja nie jest już aktywna.', err_MISSION_ALREADY_CLAIMED: 'Ta misja została już odebrana.', err_MISSION_NOT_FOUND: 'Nie znaleziono misji.', err_MISSION_REQUIREMENT_NOT_MET: 'Warunki misji nie są jeszcze spełnione.', err_UPGRADE_UNKNOWN: 'Nieznany typ ulepszenia.', err_UPGRADE_MAX_LEVEL: '{name} jest już na maksymalnym poziomie.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Za mało środków. Ulepszenie {name} do poziomu {level} wymaga {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Za mało środków. Skrzynia narzędzi kosztuje {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Konto nie jest jeszcze zweryfikowane. Najpierw dokończ weryfikację portfela.', err_WITHDRAW_AMOUNT_INVALID: 'Nieprawidłowa kwota wypłaty.', err_WITHDRAW_BELOW_MIN: 'Minimalna wypłata to {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Za mało środków na tę wypłatę.', err_INSUFFICIENT_HOLD: 'Hold on-chain jest za mały: wypłata {amount} $ORB wymaga trzymania co najmniej {required} $ORB on-chain (25%) w portfelu. Twój obecny hold to {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Nie znaleziono endpointu.', err_DEMO_MARKET: 'Lokalny tryb demo — cena rynkowa niedostępna. Linki rynkowe nadal można otwierać.' });
+Object.assign(STRINGS.pt, { commission_hero: 'Comissão de 5%', err_DEMO_DISABLED: 'O modo demo está desativado.', err_DEMO_SERVER_NO_TOKEN: 'Servidor em modo demo (BOT_TOKEN não definido).', err_INITDATA_INVALID: 'Dados da sessão inválidos ou expirados. Reabra o app.', err_SESSION_INVALID: 'Sessão inválida. Faça login novamente.', err_BANNED: 'Sua conta foi bloqueada pelo proprietário.', err_WALLET_ADDRESS_INVALID: 'Formato do endereço da carteira TON não reconhecido.', err_DEMO_USE_SIMULATE: 'Modo demo: use o botão Simular.', err_SIMULATE_DEMO_ONLY: 'A simulação só está disponível no modo demo.', err_TON_CHECK_RETRY: 'Não foi possível verificar a rede TON agora. Tente de novo em instantes.', err_NFT_SOLD_OUT_REVIEW: 'Desculpe, as 100 vagas de NFT acabaram. Seu pagamento foi registrado e será revisado pelo proprietário.', err_PAYMENT_ALREADY_USED: 'Este pagamento já foi usado.', err_MINT_FAILED: 'O mint falhou.', err_LINK_REQUIRED: 'O link é obrigatório.', err_PROMO_TITLE_REQUIRED: 'O título da promo é obrigatório.', err_PROMO_LINK_INVALID: 'O link deve ser uma URL de canal/bot do Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Você já tem um envio de promo em andamento. Aguarde ele terminar.', err_PROMO_NO_PENDING: 'Nenhum envio de promo aguardando pagamento.', err_NOT_VERIFIED_MINING: 'Conta ainda não verificada. Conecte sua carteira TON e conclua a verificação primeiro — aí a mineração pode começar.', err_MINING_ALREADY_RUNNING: 'A mineração já está rodando.', err_NOTHING_TO_CLAIM: 'Ainda não há resultados de mineração para resgatar.', err_STREAK_ALREADY_CLAIMED: 'A recompensa de sequência de hoje já foi resgatada. Volte amanhã!', err_MISSION_INACTIVE: 'Esta missão não está mais ativa.', err_MISSION_ALREADY_CLAIMED: 'Esta missão já foi resgatada.', err_MISSION_NOT_FOUND: 'Missão não encontrada.', err_MISSION_REQUIREMENT_NOT_MET: 'Os requisitos da missão ainda não foram atendidos.', err_UPGRADE_UNKNOWN: 'Tipo de upgrade desconhecido.', err_UPGRADE_MAX_LEVEL: '{name} já está no nível máximo.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Saldo insuficiente. Melhorar {name} para o nível {level} precisa de {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Saldo insuficiente. Uma Caixa de Ferramentas custa {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Conta ainda não verificada. Conclua a verificação da carteira primeiro.', err_WITHDRAW_AMOUNT_INVALID: 'Valor de saque inválido.', err_WITHDRAW_BELOW_MIN: 'O saque mínimo é {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Saldo insuficiente para este saque.', err_INSUFFICIENT_HOLD: 'Hold on-chain insuficiente: sacar {amount} $ORB exige manter pelo menos {required} $ORB on-chain (25%) na carteira. Seu hold atual é {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint não encontrado.', err_DEMO_MARKET: 'Modo demo local — preço de mercado indisponível. Os links de mercado ainda podem ser abertos.' });
+Object.assign(STRINGS.es, { commission_hero: 'Comisión del 5%', err_DEMO_DISABLED: 'El modo demo está desactivado.', err_DEMO_SERVER_NO_TOKEN: 'Servidor en modo demo (BOT_TOKEN no definido).', err_INITDATA_INVALID: 'Datos de sesión inválidos o caducados. Reabre la app.', err_SESSION_INVALID: 'Sesión inválida. Inicia sesión de nuevo.', err_BANNED: 'Tu cuenta ha sido bloqueada por el propietario.', err_WALLET_ADDRESS_INVALID: 'No se reconoce el formato de la dirección de la billetera TON.', err_DEMO_USE_SIMULATE: 'Modo demo: usa el botón Simular.', err_SIMULATE_DEMO_ONLY: 'La simulación solo está disponible en modo demo.', err_TON_CHECK_RETRY: 'No se pudo comprobar la red TON ahora. Inténtalo en un momento.', err_NFT_SOLD_OUT_REVIEW: 'Lo sentimos, los 100 lugares de NFT se agotaron. Tu pago quedó registrado y el propietario lo revisará.', err_PAYMENT_ALREADY_USED: 'Este pago ya se usó.', err_MINT_FAILED: 'El mint falló.', err_LINK_REQUIRED: 'El enlace es obligatorio.', err_PROMO_TITLE_REQUIRED: 'El título de la promo es obligatorio.', err_PROMO_LINK_INVALID: 'El enlace debe ser una URL de canal/bot de Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Ya tienes un envío de promo en curso. Espera a que termine.', err_PROMO_NO_PENDING: 'Ningún envío de promo espera pago.', err_NOT_VERIFIED_MINING: 'Cuenta aún no verificada. Conecta tu billetera TON y completa la verificación primero; luego podrá empezar la minería.', err_MINING_ALREADY_RUNNING: 'La minería ya está en marcha.', err_NOTHING_TO_CLAIM: 'Aún no hay resultados de minería para reclamar.', err_STREAK_ALREADY_CLAIMED: 'La recompensa de racha de hoy ya se reclamó. ¡Vuelve mañana!', err_MISSION_INACTIVE: 'Esta misión ya no está activa.', err_MISSION_ALREADY_CLAIMED: 'Esta misión ya se reclamó.', err_MISSION_NOT_FOUND: 'Misión no encontrada.', err_MISSION_REQUIREMENT_NOT_MET: 'Los requisitos de la misión aún no se cumplen.', err_UPGRADE_UNKNOWN: 'Tipo de mejora desconocido.', err_UPGRADE_MAX_LEVEL: '{name} ya está en el nivel máximo.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Saldo insuficiente. Mejorar {name} al nivel {level} necesita {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Saldo insuficiente. Una Caja de Herramientas cuesta {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Cuenta aún no verificada. Completa primero la verificación de la billetera.', err_WITHDRAW_AMOUNT_INVALID: 'Monto de retiro inválido.', err_WITHDRAW_BELOW_MIN: 'El retiro mínimo es {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Saldo insuficiente para este retiro.', err_INSUFFICIENT_HOLD: 'Hold on-chain insuficiente: retirar {amount} $ORB exige mantener al menos {required} $ORB on-chain (25%) en tu billetera. Tu hold actual es {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint no encontrado.', err_DEMO_MARKET: 'Modo demo local: precio de mercado no disponible. Los enlaces de mercado aún se pueden abrir.' });
+Object.assign(STRINGS.de, { commission_hero: '5% Provision', err_DEMO_DISABLED: 'Demo-Modus ist deaktiviert.', err_DEMO_SERVER_NO_TOKEN: 'Server im Demo-Modus (BOT_TOKEN nicht gesetzt).', err_INITDATA_INVALID: 'Sitzungsdaten ungültig oder abgelaufen. Bitte App neu öffnen.', err_SESSION_INVALID: 'Sitzung ungültig. Bitte erneut einloggen.', err_BANNED: 'Dein Konto wurde vom Eigentümer gesperrt.', err_WALLET_ADDRESS_INVALID: 'Format der TON-Wallet-Adresse nicht erkannt.', err_DEMO_USE_SIMULATE: 'Demo-Modus: Nutze den Simulieren-Button.', err_SIMULATE_DEMO_ONLY: 'Simulation ist nur im Demo-Modus verfügbar.', err_TON_CHECK_RETRY: 'TON-Netzwerk konnte gerade nicht geprüft werden. Versuch es gleich noch einmal.', err_NFT_SOLD_OUT_REVIEW: 'Sorry, alle 100 NFT-Plätze sind weg. Deine Zahlung wurde aufgezeichnet und wird vom Eigentümer geprüft.', err_PAYMENT_ALREADY_USED: 'Diese Zahlung wurde bereits verwendet.', err_MINT_FAILED: 'Mint fehlgeschlagen.', err_LINK_REQUIRED: 'Link ist erforderlich.', err_PROMO_TITLE_REQUIRED: 'Promo-Titel ist erforderlich.', err_PROMO_LINK_INVALID: 'Link muss eine Telegram-Kanal-/Bot-URL sein (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Du hast bereits eine laufende Promo-Einreichung. Warte, bis sie abgeschlossen ist.', err_PROMO_NO_PENDING: 'Keine Promo-Einreichung wartet auf Zahlung.', err_NOT_VERIFIED_MINING: 'Konto noch nicht verifiziert. Verbinde deine TON-Wallet und schließe zuerst die Verifizierung ab — dann kann das Mining starten.', err_MINING_ALREADY_RUNNING: 'Mining läuft bereits.', err_NOTHING_TO_CLAIM: 'Noch keine Mining-Ergebnisse zum Abholen.', err_STREAK_ALREADY_CLAIMED: 'Die Streak-Belohnung von heute wurde bereits abgeholt. Komm morgen wieder!', err_MISSION_INACTIVE: 'Diese Mission ist nicht mehr aktiv.', err_MISSION_ALREADY_CLAIMED: 'Diese Mission wurde bereits abgeholt.', err_MISSION_NOT_FOUND: 'Mission nicht gefunden.', err_MISSION_REQUIREMENT_NOT_MET: 'Missionsbedingungen sind noch nicht erfüllt.', err_UPGRADE_UNKNOWN: 'Unbekannter Upgrade-Typ.', err_UPGRADE_MAX_LEVEL: '{name} ist bereits auf Maximallevel.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Nicht genug Guthaben. {name} auf Level {level} zu verbessern braucht {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Nicht genug Guthaben. Eine Werkzeugkiste kostet {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Konto noch nicht verifiziert. Schließe zuerst die Wallet-Verifizierung ab.', err_WITHDRAW_AMOUNT_INVALID: 'Ungültiger Auszahlungsbetrag.', err_WITHDRAW_BELOW_MIN: 'Mindestauszahlung ist {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Nicht genug Guthaben für diese Auszahlung.', err_INSUFFICIENT_HOLD: 'On-Chain-Hold reicht nicht: {amount} $ORB auszuzahlen erfordert mindestens {required} $ORB On-Chain (25%) in deiner Wallet. Dein aktueller Hold ist {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint nicht gefunden.', err_DEMO_MARKET: 'Lokaler Demo-Modus — Marktpreis nicht verfügbar. Markt-Links lassen sich trotzdem öffnen.' });
+Object.assign(STRINGS.fr, { commission_hero: 'Commission de 5 %', err_DEMO_DISABLED: 'Le mode démo est désactivé.', err_DEMO_SERVER_NO_TOKEN: 'Serveur en mode démo (BOT_TOKEN non défini).', err_INITDATA_INVALID: 'Données de session invalides ou expirées. Rouvrez l’application.', err_SESSION_INVALID: 'Session invalide. Reconnectez-vous.', err_BANNED: 'Votre compte a été bloqué par le propriétaire.', err_WALLET_ADDRESS_INVALID: 'Format d’adresse du portefeuille TON non reconnu.', err_DEMO_USE_SIMULATE: 'Mode démo : utilisez le bouton Simuler.', err_SIMULATE_DEMO_ONLY: 'La simulation n’est disponible qu’en mode démo.', err_TON_CHECK_RETRY: 'Impossible de vérifier le réseau TON pour le moment. Réessayez dans un instant.', err_NFT_SOLD_OUT_REVIEW: 'Désolé, les 100 places NFT sont parties. Votre paiement a été enregistré et sera examiné par le propriétaire.', err_PAYMENT_ALREADY_USED: 'Ce paiement a déjà été utilisé.', err_MINT_FAILED: 'Le mint a échoué.', err_LINK_REQUIRED: 'Le lien est requis.', err_PROMO_TITLE_REQUIRED: 'Le titre de la promo est requis.', err_PROMO_LINK_INVALID: 'Le lien doit être une URL de canal/bot Telegram (https://t.me/…).', err_PROMO_ACTIVE_EXISTS: 'Vous avez déjà une soumission promo en cours. Attendez qu’elle se termine.', err_PROMO_NO_PENDING: 'Aucune soumission promo en attente de paiement.', err_NOT_VERIFIED_MINING: 'Compte pas encore vérifié. Connectez votre portefeuille TON et terminez d’abord la vérification — ensuite le minage pourra commencer.', err_MINING_ALREADY_RUNNING: 'Le minage est déjà en cours.', err_NOTHING_TO_CLAIM: 'Aucun résultat de minage à réclamer pour le moment.', err_STREAK_ALREADY_CLAIMED: 'La récompense de série du jour a déjà été réclamée. Revenez demain !', err_MISSION_INACTIVE: 'Cette mission n’est plus active.', err_MISSION_ALREADY_CLAIMED: 'Cette mission a déjà été réclamée.', err_MISSION_NOT_FOUND: 'Mission introuvable.', err_MISSION_REQUIREMENT_NOT_MET: 'Les conditions de la mission ne sont pas encore remplies.', err_UPGRADE_UNKNOWN: 'Type d’amélioration inconnu.', err_UPGRADE_MAX_LEVEL: '{name} est déjà au niveau maximum.', err_INSUFFICIENT_BALANCE_UPGRADE: 'Solde insuffisant. Améliorer {name} au niveau {level} nécessite {cost} $ORB.', err_INSUFFICIENT_BALANCE_CRATE: 'Solde insuffisant. Une Caisse à Outils coûte {cost} $ORB.', err_NOT_VERIFIED_WITHDRAW: 'Compte pas encore vérifié. Terminez d’abord la vérification du portefeuille.', err_WITHDRAW_AMOUNT_INVALID: 'Montant de retrait invalide.', err_WITHDRAW_BELOW_MIN: 'Le retrait minimum est de {min} $ORB.', err_INSUFFICIENT_BALANCE_WITHDRAW: 'Solde insuffisant pour ce retrait.', err_INSUFFICIENT_HOLD: 'Hold on-chain insuffisant : retirer {amount} $ORB exige de détenir au moins {required} $ORB on-chain (25 %) dans votre portefeuille. Votre hold actuel est de {hold} $ORB.', err_ENDPOINT_NOT_FOUND: 'Endpoint introuvable.', err_DEMO_MARKET: 'Mode démo local — prix du marché indisponible. Les liens de marché peuvent quand même être ouverts.' });
+
+Object.assign(STRINGS.en, { close_aria: 'Close' });
+Object.assign(STRINGS.id, { close_aria: 'Tutup' });
+Object.assign(STRINGS.ru, { close_aria: 'Закрыть' });
+Object.assign(STRINGS.hi, { close_aria: 'बंद करें' });
+Object.assign(STRINGS.bn, { close_aria: 'বন্ধ করুন' });
+Object.assign(STRINGS.pl, { close_aria: 'Zamknij' });
+Object.assign(STRINGS.pt, { close_aria: 'Fechar' });
+Object.assign(STRINGS.es, { close_aria: 'Cerrar' });
+Object.assign(STRINGS.de, { close_aria: 'Schließen' });
+Object.assign(STRINGS.fr, { close_aria: 'Fermer' });
 const tr = t;
 
 
@@ -2323,6 +2347,47 @@ let toastTimer = null;
 function toast(msg) {
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+/* Error server: render dari code+params sesuai bahasa UI; pesan server
+   (Indonesia) hanya fallback bila code tidak dikenal. */
+const ERR_KEY_MAP = {
+  WALLET_LOCKED: 'wallet_locked_toast', CONNECT_WALLET_FIRST: 'connect_first',
+  VERIFY_NOT_FOUND: 'verify_notfound', NFT_SOLD_OUT: 'nft_sold_out',
+  MINT_NOT_FOUND: 'nft_notfound', PROMO_NOT_FOUND: 'promo_notfound',
+  NFT_VERIFY_FIRST: 'nft_verify_first', NOT_CHANNEL_MEMBER: 'join_channel_first',
+  NOT_MISSION_CHANNEL_MEMBER: 'mission_join_first',
+  CHANNEL_CHECK_FAILED: 'channel_check_failed', CHANNEL_NOT_CONFIGURED: 'channel_check_failed',
+  SERVER_ERROR: 'error_generic', MARKET_UNAVAILABLE: 'price_load_error',
+};
+function errParams(params) {
+  const out = {};
+  for (const k in (params || {})) {
+    const v = params[k];
+    out[k] = (k === 'upgrade') ? t('upg_' + v) : (typeof v === 'number' ? fmt(v) : v);
+  }
+  if (params && params.upgrade && out.name == null) out.name = out.upgrade;
+  return out;
+}
+function codeText(code, params) {
+  if (!code) return null;
+  const key = ERR_KEY_MAP[code] || ('err_' + code);
+  if (STRINGS.en[key] == null) return null;
+  return t(key, errParams(params));
+}
+function errText(e, fallbackKey) {
+  const payload = (e && e.payload) || {};
+  const localized = codeText((e && e.code) || payload.code, (e && e.params) || payload.params);
+  if (localized) return localized;
+  if (e && e.message && !/^HTTP \d+$/.test(e.message)) return e.message;
+  return t(fallbackKey || 'error_generic');
+}
+function msgText(r, fallbackKey) {
+  const localized = r && codeText(r.code, r.params);
+  if (localized) return localized;
+  return (r && r.message) || t(fallbackKey || 'error_generic');
+}
+function localErr(code, msg, params) {
+  const e = new Error(msg); e.code = code; e.params = params || {}; return e;
 }
 function animateBalance(to) {
   const els = [$('balanceVal'), $('balanceVal2')];
@@ -2368,7 +2433,7 @@ async function api(path, opts) {
   if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
   const r = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) { if (j.banned) showBanned(); const err = new Error(j.error || ('HTTP ' + r.status)); err.state = j.state; err.payload = j; throw err; }
+  if (!r.ok) { if (j.banned) showBanned(); const err = new Error(j.error || ('HTTP ' + r.status)); err.code = j.code; err.params = j.params; err.state = j.state; err.payload = j; throw err; }
   return j;
 }
 
@@ -2399,7 +2464,7 @@ const Local = {
   save() { try { localStorage.setItem(this.KEY, JSON.stringify(this.db)); } catch (e) {} },
   jakartaDate(ts) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts)); },
   r4(n) { return Math.round(n * 10000) / 10000; },
-  ledger(type, amount, note) { this.db.ledger.push({ id: 'lg_' + Date.now(), userId: this.db.user.id, type, amount: this.r4(amount), note, createdAt: Date.now() }); },
+  ledger(type, amount, note, key, params) { const e = { id: 'lg_' + Date.now(), userId: this.db.user.id, type, amount: this.r4(amount), note, createdAt: Date.now() }; if (key) { e.key = key; e.params = params || {}; } this.db.ledger.push(e); },
   level() {
     const b = this.db.user.onchain.gomining || 0;
     const lvl = levelForHold(b);
@@ -2485,88 +2550,88 @@ const Local = {
   act(action, payload) {
     const u = this.db.user, now = Date.now(), r4 = this.r4.bind(this);
     if (action === 'start') {
-      if (!u.verified) throw new Error('Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya.');
-      if (u.miningStartedAt) throw new Error('Mining sudah berjalan.');
+      if (!u.verified) throw localErr('NOT_VERIFIED_MINING', 'Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya.');
+      if (u.miningStartedAt) throw localErr('MINING_ALREADY_RUNNING', 'Mining sudah berjalan.');
       u.miningStartedAt = now;
     } else if (action === 'claim') {
       const amt = this.accrued(now);
-      if (!u.miningStartedAt || amt <= 0) throw new Error('Belum ada hasil mining untuk diklaim.');
+      if (!u.miningStartedAt || amt <= 0) throw localErr('NOTHING_TO_CLAIM', 'Belum ada hasil mining untuk diklaim.');
       const credited = r4(amt);
       u.balance += credited; u.totalMined += credited;
-      this.ledger('mining', credited, 'Klaim hasil mining');
+      this.ledger('mining', credited, 'Klaim hasil mining', 'mining');
       u.miningStartedAt = amt >= this.effCap() ? null : now;
       this.save(); return { claimed: credited, state: this.state() };
     } else if (action === 'streak') {
       const sn = this.streakNext(now);
-      if (sn.claimedToday) throw new Error('Hadiah streak hari ini sudah diklaim. Besok lagi ya!');
+      if (sn.claimedToday) throw localErr('STREAK_ALREADY_CLAIMED', 'Hadiah streak hari ini sudah diklaim. Besok lagi ya!');
       const reward = r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * this.bonusMult());
       u.streakDay = sn.nextDay; u.lastStreakDate = this.jakartaDate(now); u.balance += reward;
-      this.ledger('streak', reward, 'Hadiah streak hari ke-' + sn.nextDay);
+      this.ledger('streak', reward, 'Hadiah streak hari ke-' + sn.nextDay, 'streak', { day: sn.nextDay });
       this.save(); return { reward, day: sn.nextDay, state: this.state() };
     } else if (action === 'task') {
       const m = CFG.MISSIONS.find(x => x.id === (payload && payload.taskId));
-      if (!m) throw new Error('Misi tidak ditemukan.');
-      if (u.tasksClaimed[m.id]) throw new Error('Misi ini sudah diklaim.');
+      if (!m) throw localErr('MISSION_NOT_FOUND', 'Misi tidak ditemukan.');
+      if (u.tasksClaimed[m.id]) throw localErr('MISSION_ALREADY_CLAIMED', 'Misi ini sudah diklaim.');
       const row = this.state().tasks.find(x => x.id === m.id);
-      if (!row.canClaim) throw new Error('Syarat misi belum terpenuhi.');
+      if (!row.canClaim) throw localErr('MISSION_REQUIREMENT_NOT_MET', 'Syarat misi belum terpenuhi.');
       const reward = r4(m.reward * this.bonusMult());
       u.tasksClaimed[m.id] = now; u.balance += reward;
-      this.ledger('misi', reward, 'Misi: ' + m.title);
+      this.ledger('misi', reward, 'Misi: ' + m.title, 'mission', { mission: m.id });
       this.save(); return { reward, state: this.state() };
     } else if (action === 'wallet') {
       const newAddr = (payload && payload.address || '').trim();
-      if (u.verified && u.tonAddress && newAddr !== u.tonAddress) throw new Error('Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.');
+      if (u.verified && u.tonAddress && newAddr !== u.tonAddress) throw localErr('WALLET_LOCKED', 'Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.');
       u.tonAddress = newAddr;
       u.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
     } else if (action === 'verifySimulate') {
-      if (!u.tonAddress) throw new Error('Hubungkan wallet TON kamu dulu sebelum verifikasi.');
+      if (!u.tonAddress) throw localErr('CONNECT_WALLET_FIRST', 'Hubungkan wallet TON kamu dulu sebelum verifikasi.');
       u.verified = true; u.verifyTx = 'demo-simulasi'; u.verifiedAt = now;
       if (!(u.onchain.gomining > 0)) u.onchain.gomining = 2500; // demo saja: contoh hold on-chain
     } else if (action === 'verifyCheck') {
-      throw new Error('Mode demo lokal: gunakan tombol "Simulasi Verifikasi".');
+      throw localErr('DEMO_USE_SIMULATE', 'Mode demo lokal: gunakan tombol "Simulasi Verifikasi".');
     } else if (action === 'nftSimulate') {
       if (u.nft) { this.save(); return { ok: true, owned: true, number: u.nft.number, state: this.state() }; }
-      if (!u.verified) throw new Error('Selesaikan verifikasi wallet dulu sebelum mint NFT.');
+      if (!u.verified) throw localErr('NFT_VERIFY_FIRST', 'Selesaikan verifikasi wallet dulu sebelum mint NFT.');
       u.nft = { number: 1, mintedAt: now, tx: 'demo-simulasi' };
-      this.ledger('nft', 0, 'Mint NFT ORBIT #1 (5 GRAM)');
+      this.ledger('nft', 0, 'Mint NFT ORBIT #1 (5 GRAM)', 'nft', { num: 1, price: '5 GRAM' });
       this.save(); return { ok: true, minted: true, simulated: true, number: 1, state: this.state() };
     } else if (action === 'nftCheck') {
-      throw new Error('Mode demo lokal: gunakan tombol simulasi mint.');
+      throw localErr('DEMO_USE_SIMULATE', 'Mode demo lokal: gunakan tombol simulasi mint.');
     } else if (action === 'withdraw') {
       const amount = r4(Number(payload && payload.amount));
       const minWd = u.nft ? CFG.NFT_MIN_WITHDRAW : CFG.MIN_WITHDRAW;
       const feeRate = u.nft ? CFG.NFT_WITHDRAW_FEE : CFG.WITHDRAW_FEE;
-      if (!u.verified) throw new Error('Akun belum terverifikasi.');
-      if (!u.tonAddress) throw new Error('Hubungkan wallet TON dulu.');
-      if (!isFinite(amount) || amount <= 0) throw new Error('Jumlah penarikan tidak valid.');
-      if (amount < minWd) throw new Error('Minimal penarikan ' + minWd + ' $ORB.');
-      if (amount > u.balance) throw new Error('Saldo tidak cukup.');
+      if (!u.verified) throw localErr('NOT_VERIFIED_WITHDRAW', 'Akun belum terverifikasi.');
+      if (!u.tonAddress) throw localErr('CONNECT_WALLET_FIRST', 'Hubungkan wallet TON dulu.');
+      if (!isFinite(amount) || amount <= 0) throw localErr('WITHDRAW_AMOUNT_INVALID', 'Jumlah penarikan tidak valid.');
+      if (amount < minWd) throw localErr('WITHDRAW_BELOW_MIN', 'Minimal penarikan ' + minWd + ' $ORB.', { min: minWd });
+      if (amount > u.balance) throw localErr('INSUFFICIENT_BALANCE_WITHDRAW', 'Saldo tidak cukup.');
       const onchainHold = r4(u.onchain.gomining || 0);
       const holdRequired = r4(amount * CFG.WITHDRAW_HOLD);
-      if (onchainHold < holdRequired) throw new Error('Hold on-chain belum cukup: wajib hold minimal ' + holdRequired + ' $ORB (25%). Hold kamu ' + onchainHold + ' $ORB.');
+      if (onchainHold < holdRequired) throw localErr('INSUFFICIENT_HOLD', 'Hold on-chain belum cukup: wajib hold minimal ' + holdRequired + ' $ORB (25%). Hold kamu ' + onchainHold + ' $ORB.', { amount, required: holdRequired, hold: onchainHold });
       const fee = r4(amount * feeRate), net = r4(amount - fee);
       u.balance = r4(u.balance - amount);
       const p = { id: 'po_local_' + now, userId: u.id, amount, fee, net, holdRequired, onchainHold, tonAddress: u.tonAddress, status: 'pending', createdAt: now, paidAt: null };
       this.db.payouts.push(p);
-      this.ledger('withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)');
+      this.ledger('withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)', 'withdraw', { pct: Math.round(feeRate * 1000) / 10, fee, net });
       this.save(); return { payout: p, state: this.state() };
     } else if (action === 'buyUpgrade') {
       const type = payload && payload.type, def = CFG.UPGRADES[type];
-      if (!def) throw new Error('Jenis upgrade tidak dikenal.');
+      if (!def) throw localErr('UPGRADE_UNKNOWN', 'Jenis upgrade tidak dikenal.');
       const level = u.upgrades[type];
-      if (level >= def.max) throw new Error(def.name + ' sudah level maksimal.');
+      if (level >= def.max) throw localErr('UPGRADE_MAX_LEVEL', def.name + ' sudah level maksimal.', { upgrade: type });
       const cost = 500 * (level + 1);
-      if (u.balance < cost) throw new Error('Saldo tidak cukup. Butuh ' + fmt(cost) + ' $ORB.');
+      if (u.balance < cost) throw localErr('INSUFFICIENT_BALANCE_UPGRADE', 'Saldo tidak cukup. Butuh ' + fmt(cost) + ' $ORB.', { upgrade: type, level: level + 1, cost });
       u.balance = r4(u.balance - cost); u.upgrades[type] = level + 1;
-      this.ledger('upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1));
+      this.ledger('upgrade', -cost, 'Upgrade ' + def.name + ' ke level ' + (level + 1), 'upgrade', { upgrade: type, level: level + 1 });
       this.save(); return { type, newLevel: level + 1, cost, state: this.state() };
     } else if (action === 'buyCrate') {
-      if (u.balance < CFG.CRATE_COST) throw new Error('Saldo tidak cukup. Peti Alat berharga ' + CFG.CRATE_COST + ' $ORB.');
+      if (u.balance < CFG.CRATE_COST) throw localErr('INSUFFICIENT_BALANCE_CRATE', 'Saldo tidak cukup. Peti Alat berharga ' + CFG.CRATE_COST + ' $ORB.', { cost: CFG.CRATE_COST });
       u.balance = r4(u.balance - CFG.CRATE_COST);
       const ids = Object.keys(CFG.EQUIPMENT);
       const itemId = ids[Math.floor(Math.random() * ids.length)];
       u.inventory[itemId] += 1;
-      this.ledger('peti', -CFG.CRATE_COST, 'Buka Peti Alat: dapat ' + CFG.EQUIPMENT[itemId].name);
+      this.ledger('peti', -CFG.CRATE_COST, 'Buka Peti Alat: dapat ' + CFG.EQUIPMENT[itemId].name, 'crate', { item: itemId });
       this.save(); return { item: { id: itemId, ...CFG.EQUIPMENT[itemId] }, state: this.state() };
     }
     this.save();
@@ -2574,7 +2639,7 @@ const Local = {
   },
   friends() { return { friends: [], referralsCount: 0, activeFriends: 0, commissionEarnings: 0, commissions: [], inviteLink: this.state().inviteLink }; },
   history() { return { entries: this.db.ledger.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 50) }; },
-  market() { return { ok: false, demo: true, error: 'Mode demo lokal — harga pasar tidak tersedia. Tautan pasar tetap bisa dibuka.' }; },
+  market() { return { ok: false, demo: true, code: 'DEMO_MARKET', error: 'Mode demo lokal — harga pasar tidak tersedia. Tautan pasar tetap bisa dibuka.' }; },
 };
 
 /* ------------------------------ Aksi gabungan ------------------------------ */
@@ -2900,6 +2965,63 @@ const ICONS = {
   check: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg>',
 };
 function icon(name) { return ICONS[name] || ICONS.info; }
+/* Label ledger per bahasa: entri menyimpan key+params, dirender sesuai bahasa user. */
+Object.assign(STRINGS.en, { ledger_note_mission: "Mission: {title}", ledger_note_streak: "Streak reward — day {day}", ledger_note_commission: "5% commission from {name}'s claim", ledger_note_withdraw: "Withdrawal to TON wallet (fee {pct}%: {fee} $ORB, you receive {net} $ORB)", ledger_note_withdraw_plain: "Withdrawal to TON wallet (waiting for owner payment)", ledger_note_nft: "ORBIT NFT mint #{num} ({price})", ledger_note_upgrade: "{name} upgrade to level {level}", ledger_note_crate: "Tool Crate: got {name}", ledger_note_welcome: "Welcome bonus from a friend's invite" });
+Object.assign(STRINGS.id, { ledger_note_mission: "Misi: {title}", ledger_note_streak: "Hadiah streak hari ke-{day}", ledger_note_commission: "Komisi 5% dari klaim {name}", ledger_note_withdraw: "Penarikan ke wallet TON (fee {pct}%: {fee} $ORB, diterima {net} $ORB)", ledger_note_withdraw_plain: "Penarikan ke wallet TON (menunggu dibayar pemilik)", ledger_note_nft: "Mint NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Upgrade {name} ke level {level}", ledger_note_crate: "Buka Peti Alat: dapat {name}", ledger_note_welcome: "Bonus selamat datang dari undangan teman" });
+Object.assign(STRINGS.ru, { ledger_note_mission: "Задание: {title}", ledger_note_streak: "Награда серии — день {day}", ledger_note_commission: "Комиссия 5% с забора {name}", ledger_note_withdraw: "Вывод на TON-кошелёк (комиссия {pct}%: {fee} $ORB, вы получите {net} $ORB)", ledger_note_withdraw_plain: "Вывод на TON-кошелёк (ожидает оплаты владельцем)", ledger_note_nft: "Минт NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Улучшение «{name}» до уровня {level}", ledger_note_crate: "Ящик инструментов: получено «{name}»", ledger_note_welcome: "Приветственный бонус за приглашение друга" });
+Object.assign(STRINGS.hi, { ledger_note_mission: "मिशन: {title}", ledger_note_streak: "स्ट्रीक इनाम — दिन {day}", ledger_note_commission: "{name} के क्लेम से 5% कमीशन", ledger_note_withdraw: "TON वॉलेट में विथड्रॉअल (फ़ीस {pct}%: {fee} $ORB, आपको मिलेंगे {net} $ORB)", ledger_note_withdraw_plain: "TON वॉलेट में विथड्रॉअल (मालिक के भुगतान की प्रतीक्षा)", ledger_note_nft: "ORBIT NFT मिंट #{num} ({price})", ledger_note_upgrade: "{name} अपग्रेड स्तर {level} तक", ledger_note_crate: "टूल क्रेट: मिला {name}", ledger_note_welcome: "दोस्त के इनवाइट से वेलकम बोनस" });
+Object.assign(STRINGS.bn, { ledger_note_mission: "মিশন: {title}", ledger_note_streak: "স্ট্রিক পুরস্কার — দিন {day}", ledger_note_commission: "{name}-এর ক্লেইম থেকে 5% কমিশন", ledger_note_withdraw: "TON ওয়ালেটে উত্তোলন (ফি {pct}%: {fee} $ORB, আপনি পাবেন {net} $ORB)", ledger_note_withdraw_plain: "TON ওয়ালেটে উত্তোলন (মালিকের পেমেন্টের অপেক্ষায়)", ledger_note_nft: "ORBIT NFT মিন্ট #{num} ({price})", ledger_note_upgrade: "{name} আপগ্রেড লেভেল {level}-এ", ledger_note_crate: "টুল ক্রেট: পেয়েছেন {name}", ledger_note_welcome: "বন্ধুর আমন্ত্রণ থেকে স্বাগত বোনাস" });
+Object.assign(STRINGS.pl, { ledger_note_mission: "Misja: {title}", ledger_note_streak: "Nagroda serii — dzień {day}", ledger_note_commission: "Prowizja 5% z odbioru {name}", ledger_note_withdraw: "Wypłata na portfel TON (opłata {pct}%: {fee} $ORB, otrzymasz {net} $ORB)", ledger_note_withdraw_plain: "Wypłata na portfel TON (oczekuje na płatność właściciela)", ledger_note_nft: "Mint NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Ulepszenie {name} do poziomu {level}", ledger_note_crate: "Skrzynia narzędzi: otrzymano {name}", ledger_note_welcome: "Bonus powitalny z zaproszenia znajomego" });
+Object.assign(STRINGS.pt, { ledger_note_mission: "Missão: {title}", ledger_note_streak: "Recompensa de sequência — dia {day}", ledger_note_commission: "Comissão de 5% da coleta de {name}", ledger_note_withdraw: "Saque para carteira TON (taxa {pct}%: {fee} $ORB, você recebe {net} $ORB)", ledger_note_withdraw_plain: "Saque para carteira TON (aguardando pagamento do dono)", ledger_note_nft: "Mint do NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Upgrade de {name} para o nível {level}", ledger_note_crate: "Caixa de Ferramentas: ganhou {name}", ledger_note_welcome: "Bônus de boas-vindas do convite de um amigo" });
+Object.assign(STRINGS.es, { ledger_note_mission: "Misión: {title}", ledger_note_streak: "Recompensa de racha — día {day}", ledger_note_commission: "Comisión del 5% del reclamo de {name}", ledger_note_withdraw: "Retiro a billetera TON (comisión {pct}%: {fee} $ORB, recibes {net} $ORB)", ledger_note_withdraw_plain: "Retiro a billetera TON (esperando pago del dueño)", ledger_note_nft: "Mint del NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Mejora de {name} al nivel {level}", ledger_note_crate: "Caja de Herramientas: obtuviste {name}", ledger_note_welcome: "Bono de bienvenida por invitación de un amigo" });
+Object.assign(STRINGS.de, { ledger_note_mission: "Mission: {title}", ledger_note_streak: "Streak-Belohnung — Tag {day}", ledger_note_commission: "5% Provision von {name}s Abholung", ledger_note_withdraw: "Auszahlung auf TON-Wallet (Gebühr {pct}%: {fee} $ORB, du erhältst {net} $ORB)", ledger_note_withdraw_plain: "Auszahlung auf TON-Wallet (wartet auf Zahlung des Besitzers)", ledger_note_nft: "ORBIT NFT Mint #{num} ({price})", ledger_note_upgrade: "{name}-Upgrade auf Stufe {level}", ledger_note_crate: "Werkzeugkiste: {name} erhalten", ledger_note_welcome: "Willkommensbonus durch Freunde-Einladung" });
+Object.assign(STRINGS.fr, { ledger_note_mission: "Mission : {title}", ledger_note_streak: "Récompense de série — jour {day}", ledger_note_commission: "Commission de 5 % sur la récolte de {name}", ledger_note_withdraw: "Retrait vers portefeuille TON (frais {pct} % : {fee} $ORB, vous recevez {net} $ORB)", ledger_note_withdraw_plain: "Retrait vers portefeuille TON (en attente du paiement du propriétaire)", ledger_note_nft: "Mint du NFT ORBIT #{num} ({price})", ledger_note_upgrade: "Amélioration {name} au niveau {level}", ledger_note_crate: "Caisse d'Outils : obtenu {name}", ledger_note_welcome: "Bonus de bienvenue via l'invitation d'un ami" });
+/* Entri lama (sebelum key+params) note-nya teks Indonesia — petakan ke key agar
+   riwayat lama ikut tampil sesuai bahasa yang dipilih. */
+function legacyLedgerMeta(e) {
+  const note = (e.note || '').trim(); if (!note) return null;
+  let m;
+  if (note === 'Klaim hasil mining') return { key: 'mining', params: {} };
+  if ((m = note.match(/^Hadiah streak hari ke-(\d+)$/))) return { key: 'streak', params: { day: m[1] } };
+  if ((m = note.match(/^Misi: (.+)$/))) {
+    const b = CFG.MISSIONS.find(x => x.title === m[1]);
+    return b ? { key: 'mission', params: { mission: b.id } } : { key: 'mission_custom', params: { title: m[1] } };
+  }
+  if ((m = note.match(/^Komisi 5% dari klaim (.+)$/))) return { key: 'commission', params: { name: m[1] } };
+  if (note.indexOf('Bonus selamat datang') === 0) return { key: 'welcome', params: {} };
+  if ((m = note.match(/^Mint NFT ORBIT #(\d+) \((.+)\)$/))) return { key: 'nft', params: { num: m[1], price: m[2] } };
+  if ((m = note.match(/^Upgrade (.+) ke level (\d+)$/))) {
+    const id = Object.keys(CFG.UPGRADES).find(k => CFG.UPGRADES[k].name === m[1]);
+    return { key: 'upgrade', params: { upgrade: id || null, name: m[1], level: m[2] } };
+  }
+  if ((m = note.match(/^Buka Peti Alat: dapat (.+)$/))) {
+    const id = Object.keys(CFG.EQUIPMENT).find(k => CFG.EQUIPMENT[k].name === m[1]);
+    return { key: 'crate', params: { item: id || null, name: m[1] } };
+  }
+  if ((m = note.match(/^Penarikan ke wallet TON \(fee ([\d.]+)%: ([\d.]+) \$ORB, diterima ([\d.]+) \$ORB/)))
+    return { key: 'withdraw', params: { pct: m[1], fee: m[2], net: m[3] } };
+  if (note.indexOf('Penarikan ke wallet TON') === 0) return { key: 'withdraw_plain', params: {} };
+  return null;
+}
+function ledgerNoteText(e) {
+  const meta = e.key ? { key: e.key, params: e.params || {} } : legacyLedgerMeta(e);
+  if (!meta) return e.note || t((LEDGER_META[e.type] || [])[1] || e.type);
+  const p = meta.params || {};
+  switch (meta.key) {
+    case 'mining': return t('ledger_mining');
+    case 'welcome': return t('ledger_note_welcome');
+    case 'streak': return t('ledger_note_streak', { day: p.day });
+    case 'mission': return t('ledger_note_mission', { title: mt(p.mission, 't', p.title || p.mission) });
+    case 'mission_custom': return t('ledger_note_mission', { title: p.title || '' });
+    case 'commission': return t('ledger_note_commission', { name: p.name || '' });
+    case 'nft': return t('ledger_note_nft', { num: p.num, price: p.price || '5 GRAM' });
+    case 'upgrade': return t('ledger_note_upgrade', { name: p.upgrade ? t('upg_' + p.upgrade) : (p.name || ''), level: p.level });
+    case 'crate': return t('ledger_note_crate', { name: p.item ? t('eq_' + p.item) : (p.name || '') });
+    case 'withdraw': return t('ledger_note_withdraw', { pct: p.pct, fee: fmt(Number(p.fee)), net: fmt(Number(p.net)) });
+    case 'withdraw_plain': return t('ledger_note_withdraw_plain');
+    default: return e.note || t((LEDGER_META[e.type] || [])[1] || e.type);
+  }
+}
 const LEDGER_META = {
   mining: ['pickaxe', 'ledger_mining'], streak: ['flame', 'ledger_streak'], misi: ['target', 'ledger_mission'],
   komisi: ['users', 'ledger_commission'], sambutan: ['gift', 'ledger_welcome'],
@@ -2911,7 +3033,7 @@ function ledgerRow(e) {
   row.className = 'ledRow';
   const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon(meta[0]);
   const inf = document.createElement('div'); inf.className = 'inf';
-  const nt = document.createElement('div'); nt.className = 'nt'; nt.textContent = e.note || t(meta[1]);
+  const nt = document.createElement('div'); nt.className = 'nt'; nt.textContent = ledgerNoteText(e);
   const dt = document.createElement('div'); dt.className = 'dt'; dt.textContent = new Date(e.createdAt).toLocaleString(LOCALES[lang]);
   inf.appendChild(nt); inf.appendChild(dt);
   const am = document.createElement('div');
@@ -3271,7 +3393,7 @@ async function markPaid(p) {
     await api('/api/admin/payouts/' + encodeURIComponent(p.id) + '/paid', { method: 'POST', body: {} });
     toast(t('owner_paid_done')); buzz('success');
     renderOwner();
-  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+  } catch (e) { toast(errText(e)); buzz('error'); }
 }
 let banTarget = null;
 function openBanSheet(u) {
@@ -3299,7 +3421,7 @@ $('banConfirmBtn').onclick = async () => {
     await api('/api/admin/users/' + encodeURIComponent(target.id) + '/ban', { method: 'POST', body: { banned: true, reason } });
     closeBanSheet();
     toast(t('ban_done')); buzz('success'); renderOwner();
-  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+  } catch (e) { toast(errText(e)); buzz('error'); }
 };
 /* Reset semua user (Panel Owner): konfirmasi ganda + ketik RESET.
    Server backup dulu baru menghapus; sesi pemilik ikut terhapus,
@@ -3334,7 +3456,7 @@ $('resetConfirmBtn').onclick = async () => {
     TOKEN = null; STATE = null;
     setTimeout(() => location.reload(), 1600);
   } catch (e) {
-    toast((e && e.message) || t('error_generic')); buzz('error');
+    toast(errText(e)); buzz('error');
     $('resetConfirmBtn').disabled = false;
   }
 };
@@ -3483,7 +3605,7 @@ $('promoPayBtn').onclick = async () => {
   } catch (e) {
     btn.disabled = false;
     if (e && e.state) { setState(e.state); renderPromo(); }
-    toast((e && e.message && /t\.me|Judul|promosi/i.test(e.message)) ? e.message : t('promo_failed'));
+    toast(errText(e, 'promo_failed'));
   }
 };
 $('promoSimBtn').onclick = async () => {
@@ -3496,7 +3618,7 @@ $('promoSimBtn').onclick = async () => {
     closePromoSheet(); renderAll(); renderMisi();
   } catch (e) {
     if (e && e.state) { setState(e.state); renderPromo(); }
-    toast((e && e.message) || t('error_generic')); buzz('error');
+    toast(errText(e)); buzz('error');
   }
 };
 $('promoCheckBtn').onclick = async () => {
@@ -3506,8 +3628,8 @@ $('promoCheckBtn').onclick = async () => {
     const r = await api('/api/promo/check', { method: 'POST', body: {} });
     if (r.state) setState(r.state);
     if (r.pending) { buzz('success'); toast(t('promo_submitted_toast')); closePromoSheet(); renderAll(); renderMisi(); }
-    else toast(r.message || t('promo_notfound'));
-  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+    else toast(msgText(r, 'promo_notfound'));
+  } catch (e) { toast(errText(e)); buzz('error'); }
 };
 /* Promo Requests di Panel Owner: pending bisa approve/reject (reward tetap
    200 ORB), yang sudah diputuskan tampil sebagai riwayat singkat. */
@@ -3542,7 +3664,7 @@ function renderOwnerPromoRequests(requests) {
         await api('/api/admin/promo-requests/' + encodeURIComponent(r.id) + '/approve', { method: 'POST', body: {} });
         toast(t('promo_approved_done')); buzz('success'); renderOwner();
         fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
-      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+      } catch (e) { toast(errText(e)); buzz('error'); }
     };
     btnRow.appendChild(ab);
     const rb = document.createElement('button');
@@ -3554,7 +3676,7 @@ function renderOwnerPromoRequests(requests) {
       try {
         await api('/api/admin/promo-requests/' + encodeURIComponent(r.id) + '/reject', { method: 'POST', body: {} });
         toast(t('promo_rejected_done')); buzz('success'); renderOwner();
-      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+      } catch (e) { toast(errText(e)); buzz('error'); }
     };
     btnRow.appendChild(rb);
     box.appendChild(btnRow);
@@ -3591,7 +3713,7 @@ function renderOwnerMissions(missions) {
       try {
         await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'PATCH', body: { active: !m.active } });
         buzz('success'); renderOwner();
-      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+      } catch (e) { toast(errText(e)); buzz('error'); }
     };
     btnRow.appendChild(tb);
     if (m.link && /t\.me\//i.test(m.link)) {
@@ -3603,7 +3725,7 @@ function renderOwnerMissions(missions) {
           await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'PATCH', body: { recheck: true } });
           buzz('success'); renderOwner();
           fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
-        } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+        } catch (e) { toast(errText(e)); buzz('error'); }
       };
       btnRow.appendChild(rc);
     }
@@ -3616,7 +3738,7 @@ function renderOwnerMissions(missions) {
       try {
         await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'DELETE' });
         toast(t('mission_deleted')); buzz('success'); renderOwner();
-      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+      } catch (e) { toast(errText(e)); buzz('error'); }
     };
     btnRow.appendChild(db2);
     box.appendChild(btnRow);
@@ -3639,7 +3761,7 @@ $('addMissionBtn').onclick = async () => {
     toast(t('mission_created')); buzz('success');
     renderOwner();
     fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
-  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+  } catch (e) { toast(errText(e)); buzz('error'); }
 };
 async function renderOwner() {
   const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
@@ -3727,7 +3849,7 @@ async function renderOwner() {
           try {
             await api('/api/admin/users/' + encodeURIComponent(u.id) + '/ban', { method: 'POST', body: { banned: false } });
             toast(t('unban_done')); buzz('success'); renderOwner();
-          } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+          } catch (e) { toast(errText(e)); buzz('error'); }
         };
         btnRow.appendChild(bb);
       }
@@ -3741,7 +3863,7 @@ async function renderOwner() {
           try {
             await api('/api/admin/users/' + encodeURIComponent(u.id) + '/reset-verification', { method: 'POST', body: {} });
             toast(t('reset_verification_done')); buzz('success'); renderOwner();
-          } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+          } catch (e) { toast(errText(e)); buzz('error'); }
         };
         btnRow.appendChild(rb);
       }
@@ -3756,7 +3878,7 @@ async function loadMarket() {
     const m = MARKET;
     if (!m || !m.ok) {
       $('marketPrice').textContent = '—';
-      $('marketChange').textContent = (m && m.error) || t('price_unavailable');
+      $('marketChange').textContent = (m && codeText(m.code, m.params)) || t('price_unavailable');
       $('marketLiq').textContent = '—'; $('marketVol').textContent = '—'; $('marketUpd').textContent = '—';
       return;
     }
@@ -3810,11 +3932,7 @@ function renderAll() {
 function handleErr(e) {
   buzz('error');
   if (e.state) { setState(e.state); renderAll(); }
-  const code = e.payload && e.payload.code;
-  if (code === 'NOT_CHANNEL_MEMBER') { toast(t('join_channel_first')); return; }
-  if (code === 'NOT_MISSION_CHANNEL_MEMBER') { toast(t('mission_join_first')); return; }
-  if (code === 'CHANNEL_CHECK_FAILED' || code === 'CHANNEL_NOT_CONFIGURED') { toast(t('channel_check_failed')); return; }
-  toast(e.message || t('error_generic'));
+  toast(errText(e));
 }
 async function mineAction() {
   buzz();
@@ -3872,7 +3990,7 @@ $('verifyCheckBtn').onclick = async () => {
     if (r.state) setState(r.state);
     renderAll();
     if (r.verified) { buzz('success'); coinBurst(); toast(t('verified_toast')); }
-    else toast(r.message || t('verify_notfound'));
+    else toast(msgText(r, 'verify_notfound'));
   } catch (e) { handleErr(e); }
 };
 $('verifySimBtn').onclick = async () => {
@@ -4157,7 +4275,7 @@ async function pollNftMint() {
         buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number }));
         return;
       }
-      if (r && r.soldOut) { toast(r.message || t('nft_sold_out')); return; }
+      if (r && r.soldOut) { toast(msgText(r, 'nft_sold_out')); return; }
     }
     toast(t('nft_notfound'));
   } finally {
@@ -4205,7 +4323,7 @@ $('nftCheckBtn').onclick = async () => {
     if (r.state) setState(r.state);
     renderAll();
     if (r.minted || r.owned) { buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number })); }
-    else toast(r.message || t('nft_notfound'));
+    else toast(msgText(r, 'nft_notfound'));
   } catch (e) { handleErr(e); }
 };
 $('nftSimBtn').onclick = async () => {
@@ -4215,7 +4333,7 @@ $('nftSimBtn').onclick = async () => {
     if (r.state) setState(r.state);
     renderAll();
     if (r.minted || r.owned) { buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number })); }
-    else toast(r.message || t('error_generic'));
+    else toast(msgText(r));
   } catch (e) { handleErr(e); }
 };
 
