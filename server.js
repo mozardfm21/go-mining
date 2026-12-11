@@ -57,7 +57,8 @@ const CONFIG = {
   /* --- Withdraw --- */
   MIN_WITHDRAW: 10000,
   WITHDRAW_FEE_RATE: 0.05,           // fee penarikan 5% (diterima 95%)
-  WITHDRAW_HOLD_RATE: 0.25,          // wajib hold on-chain $ORB >= 25% jumlah penarikan
+  WITHDRAW_HOLD_RATE: 0.25,
+  WITHDRAW_COOLDOWN_MS: 48 * 3600 * 1000, // jeda 48 jam antar penarikan          // wajib hold on-chain $ORB >= 25% jumlah penarikan
 
   /* --- NFT ORBIT (in-app, tercatat di db — BUKAN koleksi NFT on-chain) --- */
   NFT_SUPPLY: 100,                   // hanya 100 slot, #1..#100, 1 per akun
@@ -1254,6 +1255,7 @@ function buildState(user) {
     minWithdraw: withdrawTerms(user).minWithdraw,
     withdrawFeeRate: withdrawTerms(user).feeRate,
     withdrawHoldRate: CONFIG.WITHDRAW_HOLD_RATE,
+    withdrawNextAt: (() => { const last = db.payouts.filter(p => String(p.userId) === String(user.id)).sort((a,b)=>b.createdAt-a.createdAt)[0]; return last ? last.createdAt + CONFIG.WITHDRAW_COOLDOWN_MS : 0; })(),
     nftHolder: isNftHolder(user),
     nft: {
       supply: CONFIG.NFT_SUPPLY,
@@ -1763,6 +1765,11 @@ async function handleApi(req, res, pathname) {
     if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', code: 'NOT_VERIFIED_WITHDRAW', state: buildState(user) });
     if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', code: 'CONNECT_WALLET_FIRST', state: buildState(user) });
     if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', code: 'WITHDRAW_AMOUNT_INVALID', state: buildState(user) });
+    const lastPayout = db.payouts.filter(p => String(p.userId) === String(user.id)).sort((a,b)=>b.createdAt-a.createdAt)[0];
+    if (lastPayout && Date.now() < lastPayout.createdAt + CONFIG.WITHDRAW_COOLDOWN_MS) {
+      const remainMs = lastPayout.createdAt + CONFIG.WITHDRAW_COOLDOWN_MS - Date.now();
+      return sendJson(res, 400, { error: 'Penarikan berikutnya bisa dilakukan setelah jeda 48 jam.', code: 'WITHDRAW_COOLDOWN', params: { hours: Math.ceil(remainMs/3600000) }, state: buildState(user) });
+    }
     const terms = withdrawTerms(user);
     if (amount < terms.minWithdraw) return sendJson(res, 400, { error: 'Minimal penarikan ' + terms.minWithdraw + ' $ORB.', code: 'WITHDRAW_BELOW_MIN', params: { min: terms.minWithdraw }, state: buildState(user) });
     if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', code: 'INSUFFICIENT_BALANCE_WITHDRAW', state: buildState(user) });
