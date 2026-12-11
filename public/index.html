@@ -3199,6 +3199,7 @@ function missionGoWaitLeft(id) {
    (ditegakkan server). Block ID dari Panel Owner via state.ads.blockId;
    belum dikonfigurasi -> kartu "Coming soon", tombol nonaktif.
    Mode demo: iklan simulasi 3 detik, jelas berlabel demo. */
+const ADS_COMING_SOON = true; /* Adsgram masih moderasi: tampilkan Coming soon, jangan panggil SDK */
 let adsBusy = false;
 let adsController = null;
 let adsControllerBlockId = '';
@@ -3216,7 +3217,7 @@ function renderAds() {
   $('adsSub').textContent = t('ads_sub', { reward: fmt(ads.reward), limit: fmt(ads.limit) });
   const btn = $('adsWatchBtn'), label = $('adsWatchLabel'), status = $('adsStatus');
   $('adsDemoNote').hidden = !demo;
-  if (!demo && !ads.configured) {
+  if (!demo && (ADS_COMING_SOON || !ads.configured)) {
     status.textContent = t('ads_coming_soon_note');
     label.textContent = t('ads_coming_soon');
     btn.disabled = true; btn.style.opacity = '.55';
@@ -3255,7 +3256,7 @@ async function watchAd() {
   const ads = STATE.ads || {};
   const demo = adsIsDemo();
   buzz();
-  if (!demo && !ads.configured) { toast(t('ads_coming_soon')); return; }
+  if (!demo && (ADS_COMING_SOON || !ads.configured)) { toast(t('ads_coming_soon')); return; }
   if (ads.remaining <= 0) { toast(t('err_ADS_LIMIT_REACHED', { limit: fmt(ads.limit) })); return; }
   adsBusy = true; renderAds();
   try {
