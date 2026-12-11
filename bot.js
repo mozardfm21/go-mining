@@ -89,7 +89,7 @@ async function handleMessage(msg) {
         `🔐 Before mining, verify your TON wallet once (anti-bot): ` +
         `connect your wallet in the app and tap "Pay 0.05 GRAM" — your wallet app opens ready to confirm.\n\n` +
         `💸 Withdrawals start at 10,000 $ORB — hold on-chain $ORB equal to 25% of your withdrawal, 5% fee applies.\n` +
-        `🖼️ Mint the ORBIT NFT (only 100 slots, 5 GRAM) for 5,000 $ORB min withdrawal + 1.5% fee.\n\nTap the button below to start 👇`,
+        `🖼️ Mint the ORBIT NFT (only 100 slots, 5 GRAM) for +25% mining rate, 5,000 $ORB min withdrawal + 1.5% fee.\n\nTap the button below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {
         inline_keyboard: [[{ text: '⛏️ Open ORBIT', web_app: { url: appUrl } }]],
@@ -131,7 +131,7 @@ async function main() {
   const me = await tg('getMe').catch(e => { console.error('getMe gagal:', e.message); return null; });
   console.log(`🤖 Bot aktif: @${(me && me.username) || BOT_USERNAME || '?'}`);
   // Samakan deskripsi profil bot dengan ekonomi baru (best-effort).
-  tg('setMyDescription', { description: 'ORBIT — mine 500 $ORB every day in Telegram. Verify your wallet once (0.05 GRAM), claim daily, invite friends for 5% commission. Withdrawals from 10,000 $ORB (hold 25% on-chain, 5% fee). ORBIT NFT holders (100 slots): 5,000 min, 1.5% fee.' }).catch(() => {});
+  tg('setMyDescription', { description: 'ORBIT — mine 500 $ORB every day in Telegram. Verify your wallet once (0.05 GRAM), claim daily, invite friends for 5% commission. Withdrawals from 10,000 $ORB (hold 25% on-chain, 5% fee). ORBIT NFT holders (100 slots): +25% mining, 5,000 min, 1.5% fee.' }).catch(() => {});
   tg('setMyShortDescription', { short_description: 'Mine 500 $ORB/day. Claim, upgrade, invite.' }).catch(() => {});
   console.log(`🌐 Web App URL: ${WEBAPP_URL || '(belum diisi)'}`);
   let offset = 0;

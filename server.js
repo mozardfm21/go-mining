@@ -65,6 +65,7 @@ const CONFIG = {
   NFT_PRICE_LABEL: '5 GRAM',
   NFT_MIN_WITHDRAW: 5000,            // benefit holder: min withdraw 5.000 ORB
   NFT_WITHDRAW_FEE_RATE: 0.015,      // benefit holder: fee withdraw 1,5% (hold 25% tetap berlaku)
+  NFT_RATE_MULT: 1.25,               // benefit holder: rate mining +25% (L1: 500 -> 625 ORB/hari)
 
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
@@ -250,8 +251,9 @@ function equipMult(user, kind) {
 function pickaxeMult(user) { return 1 + CONFIG.UPGRADES.pickaxe.perLevel * user.upgrades.pickaxe; }
 function storageUpgradeMult(user) { return 1 + CONFIG.UPGRADES.storage.perLevel * user.upgrades.storage; }
 function cartMult(user) { return 1 + CONFIG.UPGRADES.cart.perLevel * user.upgrades.cart; }
-function effRate(user) { return rateForLevel(holdingsLevel(user).level) / 24 * pickaxeMult(user) * equipMult(user, 'rate'); }
-function effCap(user) { return rateForLevel(holdingsLevel(user).level) * storageUpgradeMult(user) * equipMult(user, 'storage'); }
+function nftRateMult(user) { return isNftHolder(user) ? CONFIG.NFT_RATE_MULT : 1; } // holder NFT: +25% rate (isNftHolder dideklarasikan di bawah, ter-hoist)
+function effRate(user) { return rateForLevel(holdingsLevel(user).level) / 24 * pickaxeMult(user) * equipMult(user, 'rate') * nftRateMult(user); }
+function effCap(user) { return rateForLevel(holdingsLevel(user).level) * storageUpgradeMult(user) * equipMult(user, 'storage') * nftRateMult(user); } // cap storage ikut skala rate efektif
 function bonusMult(user) { return cartMult(user) * equipMult(user, 'bonus'); }
 
 function accrued(user, now) {
@@ -618,9 +620,10 @@ function buildState(user) {
       ratePerHour: rate, ratePerDay: round4(rate * 24),
       pickaxeMult: Math.round(pickaxeMult(user) * 1000) / 1000,
       equipRateMult: Math.round(equipMult(user, 'rate') * 1000) / 1000,
+      nftMult: Math.round(nftRateMult(user) * 1000) / 1000,
       levelMult: Math.round(lvl.mult * 1000) / 1000,
       bonusMult: Math.round(bonusMult(user) * 1000) / 1000,
-      storageMult: Math.round(storageUpgradeMult(user) * equipMult(user, 'storage') * 1000) / 1000,
+      storageMult: Math.round(storageUpgradeMult(user) * equipMult(user, 'storage') * nftRateMult(user) * 1000) / 1000,
     },
     storage: round4(storage),
     storageCap: round4(cap),
@@ -683,6 +686,7 @@ function buildState(user) {
       owned: isNftHolder(user) ? { number: user.nft.number, mintedAt: user.nft.mintedAt } : null,
       holderMinWithdraw: CONFIG.NFT_MIN_WITHDRAW,
       holderFeeRate: CONFIG.NFT_WITHDRAW_FEE_RATE,
+      holderRateMult: CONFIG.NFT_RATE_MULT,
     },
     payouts: myPayouts,
     notices,
