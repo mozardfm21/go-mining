@@ -229,6 +229,10 @@
   nav#tabbar button .ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
   nav#tabbar button.active{color:var(--gold);font-weight:700}
   nav#tabbar button.active .ic{opacity:1;filter:drop-shadow(0 0 5px rgba(0,87,255,.55))}
+  nav#tabbar button{position:relative}
+  nav#tabbar .tabBdg{position:absolute;top:2px;right:calc(50% - 20px);background:#c0392b;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px;box-shadow:0 2px 8px rgba(192,57,43,.45)}
+  nav#tabbar .tabBdg[hidden]{display:none}
+  #tab-misi .streakGrid{margin-top:12px}
   svg.icn{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
   .logo svg.icn{width:21px;height:21px}
   .iconBtn svg.icn{width:19px;height:19px;vertical-align:-4px}
@@ -286,7 +290,6 @@
   .wdRules .breakRow{padding:5px 0}
 
   /* ===== Daily streak bottom sheet ===== */
-  #streakDots{cursor:pointer}
   .sheetOverlay{position:fixed;inset:0;z-index:60;background:rgba(5,7,10,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
   .sheetOverlay.open{opacity:1;pointer-events:auto}
   .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#ffffff 0,#e8edf4 55%,#d9dee7 100%);border:1px solid rgba(100,116,139,.45);border-bottom:none;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(5,7,10,.35);transform:translateY(24px);transition:transform .28s ease}
@@ -528,27 +531,12 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     </div>
 
     <div class="card">
-      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg><span data-i18n="streak_title">30-Day Streak Journey</span></h2>
-      <div style="font-size:14px" id="streakLine"></div>
-      <div class="dots" id="streakDots"></div>
-      <button class="btn ghost" id="streakOpenBtn" style="width:100%;margin-top:8px"><span data-i18n="daily_streak">Daily streak</span> ›</button>
-      <div class="note" data-i18n="streak_note">Claim once a day. Miss just one day and the journey restarts from day 1 — don't break it!</div>
-      <button class="bigbtn" id="streakBtn" style="margin-top:10px" data-i18n="streak_claim">Claim Streak Reward</button>
-    </div>
-
-    <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14.5" r="5.5"/><path d="M8.5 9.8 5.5 3h5L12 6.5 13.5 3h5l-3 6.8"/></svg><span data-i18n="next_level">Next Level</span></h2>
       <div style="font-size:14px"><span data-i18n="level_word">Level</span> <b id="lvlNow">1</b> • <span data-i18n="league">League</span> <b id="lvlLeague">Bronze</b> • <span data-i18n="boost_level">Level boost</span> <b id="lvlMult">x1</b></div>
       <div class="note" id="lvlProgText" style="margin:6px 0">Hold on-chain ORB in your wallet to level up.</div>
       <div class="bar thin"><div id="lvlProgFill" style="width:0%"></div></div>
       <button class="btn ghost" id="gotoLevels" style="width:100%;margin-top:10px"><span data-i18n="mining_levels">Mining Levels</span> →</button>
       <div class="note" style="margin-top:6px" data-i18n="level_note">Levels are based on your real on-chain $ORB balance in your TON wallet — the more you hold, the higher your level and daily rate (500 $ORB/day at Level 1, rising to ~1,270/day at Level 500; 500 levels, 5 leagues).</div>
-    </div>
-
-    <div class="card entryCard" id="gotoMisi">
-      <div class="ic"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></div>
-      <div><div class="tt" data-i18n="mission_center">Mission Center</div><div class="dd" data-i18n="mission_center_sub">Complete missions, harvest extra points</div></div>
-      <span class="bdg" id="misiBadge" hidden>0</span><span class="arr">›</span>
     </div>
 
   </section>
@@ -753,9 +741,15 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     </div>
   </section>
 
-  <!-- ============ LAYAR: PUSAT MISI ============ -->
-  <section id="scr-misi" class="page" hidden>
-    <button class="backBtn" data-back data-i18n="back">‹ Back</button>
+  <!-- ============ MISSION CENTRE ============ -->
+  <section id="tab-misi" class="page" hidden>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg><span data-i18n="streak_title">30-Day Streak Journey</span></h2>
+      <div style="font-size:14px" id="streakLine"></div>
+      <div class="streakGrid" id="streakGrid"></div>
+      <div class="note" style="margin-top:10px" data-i18n="streak_note">Claim once a day. Miss just one day and the journey restarts from day 1 — don't break it!</div>
+      <button class="bigbtn" id="streakBtn" style="margin-top:10px" data-i18n="streak_claim">Claim Streak Reward</button>
+    </div>
     <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="mission_center">Mission Center</span></h2>
       <div class="filterRow" id="misiFilters">
@@ -906,21 +900,11 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <button data-tab="beranda" class="active"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></svg></span><span data-i18n="tab_home">Home</span></button>
   <button data-tab="mining"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5C6.5 4.6 17.5 4.6 20.5 7.5"/><path d="M3.5 7.5l1.2 3"/><path d="M20.5 7.5l-1.2 3"/><path d="M12 6.2 18.5 20"/></svg></span><span data-i18n="tab_mining">Mining</span></button>
   <button data-tab="nft"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span data-i18n="tab_nft">NFT</span></button>
+  <button data-tab="misi"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span><span data-i18n="tab_missions">Missions</span><span class="tabBdg" id="misiBadge" hidden>0</span></button>
   <button data-tab="pasar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 8.5 12l3.5 3L17.5 8"/><path d="M14 8h3.5v3.5"/></svg></span><span data-i18n="tab_market">Market</span></button>
   <button data-tab="teman"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span data-i18n="tab_friends">Friends</span></button>
   <button data-tab="dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span><span data-i18n="tab_wallet">Wallet</span></button>
 </nav>
-
-<div class="sheetOverlay" id="streakSheet" hidden>
-  <div class="sheet" role="dialog" aria-modal="true">
-    <div class="sheetHead">
-      <h3 data-i18n="daily_streak">Daily streak</h3>
-      <button class="sheetClose" id="streakSheetClose" aria-label="Close">✕</button>
-    </div>
-    <div class="streakGrid" id="streakGrid"></div>
-    <button class="bigbtn" id="streakSheetBtn" style="margin-top:16px" data-i18n="streak_claim">Claim Streak Reward</button>
-  </div>
-</div>
 
 <div class="sheetOverlay" id="banSheet" hidden>
   <div class="sheet" role="dialog" aria-modal="true">
@@ -987,7 +971,7 @@ en: {
   back: '‹ Back', loading: 'Loading…', preparing: 'Preparing your mine…', miner: 'Miner', demo_miner: 'Demo Miner',
   demo_banner: 'DEMO MODE — this is a preview, data is not from the real bot.',
   tagline: 'Mine $ORB in orbit', language: 'Language', settings: 'Settings', help: 'Help', support: 'Support', terms: 'Terms & Conditions', privacy: 'Privacy Policy',
-  notifications: 'Notifications', no_notifications: 'No notifications.', notice_welcome: 'Welcome to ORBIT! Mine 500 $ORB a day, build your station, and collect ORB.', notice_verify: 'Your wallet is not verified yet — verify it in the Wallet tab to start mining.', notice_payout: 'Your withdrawal of {amount} $ORB is waiting for payment from the owner.', notice_streak: 'Your day {day} streak reward is waiting to be claimed on Home.', notice_misi: 'You have {count} mission(s) ready to claim in the Mission Center.', error_generic: 'Something went wrong.', copied: 'Copied!', save: 'Save', copy: 'Copy',
+  notifications: 'Notifications', no_notifications: 'No notifications.', notice_welcome: 'Welcome to ORBIT! Mine 500 $ORB a day, build your station, and collect ORB.', notice_verify: 'Your wallet is not verified yet — verify it in the Wallet tab to start mining.', notice_payout: 'Your withdrawal of {amount} $ORB is waiting for payment from the owner.', notice_streak: 'Your day {day} streak reward is waiting to be claimed in the Missions tab.', notice_misi: 'You have {count} mission(s) ready to claim in the Mission Center.', error_generic: 'Something went wrong.', copied: 'Copied!', save: 'Save', copy: 'Copy',
   open_btn: 'Open', claim_btn: 'Claim', done_btn: 'Done ✓', cannot_btn: 'Locked',
   hero_title: 'Dig your points, build your station ⛏️', hero_sub: 'Harvest $ORB every day — starting at 500/day',
   app_balance: 'App Balance', lifetime_mined: 'Lifetime mined:', league_rank: 'League rank:', mining: 'Mining',
@@ -1081,7 +1065,7 @@ id: {
   back: '‹ Kembali', loading: 'Memuat…', preparing: 'Menyiapkan tambang kamu…', miner: 'Penambang', demo_miner: 'Penambang Demo',
   demo_banner: 'MODE DEMO — ini pratinjau, data bukan dari bot sungguhan.',
   tagline: 'Tambang $ORB di orbit', language: 'Bahasa', settings: 'Pengaturan', help: 'Bantuan', support: 'Dukungan', terms: 'Syarat & Ketentuan', privacy: 'Kebijakan Privasi',
-  notifications: 'Pemberitahuan', no_notifications: 'Tidak ada pemberitahuan.', notice_welcome: 'Selamat datang di ORBIT! Tambang 500 $ORB per hari, bangun stasiunmu, dan kumpulkan ORB.', notice_verify: 'Wallet kamu belum terverifikasi — verifikasi dulu di tab Dompet untuk mulai mining.', notice_payout: 'Penarikan {amount} $ORB sedang menunggu pembayaran dari pemilik.', notice_streak: 'Hadiah streak hari ke-{day} menunggu diklaim di Beranda.', notice_misi: 'Ada {count} misi yang siap diklaim di Pusat Misi.', error_generic: 'Terjadi kesalahan.', copied: 'Tersalin!', save: 'Simpan', copy: 'Salin',
+  notifications: 'Pemberitahuan', no_notifications: 'Tidak ada pemberitahuan.', notice_welcome: 'Selamat datang di ORBIT! Tambang 500 $ORB per hari, bangun stasiunmu, dan kumpulkan ORB.', notice_verify: 'Wallet kamu belum terverifikasi — verifikasi dulu di tab Dompet untuk mulai mining.', notice_payout: 'Penarikan {amount} $ORB sedang menunggu pembayaran dari pemilik.', notice_streak: 'Hadiah streak hari ke-{day} menunggu diklaim di tab Misi.', notice_misi: 'Ada {count} misi yang siap diklaim di Pusat Misi.', error_generic: 'Terjadi kesalahan.', copied: 'Tersalin!', save: 'Simpan', copy: 'Salin',
   open_btn: 'Buka', claim_btn: 'Klaim', done_btn: 'Selesai ✓', cannot_btn: 'Belum Bisa',
   hero_title: 'Gali poinmu, bangun stasiunmu ⛏️', hero_sub: 'Panen $ORB tiap hari — mulai dari 500/hari',
   app_balance: 'Saldo Aplikasi', lifetime_mined: 'Total ditambang seumur akun:', league_rank: 'Peringkat liga:', mining: 'Mining',
@@ -1175,7 +1159,7 @@ ru: {
   back: '‹ Назад', loading: 'Загрузка…', preparing: 'Готовим вашу шахту…', miner: 'Майнер', demo_miner: 'Демо-майнер',
   demo_banner: 'ДЕМО-РЕЖИМ — это предпросмотр, данные не от настоящего бота.',
   tagline: 'Добывайте $ORB на орбите', language: 'Язык', settings: 'Настройки', help: 'Помощь', support: 'Поддержка', terms: 'Условия использования', privacy: 'Политика конфиденциальности',
-  notifications: 'Уведомления', no_notifications: 'Нет уведомлений.', notice_welcome: 'Добро пожаловать в ORBIT! Добывайте 500 $ORB в день, стройте станцию и собирайте ORB.', notice_verify: 'Ваш кошелёк ещё не подтверждён — подтвердите его во вкладке «Кошелёк», чтобы начать майнинг.', notice_payout: 'Ваш вывод {amount} $ORB ожидает выплаты от владельца.', notice_streak: 'Награда за серию дня {day} ждёт вас на главном экране.', notice_misi: 'У вас есть {count} миссий, готовых к получению в Центре миссий.', error_generic: 'Что-то пошло не так.', copied: 'Скопировано!', save: 'Сохранить', copy: 'Копировать',
+  notifications: 'Уведомления', no_notifications: 'Нет уведомлений.', notice_welcome: 'Добро пожаловать в ORBIT! Добывайте 500 $ORB в день, стройте станцию и собирайте ORB.', notice_verify: 'Ваш кошелёк ещё не подтверждён — подтвердите его во вкладке «Кошелёк», чтобы начать майнинг.', notice_payout: 'Ваш вывод {amount} $ORB ожидает выплаты от владельца.', notice_streak: 'Награда за серию дня {day} ждёт вас во вкладке «Задания».', notice_misi: 'У вас есть {count} миссий, готовых к получению в Центре миссий.', error_generic: 'Что-то пошло не так.', copied: 'Скопировано!', save: 'Сохранить', copy: 'Копировать',
   open_btn: 'Открыть', claim_btn: 'Забрать', done_btn: 'Готово ✓', cannot_btn: 'Недоступно',
   hero_title: 'Копайте очки, стройте станцию ⛏️', hero_sub: 'Собирайте $ORB каждый день — от 500/день',
   app_balance: 'Баланс приложения', lifetime_mined: 'Всего добыто за всё время:', league_rank: 'Лига:', mining: 'Майнинг',
@@ -1269,7 +1253,7 @@ hi: {
   back: '‹ वापस', loading: 'लोड हो रहा है…', preparing: 'आपकी खदान तैयार हो रही है…', miner: 'माइनर', demo_miner: 'डेमो माइनर',
   demo_banner: 'डेमो मोड — यह एक प्रीव्यू है, डेटा असली बॉट से नहीं है।',
   tagline: 'ऑर्बिट में $ORB माइन करें', language: 'भाषा', settings: 'सेटिंग्स', help: 'मदद', support: 'सपोर्ट', terms: 'नियम व शर्तें', privacy: 'प्राइवेसी नीति',
-  notifications: 'सूचनाएँ', no_notifications: 'कोई सूचना नहीं।', notice_welcome: 'ORBIT में आपका स्वागत है! रोज़ 500 $ORB माइन करें, अपना स्टेशन बनाएँ और ORB इकट्ठा करें।', notice_verify: 'आपका वॉलेट अभी सत्यापित नहीं है — माइनिंग शुरू करने के लिए वॉलेट टैब में इसे सत्यापित करें।', notice_payout: 'आपकी {amount} $ORB की निकासी मालिक से भुगतान की प्रतीक्षा कर रही है।', notice_streak: 'आपका दिन {day} स्ट्रीक इनाम होम पर दावा करने की प्रतीक्षा कर रहा है।', notice_misi: 'मिशन सेंटर में आपके पास {count} मिशन दावा करने के लिए तैयार हैं।', error_generic: 'कुछ गलत हो गया।', copied: 'कॉपी हो गया!', save: 'सेव करें', copy: 'कॉपी',
+  notifications: 'सूचनाएँ', no_notifications: 'कोई सूचना नहीं।', notice_welcome: 'ORBIT में आपका स्वागत है! रोज़ 500 $ORB माइन करें, अपना स्टेशन बनाएँ और ORB इकट्ठा करें।', notice_verify: 'आपका वॉलेट अभी सत्यापित नहीं है — माइनिंग शुरू करने के लिए वॉलेट टैब में इसे सत्यापित करें।', notice_payout: 'आपकी {amount} $ORB की निकासी मालिक से भुगतान की प्रतीक्षा कर रही है।', notice_streak: 'आपका दिन {day} स्ट्रीक इनाम मिशन टैब में दावा करने की प्रतीक्षा कर रहा है।', notice_misi: 'मिशन सेंटर में आपके पास {count} मिशन दावा करने के लिए तैयार हैं।', error_generic: 'कुछ गलत हो गया।', copied: 'कॉपी हो गया!', save: 'सेव करें', copy: 'कॉपी',
   open_btn: 'खोलें', claim_btn: 'क्लेम करें', done_btn: 'हो गया ✓', cannot_btn: 'लॉक है',
   hero_title: 'अपने पॉइंट खोदें, अपना स्टेशन बनाएँ ⛏️', hero_sub: 'रोज़ $ORB कमाएँ — शुरुआत 500/दिन से',
   app_balance: 'ऐप बैलेंस', lifetime_mined: 'कुल आजीवन माइन किया:', league_rank: 'लीग रैंक:', mining: 'माइनिंग',
@@ -1363,7 +1347,7 @@ bn: {
   back: '‹ ফিরুন', loading: 'লোড হচ্ছে…', preparing: 'আপনার খনি তৈরি হচ্ছে…', miner: 'মাইনার', demo_miner: 'ডেমো মাইনার',
   demo_banner: 'ডেমো মোড — এটি একটি প্রিভিউ, ডেটা আসল বট থেকে নয়।',
   tagline: 'অরবিটে $ORB মাইন করুন', language: 'ভাষা', settings: 'সেটিংস', help: 'সাহায্য', support: 'সাপোর্ট', terms: 'শর্তাবলী', privacy: 'গোপনীয়তা নীতি',
-  notifications: 'বিজ্ঞপ্তি', no_notifications: 'কোনো বিজ্ঞপ্তি নেই।', notice_welcome: 'ORBIT-এ স্বাগতম! প্রতিদিন 500 $ORB মাইন করুন, স্টেশন তৈরি করুন এবং ORB সংগ্রহ করুন।', notice_verify: 'আপনার ওয়ালেট এখনও যাচাই করা হয়নি — মাইনিং শুরু করতে ওয়ালেট ট্যাবে এটি যাচাই করুন।', notice_payout: 'আপনার {amount} $ORB উত্তোলন মালিকের পেমেন্টের অপেক্ষায় আছে।', notice_streak: 'আপনার দিন {day} স্ট্রিক পুরস্কার হোমে দাবি করার অপেক্ষায় আছে।', notice_misi: 'মিশন সেন্টারে আপনার {count}টি মিশন দাবি করার জন্য প্রস্তুত আছে।', error_generic: 'কিছু একটা ভুল হয়েছে।', copied: 'কপি হয়েছে!', save: 'সংরক্ষণ', copy: 'কপি',
+  notifications: 'বিজ্ঞপ্তি', no_notifications: 'কোনো বিজ্ঞপ্তি নেই।', notice_welcome: 'ORBIT-এ স্বাগতম! প্রতিদিন 500 $ORB মাইন করুন, স্টেশন তৈরি করুন এবং ORB সংগ্রহ করুন।', notice_verify: 'আপনার ওয়ালেট এখনও যাচাই করা হয়নি — মাইনিং শুরু করতে ওয়ালেট ট্যাবে এটি যাচাই করুন।', notice_payout: 'আপনার {amount} $ORB উত্তোলন মালিকের পেমেন্টের অপেক্ষায় আছে।', notice_streak: 'আপনার দিন {day} স্ট্রিক পুরস্কার মিশন ট্যাবে দাবি করার অপেক্ষায় আছে।', notice_misi: 'মিশন সেন্টারে আপনার {count}টি মিশন দাবি করার জন্য প্রস্তুত আছে।', error_generic: 'কিছু একটা ভুল হয়েছে।', copied: 'কপি হয়েছে!', save: 'সংরক্ষণ', copy: 'কপি',
   open_btn: 'খুলুন', claim_btn: 'ক্লেইম', done_btn: 'হয়ে গেছে ✓', cannot_btn: 'লক করা',
   hero_title: 'পয়েন্ট খনন করুন, স্টেশন গড়ুন ⛏️', hero_sub: 'প্রতিদিন $ORB সংগ্রহ করুন — শুরু 500/দিন থেকে',
   app_balance: 'অ্যাপ ব্যালেন্স', lifetime_mined: 'সর্বমোট মাইন করা:', league_rank: 'লিগ র‍্যাংক:', mining: 'মাইনিং',
@@ -1457,7 +1441,7 @@ pl: {
   back: '‹ Wstecz', loading: 'Ładowanie…', preparing: 'Przygotowujemy twoją kopalnię…', miner: 'Górnik', demo_miner: 'Górnik demo',
   demo_banner: 'TRYB DEMO — to podgląd, dane nie pochodzą z prawdziwego bota.',
   tagline: 'Wydobywaj $ORB na orbicie', language: 'Język', settings: 'Ustawienia', help: 'Pomoc', support: 'Wsparcie', terms: 'Regulamin', privacy: 'Polityka prywatności',
-  notifications: 'Powiadomienia', no_notifications: 'Brak powiadomień.', notice_welcome: 'Witaj w ORBIT! Wydobywaj 500 $ORB dziennie, buduj stację i zbieraj ORB.', notice_verify: 'Twój portfel nie jest jeszcze zweryfikowany — zweryfikuj go w zakładce Portfel, aby zacząć wydobywać.', notice_payout: 'Twoja wypłata {amount} $ORB czeka na płatność od właściciela.', notice_streak: 'Nagroda za serię z dnia {day} czeka na odbiór na ekranie głównym.', notice_misi: 'Masz {count} misji gotowych do odebrania w Centrum Misji.', error_generic: 'Coś poszło nie tak.', copied: 'Skopiowano!', save: 'Zapisz', copy: 'Kopiuj',
+  notifications: 'Powiadomienia', no_notifications: 'Brak powiadomień.', notice_welcome: 'Witaj w ORBIT! Wydobywaj 500 $ORB dziennie, buduj stację i zbieraj ORB.', notice_verify: 'Twój portfel nie jest jeszcze zweryfikowany — zweryfikuj go w zakładce Portfel, aby zacząć wydobywać.', notice_payout: 'Twoja wypłata {amount} $ORB czeka na płatność od właściciela.', notice_streak: 'Nagroda za serię z dnia {day} czeka na odbiór w zakładce Misje.', notice_misi: 'Masz {count} misji gotowych do odebrania w Centrum Misji.', error_generic: 'Coś poszło nie tak.', copied: 'Skopiowano!', save: 'Zapisz', copy: 'Kopiuj',
   open_btn: 'Otwórz', claim_btn: 'Odbierz', done_btn: 'Gotowe ✓', cannot_btn: 'Zablokowane',
   hero_title: 'Wydobywaj punkty, buduj stację ⛏️', hero_sub: 'Zbieraj $ORB codziennie — już od 500/dzień',
   app_balance: 'Saldo aplikacji', lifetime_mined: 'Wydobyto łącznie:', league_rank: 'Poziom ligi:', mining: 'Wydobycie',
@@ -1551,7 +1535,7 @@ pt: {
   back: '‹ Voltar', loading: 'Carregando…', preparing: 'Preparando sua mina…', miner: 'Minerador', demo_miner: 'Minerador Demo',
   demo_banner: 'MODO DEMO — isto é uma prévia, os dados não são do bot real.',
   tagline: 'Minere $ORB em órbita', language: 'Idioma', settings: 'Configurações', help: 'Ajuda', support: 'Suporte', terms: 'Termos e Condições', privacy: 'Política de Privacidade',
-  notifications: 'Notificações', no_notifications: 'Sem notificações.', notice_welcome: 'Bem-vindo ao ORBIT! Minere 500 $ORB por dia, construa sua estação e colete ORB.', notice_verify: 'Sua carteira ainda não foi verificada — verifique-a na aba Carteira para começar a minerar.', notice_payout: 'Seu saque de {amount} $ORB está aguardando pagamento do proprietário.', notice_streak: 'Sua recompensa da sequência do dia {day} está esperando para ser resgatada na tela inicial.', notice_misi: 'Você tem {count} missão(ões) pronta(s) para resgatar no Centro de Missões.', error_generic: 'Algo deu errado.', copied: 'Copiado!', save: 'Salvar', copy: 'Copiar',
+  notifications: 'Notificações', no_notifications: 'Sem notificações.', notice_welcome: 'Bem-vindo ao ORBIT! Minere 500 $ORB por dia, construa sua estação e colete ORB.', notice_verify: 'Sua carteira ainda não foi verificada — verifique-a na aba Carteira para começar a minerar.', notice_payout: 'Seu saque de {amount} $ORB está aguardando pagamento do proprietário.', notice_streak: 'Sua recompensa da sequência do dia {day} está esperando para ser resgatada na aba Missões.', notice_misi: 'Você tem {count} missão(ões) pronta(s) para resgatar no Centro de Missões.', error_generic: 'Algo deu errado.', copied: 'Copiado!', save: 'Salvar', copy: 'Copiar',
   open_btn: 'Abrir', claim_btn: 'Coletar', done_btn: 'Concluído ✓', cannot_btn: 'Bloqueado',
   hero_title: 'Cave seus pontos, construa sua estação ⛏️', hero_sub: 'Colha $ORB todos os dias — a partir de 500/dia',
   app_balance: 'Saldo do App', lifetime_mined: 'Total minerado na vida:', league_rank: 'Liga:', mining: 'Mineração',
@@ -1645,7 +1629,7 @@ es: {
   back: '‹ Volver', loading: 'Cargando…', preparing: 'Preparando tu mina…', miner: 'Minero', demo_miner: 'Minero Demo',
   demo_banner: 'MODO DEMO — esto es una vista previa, los datos no son del bot real.',
   tagline: 'Mina $ORB en órbita', language: 'Idioma', settings: 'Ajustes', help: 'Ayuda', support: 'Soporte', terms: 'Términos y Condiciones', privacy: 'Política de Privacidad',
-  notifications: 'Notificaciones', no_notifications: 'Sin notificaciones.', notice_welcome: '¡Bienvenido a ORBIT! Mina 500 $ORB al día, construye tu estación y recoge ORB.', notice_verify: 'Tu billetera aún no está verificada — verifícala en la pestaña Billetera para empezar a minar.', notice_payout: 'Tu retiro de {amount} $ORB está esperando el pago del propietario.', notice_streak: 'Tu recompensa de racha del día {day} está esperando ser reclamada en Inicio.', notice_misi: 'Tienes {count} misión(es) lista(s) para reclamar en el Centro de Misiones.', error_generic: 'Algo salió mal.', copied: '¡Copiado!', save: 'Guardar', copy: 'Copiar',
+  notifications: 'Notificaciones', no_notifications: 'Sin notificaciones.', notice_welcome: '¡Bienvenido a ORBIT! Mina 500 $ORB al día, construye tu estación y recoge ORB.', notice_verify: 'Tu billetera aún no está verificada — verifícala en la pestaña Billetera para empezar a minar.', notice_payout: 'Tu retiro de {amount} $ORB está esperando el pago del propietario.', notice_streak: 'Tu recompensa de racha del día {day} está esperando ser reclamada en la pestaña Misiones.', notice_misi: 'Tienes {count} misión(es) lista(s) para reclamar en el Centro de Misiones.', error_generic: 'Algo salió mal.', copied: '¡Copiado!', save: 'Guardar', copy: 'Copiar',
   open_btn: 'Abrir', claim_btn: 'Reclamar', done_btn: 'Hecho ✓', cannot_btn: 'Bloqueado',
   hero_title: 'Excava tus puntos, construye tu estación ⛏️', hero_sub: 'Cosecha $ORB cada día — desde 500/día',
   app_balance: 'Saldo de la App', lifetime_mined: 'Total minado de por vida:', league_rank: 'Liga:', mining: 'Minería',
@@ -1739,7 +1723,7 @@ de: {
   back: '‹ Zurück', loading: 'Lädt…', preparing: 'Deine Mine wird vorbereitet…', miner: 'Miner', demo_miner: 'Demo-Miner',
   demo_banner: 'DEMO-MODUS — dies ist eine Vorschau, die Daten stammen nicht vom echten Bot.',
   tagline: 'Schürfe $ORB im Orbit', language: 'Sprache', settings: 'Einstellungen', help: 'Hilfe', support: 'Support', terms: 'AGB', privacy: 'Datenschutz',
-  notifications: 'Benachrichtigungen', no_notifications: 'Keine Benachrichtigungen.', notice_welcome: 'Willkommen bei ORBIT! Schürfe 500 $ORB pro Tag, baue deine Station und sammle ORB.', notice_verify: 'Deine Wallet ist noch nicht verifiziert — verifiziere sie im Wallet-Tab, um mit dem Mining zu beginnen.', notice_payout: 'Deine Auszahlung von {amount} $ORB wartet auf die Zahlung durch den Besitzer.', notice_streak: 'Deine Streak-Belohnung für Tag {day} wartet auf der Startseite auf dich.', notice_misi: 'Du hast {count} Mission(en) im Missionszentrum bereit zum Einsammeln.', error_generic: 'Etwas ist schiefgelaufen.', copied: 'Kopiert!', save: 'Speichern', copy: 'Kopieren',
+  notifications: 'Benachrichtigungen', no_notifications: 'Keine Benachrichtigungen.', notice_welcome: 'Willkommen bei ORBIT! Schürfe 500 $ORB pro Tag, baue deine Station und sammle ORB.', notice_verify: 'Deine Wallet ist noch nicht verifiziert — verifiziere sie im Wallet-Tab, um mit dem Mining zu beginnen.', notice_payout: 'Deine Auszahlung von {amount} $ORB wartet auf die Zahlung durch den Besitzer.', notice_streak: 'Deine Streak-Belohnung für Tag {day} wartet im Missionen-Tab auf dich.', notice_misi: 'Du hast {count} Mission(en) im Missionszentrum bereit zum Einsammeln.', error_generic: 'Etwas ist schiefgelaufen.', copied: 'Kopiert!', save: 'Speichern', copy: 'Kopieren',
   open_btn: 'Öffnen', claim_btn: 'Abholen', done_btn: 'Fertig ✓', cannot_btn: 'Gesperrt',
   hero_title: 'Grabe deine Punkte, baue deine Station ⛏️', hero_sub: 'Ernte jeden Tag $ORB — ab 500/Tag',
   app_balance: 'App-Guthaben', lifetime_mined: 'Insgesamt abgebaut:', league_rank: 'Liga-Rang:', mining: 'Mining',
@@ -1833,7 +1817,7 @@ fr: {
   back: '‹ Retour', loading: 'Chargement…', preparing: 'Préparation de votre mine…', miner: 'Mineur', demo_miner: 'Mineur Démo',
   demo_banner: "MODE DÉMO — ceci est un aperçu, les données ne viennent pas du vrai bot.",
   tagline: 'Minez des $ORB en orbite', language: 'Langue', settings: 'Réglages', help: 'Aide', support: 'Assistance', terms: 'Conditions Générales', privacy: 'Politique de Confidentialité',
-  notifications: 'Notifications', no_notifications: 'Aucune notification.', notice_welcome: 'Bienvenue sur ORBIT ! Minez 500 $ORB par jour, construisez votre station et collectez des ORB.', notice_verify: 'Votre portefeuille n’est pas encore vérifié — vérifiez-le dans l’onglet Portefeuille pour commencer à miner.', notice_payout: 'Votre retrait de {amount} $ORB est en attente de paiement par le propriétaire.', notice_streak: 'Votre récompense de série du jour {day} vous attend sur l’écran d’accueil.', notice_misi: 'Vous avez {count} mission(s) prête(s) à réclamer dans le Centre de missions.', error_generic: "Quelque chose s'est mal passé.", copied: 'Copié !', save: 'Enregistrer', copy: 'Copier',
+  notifications: 'Notifications', no_notifications: 'Aucune notification.', notice_welcome: 'Bienvenue sur ORBIT ! Minez 500 $ORB par jour, construisez votre station et collectez des ORB.', notice_verify: 'Votre portefeuille n’est pas encore vérifié — vérifiez-le dans l’onglet Portefeuille pour commencer à miner.', notice_payout: 'Votre retrait de {amount} $ORB est en attente de paiement par le propriétaire.', notice_streak: 'Votre récompense de série du jour {day} vous attend dans l’onglet Missions.', notice_misi: 'Vous avez {count} mission(s) prête(s) à réclamer dans le Centre de missions.', error_generic: "Quelque chose s'est mal passé.", copied: 'Copié !', save: 'Enregistrer', copy: 'Copier',
   open_btn: 'Ouvrir', claim_btn: 'Réclamer', done_btn: 'Terminé ✓', cannot_btn: 'Verrouillé',
   hero_title: 'Creusez vos points, construisez votre station ⛏️', hero_sub: 'Récoltez $ORB chaque jour — dès 500/jour',
   app_balance: 'Solde de l’App', lifetime_mined: 'Total miné à vie :', league_rank: 'Ligue :', mining: 'Minage',
@@ -2011,7 +1995,7 @@ function setLang(code) {
   lang = code;
   try { localStorage.setItem('gm_lang', code); } catch (e) {}
   applyStaticI18n();
-  if (STATE) { renderAll(); if (!$('scr-levels').hidden) renderLevels(); if (!$('scr-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); if (!$('scr-owner').hidden) renderOwner(); }
+  if (STATE) { renderAll(); if (!$('scr-levels').hidden) renderLevels(); if (!$('tab-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); if (!$('scr-owner').hidden) renderOwner(); }
 }
 /* ========================================================================== */
 Object.assign(STRINGS.en, { theme: 'Theme', theme_dark: 'Dark', theme_light: 'Light' });
@@ -2034,6 +2018,16 @@ Object.assign(STRINGS.pt, { daily_streak: 'Sequência diária' });
 Object.assign(STRINGS.es, { daily_streak: 'Racha diaria' });
 Object.assign(STRINGS.de, { daily_streak: 'Täglicher Streak' });
 Object.assign(STRINGS.fr, { daily_streak: 'Série quotidienne' });
+Object.assign(STRINGS.en, { tab_missions: 'Missions' });
+Object.assign(STRINGS.id, { tab_missions: 'Misi' });
+Object.assign(STRINGS.ru, { tab_missions: 'Задания' });
+Object.assign(STRINGS.hi, { tab_missions: 'मिशन' });
+Object.assign(STRINGS.bn, { tab_missions: 'মিশন' });
+Object.assign(STRINGS.pl, { tab_missions: 'Misje' });
+Object.assign(STRINGS.pt, { tab_missions: 'Missões' });
+Object.assign(STRINGS.es, { tab_missions: 'Misiones' });
+Object.assign(STRINGS.de, { tab_missions: 'Missionen' });
+Object.assign(STRINGS.fr, { tab_missions: 'Missions' });
 Object.assign(STRINGS.en, { active_chip: 'Active ✓', plain_balance: 'App Balance' });
 Object.assign(STRINGS.id, { active_chip: 'Aktif ✓', plain_balance: 'Saldo Aplikasi' });
 Object.assign(STRINGS.ru, { active_chip: 'Активно ✓', plain_balance: 'Баланс приложения' });
@@ -2403,8 +2397,8 @@ async function fetchMarket() { if (MODE === 'local') return Local.market(); retu
 function setState(st) { STATE = st; clockOffset = (st.serverNow || Date.now()) - Date.now(); }
 
 /* -------------------------------- Navigasi -------------------------------- */
-const TAB_IDS = ['beranda', 'mining', 'nft', 'pasar', 'teman', 'dompet'];
-const SCR_IDS = ['scr-misi', 'scr-levels', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif', 'scr-owner'];
+const TAB_IDS = ['beranda', 'mining', 'nft', 'misi', 'pasar', 'teman', 'dompet'];
+const SCR_IDS = ['scr-levels', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif', 'scr-owner'];
 function hideAll() {
   TAB_IDS.forEach(t => { $('tab-' + t).hidden = true; });
   SCR_IDS.forEach(s => { $(s).hidden = true; });
@@ -2418,6 +2412,7 @@ function showTab(name) {
   sec.classList.remove('page'); void sec.offsetWidth; sec.classList.add('page');
   document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
   window.scrollTo(0, 0);
+  if (name === 'misi') { renderMisi(); }
   if (name === 'teman') { fetchFriends().then(f => { FRIENDS = f; renderFriends(); }).catch(() => {}); }
   if (name === 'pasar') { loadMarket(); }
   if (name === 'mining' || name === 'dompet') { fetchHistory().then(h => { HISTORY = h.entries; renderHistory(); }).catch(() => {}); }
@@ -2447,7 +2442,6 @@ $('nftPromoClose').onclick = (e) => {
   try { localStorage.setItem('gm_nft_promo_dismissed', new Date().toDateString()); } catch (err) {}
   $('nftPromo').hidden = true;
 };
-$('gotoMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('gotoLevels').onclick = () => openLevels();
 $('lvlSearch').addEventListener('input', () => {
   const v = parseInt($('lvlSearch').value, 10);
@@ -2462,7 +2456,7 @@ $('exportUsersBtn').onclick = () => downloadCsv('/api/admin/export', 'orbit-user
 $('exportPayoutsBtn').onclick = () => downloadCsv('/api/admin/export-payouts', 'orbit-payouts.csv');
 $('exportNftBtn').onclick = () => downloadCsv('/api/admin/export-nft', 'orbit-nft-holders.csv');
 $('gotoPengaturan').onclick = () => openScreen('scr-atur');
-$('setMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
+$('setMisi').onclick = () => { showTab('misi'); };
 $('setBahasa').onclick = () => { buzz(); const l = $('langList'); l.hidden = !l.hidden; };
 $('setTema').onclick = () => { buzz(); const l = $('themeList'); l.hidden = !l.hidden; };
 document.querySelectorAll('[data-theme-opt]').forEach(el => { el.onclick = () => { buzz(); applyTheme(el.dataset.themeOpt, true); }; });
@@ -2529,36 +2523,13 @@ function renderNftPromo() {
 function renderStreak() {
   const s = STATE; if (!s) return;
   $('streakLine').innerHTML = t('streak_line', { day: s.streak.day, r30: fmt(s.streak.rewards[29]) });
-  const dots = $('streakDots');
-  dots.innerHTML = '';
-  const day = s.streak.day;
-  const weekStart = day === 0 ? 1 : Math.floor((day - 1) / 7) * 7 + 1;
-  for (let i = 0; i < 7; i++) {
-    const dnum = weekStart + i;
-    if (dnum > 30) break;
-    const wrap = document.createElement('div');
-    wrap.className = 'dot';
-    const dot = document.createElement('i');
-    const claimed = dnum < s.streak.nextDay || (s.streak.claimedToday && dnum === day);
-    const isNext = !s.streak.claimedToday && dnum === s.streak.nextDay;
-    if (s.streak.claimedToday ? dnum <= day : dnum < s.streak.nextDay) { dot.className = 'on'; dot.innerHTML = icon('flame'); }
-    else if (isNext) { dot.className = 'today'; dot.textContent = dnum; }
-    else dot.textContent = dnum;
-    const rw = document.createElement('div');
-    rw.className = 'rw'; rw.textContent = '+' + fmt(s.streak.rewards[dnum - 1]);
-    wrap.appendChild(dot); wrap.appendChild(rw);
-    dots.appendChild(wrap);
-  }
   const btn = $('streakBtn');
-  const sheetBtn = $('streakSheetBtn');
   if (s.streak.claimedToday) {
     btn.disabled = true;
-    btn.textContent = t('streak_claimed', { day });
-    if (sheetBtn) { sheetBtn.disabled = true; sheetBtn.textContent = t('streak_claimed', { day }); }
+    btn.textContent = t('streak_claimed', { day: s.streak.day });
   } else {
     btn.disabled = false;
     btn.textContent = t('streak_claim_day', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) });
-    if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.textContent = t('streak_claim_day', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) }); }
   }
   renderStreakSheet();
 }
@@ -2583,17 +2554,6 @@ function renderStreakSheet() {
     cell.querySelector('.su').textContent = 'ORB' + (isMilestone ? ' ◇' : '');
     grid.appendChild(cell);
   }
-}
-function openStreakSheet() {
-  renderStreakSheet();
-  const ov = $('streakSheet');
-  ov.hidden = false;
-  requestAnimationFrame(() => ov.classList.add('open'));
-}
-function closeStreakSheet() {
-  const ov = $('streakSheet');
-  ov.classList.remove('open');
-  setTimeout(() => { ov.hidden = true; }, 260);
 }
 function displayStorage() {
   const s = STATE;
@@ -3277,11 +3237,6 @@ async function claimStreak() {
   } catch (e) { handleErr(e); }
 }
 $('streakBtn').onclick = claimStreak;
-$('streakSheetBtn').onclick = claimStreak;
-$('streakOpenBtn').onclick = () => { buzz(); openStreakSheet(); };
-$('streakDots').onclick = () => { buzz(); openStreakSheet(); };
-$('streakSheetClose').onclick = closeStreakSheet;
-$('streakSheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeStreakSheet(); });
 async function claimTask(taskId) {
   buzz();
   try {
