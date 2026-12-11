@@ -797,6 +797,12 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <div id="taskList"></div>
       <div class="note" style="margin-top:8px" data-i18n="missions_note">Social missions are self-claim — finish them first, then tap Claim. Milestone missions fill up automatically from your activity.</div>
     </div>
+    <div class="card" id="promoCard">
+      <h2 class="sec"><span data-i18n="promo_card_title">📣 Promote your channel or bot here</span></h2>
+      <div class="note" data-i18n="promo_card_sub">Put your Telegram channel or bot in front of every ORBIT miner as a mission.</div>
+      <div class="note" id="promoStatus" style="margin-top:8px" hidden></div>
+      <button class="bigbtn" id="promoOpenBtn" style="margin-top:12px"><span data-i18n="promo_btn">Promote Now</span></button>
+    </div>
   </section>
 
 
@@ -922,6 +928,23 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="all_users">All Users</span></h2>
       <div id="ownerUsers"></div>
     </div>
+    <div class="card">
+      <h2 class="sec">📣 <span data-i18n="promo_requests">Promo Requests</span></h2>
+      <div id="ownerPromoRequests"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="manage_missions">Manage Missions</span></h2>
+      <div class="note" data-i18n="manage_missions_note">Add your own missions. Active ones appear in the Missions tab for every user; each user can claim once.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <input type="text" id="cmTitle" maxlength="80" data-i18n-ph="mission_title_ph" placeholder="Mission title (e.g. Follow us on X)">
+        <input type="text" id="cmDesc" maxlength="300" data-i18n-ph="mission_desc_ph" placeholder="Description (optional)">
+        <input type="number" id="cmReward" min="0" step="1" data-i18n-ph="mission_reward_ph" placeholder="Reward in ORB (e.g. 250)">
+        <input type="text" id="cmLink" maxlength="500" data-i18n-ph="mission_link_ph" placeholder="Link (optional, https://…)">
+        <input type="text" id="cmBtnLabel" maxlength="24" data-i18n-ph="mission_btnlabel_ph" placeholder="Button label (optional, default Go)">
+      </div>
+      <button class="bigbtn" id="addMissionBtn" style="margin-top:12px">➕ <span data-i18n="add_mission">Add Mission</span></button>
+      <div id="ownerMissions" style="margin-top:8px"></div>
+    </div>
     <div class="card" style="border:1px solid rgba(239,68,68,.55)">
       <h2 class="sec">⚠️ <span data-i18n="danger_zone">Danger Zone</span></h2>
       <div class="note" data-i18n="reset_all_note">Reset ALL users back to fresh registration: balances, verification, referrals, streaks, bans, payouts and NFT mints are wiped (a full backup is saved on the server first). Everyone — including you — registers again from zero.</div>
@@ -973,6 +996,25 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     <div class="note" style="margin-bottom:10px" data-i18n="reset_all_warn">This permanently deletes every user and all their data (a backup is saved on the server first). Type RESET to confirm.</div>
     <input type="text" id="resetConfirmInput" maxlength="10" autocomplete="off" autocapitalize="characters" data-i18n-ph="reset_all_ph" placeholder="Type RESET" style="width:100%;margin-top:4px">
     <button class="bigbtn" id="resetConfirmBtn" disabled style="margin-top:14px;background:linear-gradient(135deg,#ef4444,#b91c1c);opacity:.45">🗑️ <span data-i18n="reset_all_users">Reset All Users</span></button>
+  </div>
+</div>
+
+<div class="sheetOverlay" id="promoSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetHead">
+      <h3 data-i18n="promo_form_title">Promote Your Channel / Bot</h3>
+      <button class="sheetClose" id="promoSheetClose" aria-label="Close">✕</button>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <input type="text" id="promoTitle" maxlength="80" data-i18n-ph="promo_title_ph" placeholder="Mission title (e.g. Join My Channel)">
+      <input type="text" id="promoLink" maxlength="500" data-i18n-ph="promo_link_ph" placeholder="Telegram link (https://t.me/…)">
+      <input type="text" id="promoDesc" maxlength="300" data-i18n-ph="promo_desc_ph" placeholder="Description (optional)">
+    </div>
+    <div class="note" style="margin-top:10px" data-i18n="promo_reward_note">Everyone who completes your mission earns 200 $ORB.</div>
+    <div class="note" style="margin-top:6px" data-i18n="promo_pay_note">One-time payment of 0.2 GRAM. After payment, your request goes to the owner for approval before it goes live.</div>
+    <button class="bigbtn" id="promoPayBtn" style="margin-top:14px"><span data-i18n="promo_pay_btn">Pay 0.2 GRAM</span></button>
+    <button class="bigbtn locked" id="promoSimBtn" style="margin-top:8px" hidden data-i18n="promo_sim_btn">Simulate Payment (Demo only)</button>
+    <button class="bigbtn" id="promoCheckBtn" style="margin-top:8px" hidden data-i18n="promo_check_btn">Check Payment</button>
   </div>
 </div>
 
@@ -2112,6 +2154,30 @@ Object.assign(STRINGS.es, { mining_levels: 'Niveles de Minería', your_level: 'T
 Object.assign(STRINGS.de, { mining_levels: 'Mining-Level', your_level: 'Dein Level', wallet_hold: 'Wallet-Hold (ORB)', search_level_ph: 'Level 1–500 suchen', wd_hold_label: 'Dein On-Chain-Hold', wd_fee_label: 'Gebühr (5%)', wd_net_label: 'Du erhältst', gross_label: 'Brutto', fee_label: 'Gebühr', net_label: 'Netto', hold_label: 'Hold', levels_entry_sub: '500 Level • 5 Ligen' });
 Object.assign(STRINGS.fr, { mining_levels: 'Niveaux de Minage', your_level: 'Votre niveau', wallet_hold: 'Hold du Portefeuille (ORB)', search_level_ph: 'Rechercher un niveau 1–500', wd_hold_label: 'Votre hold on-chain', wd_fee_label: 'Frais (5 %)', wd_net_label: 'Vous recevez', gross_label: 'Brut', fee_label: 'Frais', net_label: 'Net', hold_label: 'Hold', levels_entry_sub: '500 niveaux • 5 ligues' });
 
+/* Misi kustom pemilik: tombol Go + tunggu klaim (10 bahasa); kelola misi en/id */
+Object.assign(STRINGS.en, { mission_go_btn: 'Go', mission_claim_wait: 'Wait {s}s', manage_missions: 'Manage Missions', manage_missions_note: 'Add your own missions. Active ones appear in the Missions tab for every user; each user can claim once.', mission_title_ph: 'Mission title (e.g. Follow us on X)', mission_desc_ph: 'Description (optional)', mission_reward_ph: 'Reward in ORB (e.g. 250)', mission_link_ph: 'Link (optional, https://…)', mission_btnlabel_ph: 'Button label (optional, default Go)', add_mission: 'Add Mission', mission_active: 'Active', mission_inactive: 'Inactive', mission_claims_count: '{count} claims', delete_mission: 'Delete', confirm_delete_mission: 'Delete mission "{title}"? Users who have not claimed it will no longer see it.', mission_created: 'Mission added!', mission_deleted: 'Mission deleted.', no_custom_missions: 'No custom missions yet. Add your first one above.' });
+Object.assign(STRINGS.id, { mission_go_btn: 'Buka', mission_claim_wait: 'Tunggu {s} dtk', manage_missions: 'Kelola Misi', manage_missions_note: 'Tambah misi buatanmu sendiri. Misi aktif tampil di tab Missions semua user; tiap user bisa klaim sekali.', mission_title_ph: 'Judul misi (mis. Follow X kami)', mission_desc_ph: 'Deskripsi (opsional)', mission_reward_ph: 'Reward dalam ORB (mis. 250)', mission_link_ph: 'Link (opsional, https://…)', mission_btnlabel_ph: 'Label tombol (opsional, default Buka)', add_mission: 'Tambah Misi', mission_active: 'Aktif', mission_inactive: 'Nonaktif', mission_claims_count: '{count} klaim', delete_mission: 'Hapus', confirm_delete_mission: 'Hapus misi "{title}"? User yang belum klaim tidak akan melihatnya lagi.', mission_created: 'Misi ditambahkan!', mission_deleted: 'Misi dihapus.', no_custom_missions: 'Belum ada misi kustom. Tambah yang pertama di atas.' });
+Object.assign(STRINGS.ru, { mission_go_btn: 'Перейти', mission_claim_wait: 'Подождите {s} с' });
+Object.assign(STRINGS.hi, { mission_go_btn: 'जाएँ', mission_claim_wait: '{s} सेकंड रुकें' });
+Object.assign(STRINGS.bn, { mission_go_btn: 'যান', mission_claim_wait: '{s} সেকেন্ড অপেক্ষা করুন' });
+Object.assign(STRINGS.pl, { mission_go_btn: 'Przejdź', mission_claim_wait: 'Poczekaj {s} s' });
+Object.assign(STRINGS.pt, { mission_go_btn: 'Ir', mission_claim_wait: 'Aguarde {s}s' });
+Object.assign(STRINGS.es, { mission_go_btn: 'Ir', mission_claim_wait: 'Espera {s}s' });
+Object.assign(STRINGS.de, { mission_go_btn: 'Los', mission_claim_wait: 'Warte {s}s' });
+Object.assign(STRINGS.fr, { mission_go_btn: 'Aller', mission_claim_wait: 'Attendez {s}s' });
+
+/* Promosi misi berbayar: kartu TANPA harga; harga hanya di langkah bayar (10 bahasa), Panel Owner en/id */
+Object.assign(STRINGS.en, { promo_card_title: '📣 Promote your channel or bot here', promo_card_sub: 'Put your Telegram channel or bot in front of every ORBIT miner as a mission.', promo_btn: 'Promote Now', promo_form_title: 'Promote Your Channel / Bot', promo_title_ph: 'Mission title (e.g. Join My Channel)', promo_link_ph: 'Telegram link (https://t.me/…)', promo_desc_ph: 'Description (optional)', promo_reward_note: 'Everyone who completes your mission earns 200 $ORB.', promo_pay_btn: 'Pay 0.2 GRAM', promo_pay_note: 'One-time payment of 0.2 GRAM. After payment, your request goes to the owner for approval before it goes live.', promo_sim_btn: 'Simulate Payment (Demo only)', promo_check_btn: 'Check Payment', promo_sent: 'Payment sent! Checking…', promo_failed: 'Payment cancelled. Try again when ready.', promo_notfound: 'Payment not found yet. Wait about a minute and check again.', promo_checking: 'Checking payment…', promo_submitted_toast: '📣 Promo submitted! Waiting for owner approval.', promo_status_awaiting: 'Your promo is waiting for payment.', promo_status_pending: 'Your promo is paid and waiting for owner approval. ⏳', promo_status_approved: 'Your promo is live as a mission! 🎉', promo_status_rejected: 'Your promo was not approved. You can submit a new one.', promo_requests: 'Promo Requests', promo_no_requests: 'No promo requests yet.', promo_approve: 'Approve', promo_reject: 'Reject', promo_approved_done: 'Promo approved — mission is live!', promo_rejected_done: 'Promo rejected.', confirm_reject_promo: 'Reject promo "{title}"?', promo_paid_label: 'Paid 0.2 GRAM' });
+Object.assign(STRINGS.id, { promo_card_title: '📣 Promosikan channel atau bot kamu di sini', promo_card_sub: 'Tampilkan channel atau bot Telegram kamu ke semua miner ORBIT sebagai misi.', promo_btn: 'Promosi Sekarang', promo_form_title: 'Promosikan Channel / Bot Kamu', promo_title_ph: 'Judul misi (mis. Gabung Channel Saya)', promo_link_ph: 'Link Telegram (https://t.me/…)', promo_desc_ph: 'Deskripsi (opsional)', promo_reward_note: 'Setiap orang yang menyelesaikan misi kamu dapat 200 $ORB.', promo_pay_btn: 'Bayar 0,2 GRAM', promo_pay_note: 'Pembayaran sekali 0,2 GRAM. Setelah bayar, pengajuanmu masuk ke pemilik untuk disetujui sebelum tayang.', promo_sim_btn: 'Simulasi Pembayaran (Demo saja)', promo_check_btn: 'Cek Pembayaran', promo_sent: 'Pembayaran terkirim! Memeriksa…', promo_failed: 'Pembayaran dibatalkan. Coba lagi kalau siap.', promo_notfound: 'Pembayaran belum ditemukan. Tunggu sekitar semenit lalu cek lagi.', promo_checking: 'Memeriksa pembayaran…', promo_submitted_toast: '📣 Promosi terkirim! Menunggu persetujuan pemilik.', promo_status_awaiting: 'Promosimu menunggu pembayaran.', promo_status_pending: 'Promosimu sudah dibayar dan menunggu persetujuan pemilik. ⏳', promo_status_approved: 'Promosimu sudah tayang sebagai misi! 🎉', promo_status_rejected: 'Promosimu belum disetujui. Kamu bisa mengajukan yang baru.', promo_requests: 'Pengajuan Promosi', promo_no_requests: 'Belum ada pengajuan promosi.', promo_approve: 'Setujui', promo_reject: 'Tolak', promo_approved_done: 'Promosi disetujui — misi sudah tayang!', promo_rejected_done: 'Promosi ditolak.', confirm_reject_promo: 'Tolak promosi "{title}"?', promo_paid_label: 'Sudah bayar 0,2 GRAM' });
+Object.assign(STRINGS.ru, { promo_card_title: '📣 Продвигайте свой канал или бота здесь', promo_card_sub: 'Покажите свой Telegram-канал или бота всем майнерам ORBIT как задание.', promo_btn: 'Продвигать', promo_form_title: 'Продвижение канала / бота', promo_title_ph: 'Название задания (напр. Подпишись на мой канал)', promo_link_ph: 'Ссылка Telegram (https://t.me/…)', promo_desc_ph: 'Описание (необязательно)', promo_reward_note: 'Каждый, кто выполнит ваше задание, получит 200 $ORB.', promo_pay_btn: 'Оплатить 0,2 GRAM', promo_pay_note: 'Разовый платёж 0,2 GRAM. После оплаты заявка уйдёт владельцу на одобрение.', promo_sim_btn: 'Симуляция оплаты (только демо)', promo_check_btn: 'Проверить оплату', promo_sent: 'Платёж отправлен! Проверяем…', promo_failed: 'Платёж отменён. Попробуйте снова.', promo_notfound: 'Платёж пока не найден. Подождите около минуты и проверьте снова.', promo_checking: 'Проверяем платёж…', promo_submitted_toast: '📣 Заявка отправлена! Ожидает одобрения владельца.', promo_status_awaiting: 'Ваша заявка ожидает оплаты.', promo_status_pending: 'Заявка оплачена и ожидает одобрения владельца. ⏳', promo_status_approved: 'Ваша промо-задача уже опубликована! 🎉', promo_status_rejected: 'Заявка не одобрена. Можно отправить новую.' });
+Object.assign(STRINGS.hi, { promo_card_title: '📣 अपना चैनल या बॉट यहाँ प्रमोट करें', promo_card_sub: 'अपने Telegram चैनल या बॉट को हर ORBIT माइनर के सामने मिशन के रूप में रखें।', promo_btn: 'अभी प्रमोट करें', promo_form_title: 'अपना चैनल / बॉट प्रमोट करें', promo_title_ph: 'मिशन शीर्षक (जैसे मेरे चैनल से जुड़ें)', promo_link_ph: 'Telegram लिंक (https://t.me/…)', promo_desc_ph: 'विवरण (वैकल्पिक)', promo_reward_note: 'आपका मिशन पूरा करने वाले हर व्यक्ति को 200 $ORB मिलेगा।', promo_pay_btn: '0.2 GRAM भुगतान करें', promo_pay_note: 'एक बार का 0.2 GRAM भुगतान। भुगतान के बाद आपकी रिक्वेस्ट मालिक की मंज़ूरी के लिए जाएगी।', promo_sim_btn: 'भुगतान सिमुलेट करें (सिर्फ़ डेमो)', promo_check_btn: 'भुगतान जाँचें', promo_sent: 'भुगतान भेजा गया! जाँचा जा रहा है…', promo_failed: 'भुगतान रद्द हुआ। फिर कोशिश करें।', promo_notfound: 'भुगतान अभी नहीं मिला। करीब एक मिनट रुककर फिर जाँचें।', promo_checking: 'भुगतान जाँचा जा रहा है…', promo_submitted_toast: '📣 प्रमो भेजा गया! मालिक की मंज़ूरी का इंतज़ार है।', promo_status_awaiting: 'आपका प्रमो भुगतान का इंतज़ार कर रहा है।', promo_status_pending: 'आपका प्रमो भुगतान हो गया है और मालिक की मंज़ूरी का इंतज़ार है। ⏳', promo_status_approved: 'आपका प्रमो मिशन के रूप में लाइव है! 🎉', promo_status_rejected: 'आपका प्रमो मंज़ूर नहीं हुआ। नया भेज सकते हैं।' });
+Object.assign(STRINGS.bn, { promo_card_title: '📣 আপনার চ্যানেল বা বট এখানে প্রমোট করুন', promo_card_sub: 'আপনার Telegram চ্যানেল বা বটকে প্রতিটি ORBIT মাইনারের সামনে মিশন হিসেবে রাখুন।', promo_btn: 'এখনই প্রমোট করুন', promo_form_title: 'আপনার চ্যানেল / বট প্রমোট করুন', promo_title_ph: 'মিশনের শিরোনাম (যেমন আমার চ্যানেলে যোগ দিন)', promo_link_ph: 'Telegram লিংক (https://t.me/…)', promo_desc_ph: 'বিবরণ (ঐচ্ছিক)', promo_reward_note: 'আপনার মিশন শেষ করা প্রত্যেকে 200 $ORB পাবে।', promo_pay_btn: '0.2 GRAM পরিশোধ করুন', promo_pay_note: 'এককালীন 0.2 GRAM পেমেন্ট। পেমেন্টের পর আপনার রিকোয়েস্ট মালিকের অনুমোদনের জন্য যাবে।', promo_sim_btn: 'পেমেন্ট সিমুলেট করুন (শুধু ডেমো)', promo_check_btn: 'পেমেন্ট যাচাই করুন', promo_sent: 'পেমেন্ট পাঠানো হয়েছে! যাচাই হচ্ছে…', promo_failed: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করুন।', promo_notfound: 'পেমেন্ট এখনো পাওয়া যায়নি। প্রায় এক মিনিট অপেক্ষা করে আবার যাচাই করুন।', promo_checking: 'পেমেন্ট যাচাই হচ্ছে…', promo_submitted_toast: '📣 প্রমো পাঠানো হয়েছে! মালিকের অনুমোদনের অপেক্ষায়।', promo_status_awaiting: 'আপনার প্রমো পেমেন্টের অপেক্ষায় আছে।', promo_status_pending: 'আপনার প্রমো পরিশোধিত এবং মালিকের অনুমোদনের অপেক্ষায়। ⏳', promo_status_approved: 'আপনার প্রমো মিশন হিসেবে লাইভ! 🎉', promo_status_rejected: 'আপনার প্রমো অনুমোদিত হয়নি। নতুন পাঠাতে পারেন।' });
+Object.assign(STRINGS.pl, { promo_card_title: '📣 Promuj tutaj swój kanał lub bota', promo_card_sub: 'Pokaż swój kanał lub bota Telegram wszystkim górnikom ORBIT jako misję.', promo_btn: 'Promuj teraz', promo_form_title: 'Promuj swój kanał / bota', promo_title_ph: 'Tytuł misji (np. Dołącz do mojego kanału)', promo_link_ph: 'Link Telegram (https://t.me/…)', promo_desc_ph: 'Opis (opcjonalnie)', promo_reward_note: 'Każdy, kto ukończy twoją misję, dostanie 200 $ORB.', promo_pay_btn: 'Zapłać 0,2 GRAM', promo_pay_note: 'Jednorazowa płatność 0,2 GRAM. Po płatności zgłoszenie trafi do właściciela do akceptacji.', promo_sim_btn: 'Symuluj płatność (tylko demo)', promo_check_btn: 'Sprawdź płatność', promo_sent: 'Płatność wysłana! Sprawdzam…', promo_failed: 'Płatność anulowana. Spróbuj ponownie.', promo_notfound: 'Nie znaleziono jeszcze płatności. Poczekaj około minuty i sprawdź ponownie.', promo_checking: 'Sprawdzam płatność…', promo_submitted_toast: '📣 Zgłoszenie wysłane! Czeka na akceptację właściciela.', promo_status_awaiting: 'Twoje zgłoszenie czeka na płatność.', promo_status_pending: 'Zgłoszenie opłacone, czeka na akceptację właściciela. ⏳', promo_status_approved: 'Twoja promocja jest już misją! 🎉', promo_status_rejected: 'Promocja nie została zaakceptowana. Możesz wysłać nową.' });
+Object.assign(STRINGS.pt, { promo_card_title: '📣 Promova seu canal ou bot aqui', promo_card_sub: 'Coloque seu canal ou bot do Telegram na frente de todos os mineradores ORBIT como uma missão.', promo_btn: 'Promover Agora', promo_form_title: 'Promova Seu Canal / Bot', promo_title_ph: 'Título da missão (ex.: Entre no Meu Canal)', promo_link_ph: 'Link do Telegram (https://t.me/…)', promo_desc_ph: 'Descrição (opcional)', promo_reward_note: 'Quem completar sua missão ganha 200 $ORB.', promo_pay_btn: 'Pagar 0,2 GRAM', promo_pay_note: 'Pagamento único de 0,2 GRAM. Depois do pagamento, seu pedido vai para aprovação do proprietário.', promo_sim_btn: 'Simular Pagamento (só demo)', promo_check_btn: 'Verificar Pagamento', promo_sent: 'Pagamento enviado! Verificando…', promo_failed: 'Pagamento cancelado. Tente de novo.', promo_notfound: 'Pagamento ainda não encontrado. Espere cerca de um minuto e verifique de novo.', promo_checking: 'Verificando pagamento…', promo_submitted_toast: '📣 Promo enviada! Aguardando aprovação do proprietário.', promo_status_awaiting: 'Sua promo aguarda pagamento.', promo_status_pending: 'Sua promo foi paga e aguarda aprovação do proprietário. ⏳', promo_status_approved: 'Sua promo está no ar como missão! 🎉', promo_status_rejected: 'Sua promo não foi aprovada. Você pode enviar outra.' });
+Object.assign(STRINGS.es, { promo_card_title: '📣 Promociona tu canal o bot aquí', promo_card_sub: 'Pon tu canal o bot de Telegram frente a todos los mineros de ORBIT como una misión.', promo_btn: 'Promocionar Ahora', promo_form_title: 'Promociona Tu Canal / Bot', promo_title_ph: 'Título de la misión (ej.: Únete a Mi Canal)', promo_link_ph: 'Enlace de Telegram (https://t.me/…)', promo_desc_ph: 'Descripción (opcional)', promo_reward_note: 'Quien complete tu misión gana 200 $ORB.', promo_pay_btn: 'Pagar 0,2 GRAM', promo_pay_note: 'Pago único de 0,2 GRAM. Tras el pago, tu solicitud va al propietario para su aprobación.', promo_sim_btn: 'Simular Pago (solo demo)', promo_check_btn: 'Comprobar Pago', promo_sent: '¡Pago enviado! Comprobando…', promo_failed: 'Pago cancelado. Inténtalo de nuevo.', promo_notfound: 'Aún no se encontró el pago. Espera un minuto y comprueba de nuevo.', promo_checking: 'Comprobando pago…', promo_submitted_toast: '📣 ¡Promo enviada! Esperando aprobación del propietario.', promo_status_awaiting: 'Tu promo espera el pago.', promo_status_pending: 'Tu promo está pagada y espera aprobación del propietario. ⏳', promo_status_approved: '¡Tu promo ya es una misión en vivo! 🎉', promo_status_rejected: 'Tu promo no fue aprobada. Puedes enviar otra.' });
+Object.assign(STRINGS.de, { promo_card_title: '📣 Bewirb hier deinen Kanal oder Bot', promo_card_sub: 'Zeige deinen Telegram-Kanal oder Bot allen ORBIT-Minern als Mission.', promo_btn: 'Jetzt bewerben', promo_form_title: 'Kanal / Bot bewerben', promo_title_ph: 'Missionstitel (z. B. Tritt meinem Kanal bei)', promo_link_ph: 'Telegram-Link (https://t.me/…)', promo_desc_ph: 'Beschreibung (optional)', promo_reward_note: 'Jeder, der deine Mission abschließt, erhält 200 $ORB.', promo_pay_btn: '0,2 GRAM zahlen', promo_pay_note: 'Einmalige Zahlung von 0,2 GRAM. Danach geht deine Anfrage zur Genehmigung an den Besitzer.', promo_sim_btn: 'Zahlung simulieren (nur Demo)', promo_check_btn: 'Zahlung prüfen', promo_sent: 'Zahlung gesendet! Prüfung läuft…', promo_failed: 'Zahlung abgebrochen. Versuch es erneut.', promo_notfound: 'Zahlung noch nicht gefunden. Warte etwa eine Minute und prüfe erneut.', promo_checking: 'Zahlung wird geprüft…', promo_submitted_toast: '📣 Anfrage gesendet! Wartet auf Genehmigung des Besitzers.', promo_status_awaiting: 'Deine Anfrage wartet auf Zahlung.', promo_status_pending: 'Deine Anfrage ist bezahlt und wartet auf Genehmigung. ⏳', promo_status_approved: 'Deine Promo ist als Mission live! 🎉', promo_status_rejected: 'Deine Promo wurde nicht genehmigt. Du kannst eine neue senden.' });
+Object.assign(STRINGS.fr, { promo_card_title: '📣 Promouvez votre canal ou bot ici', promo_card_sub: 'Placez votre canal ou bot Telegram devant tous les mineurs ORBIT sous forme de mission.', promo_btn: 'Promouvoir', promo_form_title: 'Promouvoir Votre Canal / Bot', promo_title_ph: 'Titre de la mission (ex. : Rejoignez Mon Canal)', promo_link_ph: 'Lien Telegram (https://t.me/…)', promo_desc_ph: 'Description (optionnel)', promo_reward_note: 'Tous ceux qui terminent votre mission gagnent 200 $ORB.', promo_pay_btn: 'Payer 0,2 GRAM', promo_pay_note: 'Paiement unique de 0,2 GRAM. Après le paiement, votre demande part en approbation chez le propriétaire.', promo_sim_btn: 'Simuler le Paiement (démo uniquement)', promo_check_btn: 'Vérifier le Paiement', promo_sent: 'Paiement envoyé ! Vérification…', promo_failed: 'Paiement annulé. Réessayez.', promo_notfound: 'Paiement introuvable pour le moment. Attendez environ une minute et réessayez.', promo_checking: 'Vérification du paiement…', promo_submitted_toast: '📣 Demande envoyée ! En attente d’approbation du propriétaire.', promo_status_awaiting: 'Votre demande attend le paiement.', promo_status_pending: 'Votre demande est payée et attend l’approbation du propriétaire. ⏳', promo_status_approved: 'Votre promo est en ligne comme mission ! 🎉', promo_status_rejected: 'Votre promo n’a pas été approuvée. Vous pouvez en envoyer une nouvelle.' });
+
 /* NFT ORBIT (10 bahasa) */
 Object.assign(STRINGS.en, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Only 100 ORBIT NFTs will ever exist in the app. Each one is numbered and bound to your verified wallet account.', nft_minted_label: 'minted', nft_remaining: '{count} slots left', nft_sold_out: 'Sold Out', nft_benefits: 'Holder Benefits', nft_benefit_min_t: 'Withdraw from 5,000 $ORB', nft_benefit_min_d: 'Half the regular 10,000 $ORB minimum withdrawal.', nft_benefit_fee_t: 'Only 1.5% withdrawal fee', nft_benefit_fee_d: 'Instead of the regular 5% fee — you keep 98.5% of every withdrawal.', nft_hold_note: 'The 25% on-chain $ORB hold requirement still applies to every withdrawal.', nft_inapp_note: 'This is an in-app collectible recorded on your ORBIT account — it is not listed or tradeable on NFT marketplaces.', nft_owned: 'You own ORBIT NFT', nft_owned_note: 'Your holder benefits are active: 5,000 $ORB min withdrawal, 1.5% fee.', nft_price_label: 'Mint price', nft_mint_btn: 'Mint for 5 GRAM', nft_check_btn: 'Check Mint Payment', nft_sim_btn: 'Simulate Mint (Demo only)', nft_mint_note: 'Tap Mint and confirm the 5 GRAM payment in your wallet app. Your NFT number is assigned automatically once the payment is detected.', nft_verify_first: 'Verify your wallet first (Wallet tab), then come back to mint.', nft_checking: 'Checking payment…', nft_sent: 'Payment sent! Checking your mint…', nft_failed: 'Payment cancelled. Tap Mint to try again.', nft_notfound: 'Mint payment not found yet. Wait about a minute and check again.', nft_minted_toast: '🖼️ ORBIT NFT #{num} is yours!', nft_holder_terms: 'NFT #{num} holder terms active: min withdrawal 5,000 $ORB, fee 1.5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'NFT Holders', nft_no_holders: 'No NFT minted yet.', export_nft_csv: 'Export NFT Holders CSV', nft_review_note: 'paid mint(s) need review (sold out).', ledger_nft: 'ORBIT NFT mint' });
 Object.assign(STRINGS.id, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Hanya 100 NFT ORBIT yang akan ada di aplikasi ini. Masing-masing bernomor dan terikat ke akun wallet terverifikasimu.', nft_minted_label: 'terjual', nft_remaining: 'Sisa {count} slot', nft_sold_out: 'Habis', nft_benefits: 'Keuntungan Holder', nft_benefit_min_t: 'Withdraw mulai 5.000 $ORB', nft_benefit_min_d: 'Setengah dari minimal penarikan reguler 10.000 $ORB.', nft_benefit_fee_t: 'Fee withdraw cuma 1,5%', nft_benefit_fee_d: 'Bukan fee reguler 5% — kamu menerima 98,5% dari setiap penarikan.', nft_hold_note: 'Syarat hold $ORB on-chain 25% tetap berlaku untuk setiap penarikan.', nft_inapp_note: 'Ini koleksi in-app yang tercatat di akun ORBIT kamu — tidak terdaftar dan tidak bisa diperjualbelikan di marketplace NFT.', nft_owned: 'Kamu punya NFT ORBIT', nft_owned_note: 'Keuntungan holder kamu aktif: min withdraw 5.000 $ORB, fee 1,5%.', nft_price_label: 'Harga mint', nft_mint_btn: 'Mint seharga 5 GRAM', nft_check_btn: 'Cek Pembayaran Mint', nft_sim_btn: 'Simulasi Mint (Demo saja)', nft_mint_note: 'Tekan Mint lalu konfirmasi pembayaran 5 GRAM di aplikasi wallet kamu. Nomor NFT diberikan otomatis setelah pembayaran terdeteksi.', nft_verify_first: 'Verifikasi wallet dulu (tab Dompet), lalu balik lagi untuk mint.', nft_checking: 'Memeriksa pembayaran…', nft_sent: 'Pembayaran terkirim! Memeriksa mint kamu…', nft_failed: 'Pembayaran dibatalkan. Tekan Mint untuk coba lagi.', nft_notfound: 'Pembayaran mint belum ditemukan. Tunggu sekitar semenit lalu cek lagi.', nft_minted_toast: '🖼️ NFT ORBIT #{num} jadi milikmu!', nft_holder_terms: 'Syarat holder NFT #{num} aktif: min withdraw 5.000 $ORB, fee 1,5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'Holder NFT', nft_no_holders: 'Belum ada NFT yang di-mint.', export_nft_csv: 'Ekspor CSV Holder NFT', nft_review_note: 'pembayaran mint perlu ditinjau (slot habis).', ledger_nft: 'Mint NFT ORBIT' });
@@ -2365,6 +2431,7 @@ const Local = {
         owned: u.nft ? { number: u.nft.number, mintedAt: u.nft.mintedAt } : null,
         holderMinWithdraw: CFG.NFT_MIN_WITHDRAW, holderFeeRate: CFG.NFT_WITHDRAW_FEE, holderRateMult: CFG.NFT_RATE_MULT,
       },
+      promo: { priceLabel: '0.2 GRAM', priceNano: 200000000, reward: 200, myRequest: null },
       payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
       notices, totalUsers: 1,
     };
@@ -2828,8 +2895,23 @@ const UPG_DESC = {
   storage: lv => t('upg_desc_storage', { cap: fmt(STATE.storageCap) }),
   cart: lv => t('upg_desc_cart', { mult: fmt(STATE.boosts.bonusMult) }),
 };
+/* Misi kustom berlink: catat waktu tombol Go ditekan (localStorage, agar
+   tetap terbuka setelah user balik dari link). Klaim aktif 5 detik sesudahnya. */
+const MISSION_GO_WAIT_MS = 5000;
+function markMissionGo(id) {
+  try { localStorage.setItem('gm_mission_go_' + id, String(Date.now())); } catch (e) {}
+}
+/* null = Go belum pernah ditekan; >0 = detik tersisa; 0 = klaim terbuka. */
+function missionGoWaitLeft(id) {
+  let ts = 0;
+  try { ts = parseInt(localStorage.getItem('gm_mission_go_' + id) || '0', 10); } catch (e) {}
+  if (!ts) return null;
+  const left = Math.ceil((ts + MISSION_GO_WAIT_MS - Date.now()) / 1000);
+  return left > 0 ? left : 0;
+}
 function renderMisi() {
   const s = STATE; if (!s) return;
+  renderPromo();
   document.querySelectorAll('#misiFilters .fchip').forEach(ch => ch.classList.toggle('active', ch.dataset.filter === misiFilter));
   const list = $('taskList');
   list.innerHTML = '';
@@ -2847,22 +2929,44 @@ function renderMisi() {
     const info = document.createElement('div');
     info.className = 'info';
     info.innerHTML = '<div class="t"></div><div class="d"></div>';
-    info.querySelector('.t').textContent = mt(t.id, 't', t.title);
-    info.querySelector('.d').textContent = mt(t.id, 'd', t.desc);
+    info.querySelector('.t').textContent = t.custom ? t.title : mt(t.id, 't', t.title);
+    info.querySelector('.d').textContent = t.custom ? (t.desc || '') : mt(t.id, 'd', t.desc);
     top.appendChild(info);
     const rw = document.createElement('div');
     rw.className = 'reward'; rw.textContent = '+' + fmt(t.reward);
     top.appendChild(rw);
     const btns = document.createElement('div');
     btns.className = 'taskBtns';
+    const c = document.createElement('button');
     if (t.link && !t.claimed) {
       const b = document.createElement('button');
-      b.className = 'btn ghost small'; b.textContent = tr('open_btn');
-      b.onclick = () => { buzz(); if (tg && tg.openLink) tg.openLink(t.link); else window.open(t.link, '_blank'); };
+      b.className = 'btn ghost small';
+      b.textContent = (t.custom && t.buttonLabel) ? t.buttonLabel : (t.custom ? tr('mission_go_btn') : tr('open_btn'));
+      b.onclick = () => {
+        buzz();
+        if (t.custom) markMissionGo(t.id);
+        if (tg && tg.openLink) tg.openLink(t.link); else window.open(t.link, '_blank');
+        if (t.custom) setTimeout(renderMisi, 350);
+      };
       btns.appendChild(b);
     }
-    const c = document.createElement('button');
     if (t.claimed) { c.className = 'btn ghost small'; c.textContent = tr('done_btn'); c.disabled = true; }
+    else if (t.canClaim && t.custom && t.link && missionGoWaitLeft(t.id) !== 0) {
+      // Misi kustom berlink: klaim terkunci sampai tombol Go ditekan,
+      // lalu terbuka setelah jeda ±5 detik (honor system).
+      c.className = 'btn ghost small'; c.disabled = true;
+      if (missionGoWaitLeft(t.id) === null) {
+        c.textContent = tr('claim_btn');
+      } else {
+        const tick = () => {
+          const left = missionGoWaitLeft(t.id);
+          if (!left) { renderMisi(); return; }
+          c.textContent = tr('mission_claim_wait', { s: left });
+          setTimeout(tick, 500);
+        };
+        tick();
+      }
+    }
     else if (t.canClaim) { c.className = 'btn green small'; c.textContent = tr('claim_btn'); c.onclick = () => claimTask(t.id); }
     else { c.className = 'btn ghost small'; c.textContent = tr('cannot_btn'); c.disabled = true; }
     btns.appendChild(c);
@@ -3182,6 +3286,243 @@ $('resetConfirmBtn').onclick = async () => {
     $('resetConfirmBtn').disabled = false;
   }
 };
+/* ---- Promosi misi berbayar (kartu di tab Missions, tanpa harga di kartu;
+   harga 0,2 GRAM hanya tampil di sheet langkah pembayaran) ---- */
+function myPromo() { return (STATE && STATE.promo && STATE.promo.myRequest) || null; }
+function renderPromo() {
+  const box = $('promoStatus'); if (!box) return;
+  const r = myPromo();
+  if (!r) { box.hidden = true; box.textContent = ''; return; }
+  const key = { awaiting_payment: 'promo_status_awaiting', pending: 'promo_status_pending', approved: 'promo_status_approved', rejected: 'promo_status_rejected' }[r.status];
+  box.hidden = !key;
+  box.textContent = key ? ('📣 ' + r.title + ' — ' + t(key)) : '';
+}
+function openPromoSheet() {
+  const r = myPromo();
+  if (r && r.status === 'awaiting_payment') {
+    $('promoTitle').value = r.title || '';
+    $('promoLink').value = r.link || '';
+    $('promoDesc').value = r.desc || '';
+  }
+  const demo = !!(STATE && STATE.demoMode);
+  $('promoSimBtn').hidden = !demo;
+  $('promoPayBtn').hidden = demo;
+  $('promoCheckBtn').hidden = demo || !(r && r.status === 'awaiting_payment');
+  $('promoSheet').hidden = false;
+  requestAnimationFrame(() => $('promoSheet').classList.add('open'));
+}
+function closePromoSheet() { $('promoSheet').classList.remove('open'); $('promoSheet').hidden = true; }
+$('promoOpenBtn').onclick = () => { buzz(); openPromoSheet(); };
+$('promoSheetClose').onclick = closePromoSheet;
+$('promoSheet').addEventListener('click', e => { if (e.target === e.currentTarget) closePromoSheet(); });
+/* Submit dulu (server buat request + komentar unik), lalu bayar. Bila sudah
+   ada request awaiting_payment, langsung ke langkah pembayaran. */
+async function ensurePromoSubmitted() {
+  const r = myPromo();
+  if (r && r.status === 'awaiting_payment') return r;
+  const res = await api('/api/promo/submit', {
+    method: 'POST',
+    body: { title: $('promoTitle').value.trim(), link: $('promoLink').value.trim(), desc: $('promoDesc').value.trim() },
+  });
+  if (res.state) setState(res.state);
+  return res.request;
+}
+let promoPolling = false;
+async function pollPromo() {
+  if (promoPolling) return;
+  promoPolling = true;
+  const btn = $('promoPayBtn');
+  btn.disabled = true; btn.textContent = t('promo_checking');
+  try {
+    for (let i = 0; i < 18; i++) {
+      await new Promise(r => setTimeout(r, i === 0 ? 3000 : 5000));
+      let r = null;
+      try { r = await api('/api/promo/check', { method: 'POST', body: {} }); } catch (e) { r = null; }
+      if (r && r.state) setState(r.state);
+      if (r && r.pending) {
+        buzz('success'); toast(t('promo_submitted_toast'));
+        closePromoSheet(); renderAll(); renderMisi();
+        return;
+      }
+    }
+    toast(t('promo_notfound'));
+    $('promoCheckBtn').hidden = false;
+  } finally {
+    promoPolling = false;
+    btn.disabled = false; btn.textContent = t('promo_pay_btn');
+    renderPromo();
+  }
+}
+$('promoPayBtn').onclick = async () => {
+  buzz();
+  if (promoPolling) return;
+  if (!tonConnectUI || !tcWallet) {
+    toast(t('connect_first'));
+    if (tonConnectUI) tonConnectUI.openModal();
+    return;
+  }
+  const btn = $('promoPayBtn');
+  btn.disabled = true;
+  try {
+    const req = await ensurePromoSubmitted();
+    if (!STATE.verifyWallet || !req || !req.comment) { toast(t('error_generic')); btn.disabled = false; return; }
+    await tonConnectUI.sendTransaction({
+      validUntil: Math.floor(Date.now() / 1000) + 600,
+      messages: [{
+        address: STATE.verifyWallet,
+        amount: String((STATE.promo && STATE.promo.priceNano) || 200000000), /* 0.2 GRAM in nano */
+        payload: buildCommentPayload(req.comment),
+      }],
+    });
+    buzz('success');
+    toast(t('promo_sent'));
+    btn.disabled = false;
+    pollPromo();
+  } catch (e) {
+    btn.disabled = false;
+    if (e && e.state) { setState(e.state); renderPromo(); }
+    toast((e && e.message && /t\.me|Judul|promosi/i.test(e.message)) ? e.message : t('promo_failed'));
+  }
+};
+$('promoSimBtn').onclick = async () => {
+  buzz();
+  try {
+    await ensurePromoSubmitted();
+    const r = await api('/api/promo/simulate', { method: 'POST', body: {} });
+    if (r.state) setState(r.state);
+    buzz('success'); toast(t('promo_submitted_toast'));
+    closePromoSheet(); renderAll(); renderMisi();
+  } catch (e) {
+    if (e && e.state) { setState(e.state); renderPromo(); }
+    toast((e && e.message) || t('error_generic')); buzz('error');
+  }
+};
+$('promoCheckBtn').onclick = async () => {
+  buzz();
+  toast(t('promo_checking'));
+  try {
+    const r = await api('/api/promo/check', { method: 'POST', body: {} });
+    if (r.state) setState(r.state);
+    if (r.pending) { buzz('success'); toast(t('promo_submitted_toast')); closePromoSheet(); renderAll(); renderMisi(); }
+    else toast(r.message || t('promo_notfound'));
+  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+};
+/* Promo Requests di Panel Owner: pending bisa approve/reject (reward tetap
+   200 ORB), yang sudah diputuskan tampil sebagai riwayat singkat. */
+function renderOwnerPromoRequests(requests) {
+  const box = $('ownerPromoRequests');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = (requests || []).filter(r => r.status !== 'awaiting_payment');
+  if (!list.length) { box.innerHTML = '<div class="empty">' + t('promo_no_requests') + '</div>'; return; }
+  list.slice(0, 20).forEach(r => {
+    const row = document.createElement('div');
+    row.className = 'ledRow';
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon('chat');
+    const inf = document.createElement('div'); inf.className = 'inf';
+    const nt = document.createElement('div'); nt.className = 'nt';
+    nt.textContent = r.title + ' • ' + r.status;
+    const dt = document.createElement('div'); dt.className = 'dt';
+    dt.textContent = (r.firstName || r.username || '—') + (r.username ? ' @' + r.username : '') + ' • ID ' + r.userId +
+      ' • ' + r.link + (r.desc ? ' • ' + r.desc : '') + (r.paidAt ? ' • ' + t('promo_paid_label') : '');
+    inf.appendChild(nt); inf.appendChild(dt);
+    row.appendChild(ic); row.appendChild(inf);
+    box.appendChild(row);
+    if (r.status !== 'pending') return;
+    const btnRow = document.createElement('div');
+    btnRow.style.display = 'flex'; btnRow.style.gap = '8px'; btnRow.style.flexWrap = 'wrap';
+    const ab = document.createElement('button');
+    ab.className = 'btn green small'; ab.style.margin = '2px 0 10px';
+    ab.textContent = '✅ ' + t('promo_approve') + ' (+200 $ORB)';
+    ab.onclick = async () => {
+      try {
+        await api('/api/admin/promo-requests/' + encodeURIComponent(r.id) + '/approve', { method: 'POST', body: {} });
+        toast(t('promo_approved_done')); buzz('success'); renderOwner();
+        fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
+      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+    };
+    btnRow.appendChild(ab);
+    const rb = document.createElement('button');
+    rb.className = 'btn ghost small'; rb.style.margin = '2px 0 10px';
+    rb.textContent = '🚫 ' + t('promo_reject');
+    rb.onclick = async () => {
+      const ok = await confirmDialog(t('confirm_reject_promo', { title: r.title }));
+      if (!ok) return;
+      try {
+        await api('/api/admin/promo-requests/' + encodeURIComponent(r.id) + '/reject', { method: 'POST', body: {} });
+        toast(t('promo_rejected_done')); buzz('success'); renderOwner();
+      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+    };
+    btnRow.appendChild(rb);
+    box.appendChild(btnRow);
+  });
+}
+/* Kelola misi kustom (Panel Owner): daftar + toggle aktif/nonaktif + hapus.
+   Form tambah misi ada di kartu Manage Missions (handler addMissionBtn). */
+function renderOwnerMissions(missions) {
+  const box = $('ownerMissions');
+  if (!box) return;
+  box.innerHTML = '';
+  const list = missions || [];
+  if (!list.length) { box.innerHTML = '<div class="empty">' + t('no_custom_missions') + '</div>'; return; }
+  list.forEach(m => {
+    const row = document.createElement('div');
+    row.className = 'ledRow';
+    const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon('target');
+    const inf = document.createElement('div'); inf.className = 'inf';
+    const nt = document.createElement('div'); nt.className = 'nt';
+    nt.textContent = m.title + (m.active ? '' : ' • ' + t('mission_inactive'));
+    const dt = document.createElement('div'); dt.className = 'dt';
+    dt.textContent = '+' + fmt(m.reward) + ' $ORB • ' + t('mission_claims_count', { count: m.claimCount || 0 }) +
+      (m.link ? ' • ' + m.link : '') + (m.desc ? ' • ' + m.desc : '');
+    inf.appendChild(nt); inf.appendChild(dt);
+    row.appendChild(ic); row.appendChild(inf);
+    box.appendChild(row);
+    const btnRow = document.createElement('div');
+    btnRow.style.display = 'flex'; btnRow.style.gap = '8px'; btnRow.style.flexWrap = 'wrap';
+    const tb = document.createElement('button');
+    tb.className = 'btn ghost small'; tb.style.margin = '2px 0 10px';
+    tb.textContent = m.active ? ('⏸️ ' + t('mission_inactive')) : ('▶️ ' + t('mission_active'));
+    tb.onclick = async () => {
+      try {
+        await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'PATCH', body: { active: !m.active } });
+        buzz('success'); renderOwner();
+      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+    };
+    btnRow.appendChild(tb);
+    const db2 = document.createElement('button');
+    db2.className = 'btn ghost small'; db2.style.margin = '2px 0 10px';
+    db2.textContent = '🗑️ ' + t('delete_mission');
+    db2.onclick = async () => {
+      const ok = await confirmDialog(t('confirm_delete_mission', { title: m.title }));
+      if (!ok) return;
+      try {
+        await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'DELETE' });
+        toast(t('mission_deleted')); buzz('success'); renderOwner();
+      } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+    };
+    btnRow.appendChild(db2);
+    box.appendChild(btnRow);
+  });
+}
+$('addMissionBtn').onclick = async () => {
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) { toast(t('error_generic')); return; }
+  const payload = {
+    title: $('cmTitle').value.trim(),
+    desc: $('cmDesc').value.trim(),
+    reward: parseFloat($('cmReward').value),
+    link: $('cmLink').value.trim(),
+    buttonLabel: $('cmBtnLabel').value.trim(),
+  };
+  try {
+    await api('/api/admin/missions', { method: 'POST', body: payload });
+    $('cmTitle').value = ''; $('cmDesc').value = ''; $('cmReward').value = '';
+    $('cmLink').value = ''; $('cmBtnLabel').value = '';
+    toast(t('mission_created')); buzz('success');
+    renderOwner();
+    fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
+  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+};
 async function renderOwner() {
   const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
   if (!pend) return;
@@ -3198,6 +3539,8 @@ async function renderOwner() {
     $('ownBalance').textContent = fmt(tt.totalBalance);
     $('ownPending').textContent = tt.pendingPayouts != null ? tt.pendingPayouts : 0;
     $('ownPendingNote').textContent = t('pending_payouts') + ': ' + fmt(tt.pendingPayoutAmount) + ' $ORB';
+    renderOwnerMissions(d.customMissions || []);
+    renderOwnerPromoRequests(d.promoRequests || []);
     const payouts = d.payouts || [];
     const pending = payouts.filter(p => p.status === 'pending');
     const paid = payouts.filter(p => p.status !== 'pending');
