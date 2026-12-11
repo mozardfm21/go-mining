@@ -350,8 +350,10 @@ function accrued(user, now) {
 }
 function referralsOf(userId) { return Object.values(db.users).filter(u => u.referredBy === String(userId)); }
 function activeFriendsOf(userId) { return referralsOf(userId).filter(u => u.verified); }
-function verifyCommentFor(user) { return 'GM-' + user.id; }
-function nftCommentFor(user) { return 'ORB-NFT-' + user.id; }
+function verifyCommentFor(user) { return 'ORBIT Verification #' + user.id; }
+function verifyCommentsAccepted(user) { return [verifyCommentFor(user), 'GM-' + user.id]; }
+function nftCommentFor(user) { return 'ORBIT Mint NFT #' + user.id; }
+function nftCommentsAccepted(user) { return [nftCommentFor(user), 'ORB-NFT-' + user.id]; }
 function nftMintedCount() { return db.nftMints.length; }
 function isNftHolder(user) { return !!(user && user.nft && user.nft.number); }
 /* Syarat withdraw efektif per user: holder NFT dapat min lebih kecil + fee lebih murah. */
@@ -516,7 +518,7 @@ async function refreshOnchain(user) {
 }
 // Cari transfer verifikasi masuk ke VERIFY_WALLET. 'retry' = jangan pernah auto-approve.
 async function checkVerificationOnChain(user) {
-  const code = verifyCommentFor(user);
+  const codes = verifyCommentsAccepted(user);
   const myRaw = tonToRaw(user.tonAddress);
   if (!myRaw) return { status: 'notfound' };
   let resp;
@@ -532,7 +534,7 @@ async function checkVerificationOnChain(user) {
       if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
       const t = a.TonTransfer || {};
       if (parseInt(t.amount || '0', 10) < CONFIG.VERIFY_AMOUNT_NANO) continue;
-      if (String(t.comment || '').trim() !== code) continue;
+      if (!codes.includes(String(t.comment || '').trim())) continue;
       const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
       if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
     }
@@ -543,7 +545,7 @@ async function checkVerificationOnChain(user) {
 // Cari pembayaran mint NFT (5 GRAM + komentar ORB-NFT-<id>) masuk ke VERIFY_WALLET
 // dari wallet terkunci/terhubung user. 'retry' = jangan pernah auto-approve.
 async function checkNftPaymentOnChain(user) {
-  const code = nftCommentFor(user);
+  const codes = nftCommentsAccepted(user);
   const myRaw = tonToRaw(user.tonAddress);
   if (!myRaw) return { status: 'notfound' };
   let resp;
@@ -559,7 +561,7 @@ async function checkNftPaymentOnChain(user) {
       if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
       const t = a.TonTransfer || {};
       if (parseInt(t.amount || '0', 10) < CONFIG.NFT_PRICE_NANO) continue;
-      if (String(t.comment || '').trim() !== code) continue;
+      if (!codes.includes(String(t.comment || '').trim())) continue;
       const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
       if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
     }
@@ -1541,7 +1543,7 @@ async function handleApi(req, res, pathname) {
       channelId: det.channelId, channelUsername: det.channelUsername,
       channelTitle: det.channelTitle, botIsAdmin: det.botIsAdmin,
       autoVerify: det.autoVerify, verifyKind: det.verifyKind, botStatus: det.botStatus,
-      comment: 'ORB-PROMO-' + user.id + '-' + Date.now().toString(36),
+      comment: 'ORBIT Promo Mission #' + user.id + '-' + Date.now().toString(36),
       status: 'awaiting_payment', tx: null, missionId: null, reward: null,
       createdAt: Date.now(), paidAt: null, decidedAt: null,
     };
