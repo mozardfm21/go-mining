@@ -182,8 +182,9 @@
   /* Form */
   label.flabel{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
   .rowflex{display:flex;gap:8px}
-  input[type=text],input[type=number]{flex:1;min-width:0;background:#ffffff;border:1px solid rgba(100,116,139,.45);border-radius:12px;padding:12px;color:var(--text);font-size:13.5px;outline:none;box-shadow:inset 0 1px 3px rgba(20,26,36,.08)}
-  input[type=text]:focus,input[type=number]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(0,87,255,.22)}
+  input[type=text],input[type=number],textarea,select{flex:1;min-width:0;background:#ffffff;border:1px solid rgba(100,116,139,.45);border-radius:12px;padding:12px;color:var(--text);font-size:13.5px;outline:none;box-shadow:inset 0 1px 3px rgba(20,26,36,.08);font-family:inherit}
+  textarea{resize:vertical;line-height:1.5}
+  input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(0,87,255,.22)}
   .btn{border:1px solid rgba(160,200,255,.55);border-radius:12px;padding:12px 15px;font-weight:600;font-size:13.5px;cursor:pointer;background:linear-gradient(180deg,#2f7bff,#0057ff 55%,#0042c2);color:#fff;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(0,87,255,.3)}
   .btn:disabled{opacity:.4;box-shadow:none}
   .btn.ghost{background:linear-gradient(160deg,rgba(255,255,255,.85),rgba(203,213,225,.5));color:var(--text);border:1px solid var(--card-brd);box-shadow:inset 0 1px 0 rgba(255,255,255,.85)}
@@ -397,8 +398,8 @@
   html[data-theme="dark"] .dots i{background:linear-gradient(160deg,#2b3543,#161d27);border-color:rgba(148,163,184,.35)}
   html[data-theme="dark"] .dots i.on{background:radial-gradient(circle at 35% 28%,#454f5c,#1a212c 72%);color:#dbe7ff;border-color:#aeb9c9;box-shadow:inset 0 0 0 1.5px rgba(0,87,255,.85),0 0 10px rgba(0,87,255,.3)}
   html[data-theme="dark"] .dots i.today{border-color:#4d94ff;color:#9cc4ff;box-shadow:0 0 12px rgba(0,87,255,.45)}
-  html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=number]{background:#0b0f16;border-color:rgba(148,163,184,.4);color:var(--text);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
-  html[data-theme="dark"] input[type=text]:focus,html[data-theme="dark"] input[type=number]:focus{border-color:#2f7bff;box-shadow:0 0 0 3px rgba(0,87,255,.35),0 0 14px rgba(0,87,255,.3)}
+  html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=number],html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#0b0f16;border-color:rgba(148,163,184,.4);color:var(--text);box-shadow:inset 0 2px 5px rgba(0,0,0,.5)}
+  html[data-theme="dark"] input[type=text]:focus,html[data-theme="dark"] input[type=number]:focus,html[data-theme="dark"] textarea:focus,html[data-theme="dark"] select:focus{border-color:#2f7bff;box-shadow:0 0 0 3px rgba(0,87,255,.35),0 0 14px rgba(0,87,255,.3)}
   html[data-theme="dark"] .btn.ghost{background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   html[data-theme="dark"] .bigbtn.locked{background:linear-gradient(160deg,#39424f,#232a35);color:#8b98ab;border-color:rgba(148,163,184,.3)}
   html[data-theme="dark"] .statusChip.aktif{background:rgba(22,163,74,.16);color:#4ade80;border-color:rgba(74,222,128,.45)}
@@ -976,6 +977,24 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <div class="chanStatus" id="cmChannelStatus" hidden></div>
       <button class="bigbtn" id="addMissionBtn" style="margin-top:12px">➕ <span data-i18n="add_mission">Add Mission</span></button>
       <div id="ownerMissions" style="margin-top:8px"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec">📣 <span data-i18n="announce_title">Announcement</span></h2>
+      <div class="note" data-i18n="announce_note">Send a bot DM to every user — each person receives it in the language they use in the app (auto-translated, preview first).</div>
+      <div class="note" id="announceRecipients" style="margin-top:8px"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <textarea id="announceText" rows="4" maxlength="1000" data-i18n-ph="announce_text_ph" placeholder="Announcement text…"></textarea>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="note" data-i18n="announce_source_lang">Written in</span>
+          <select id="announceSourceLang" style="flex:1"></select>
+        </div>
+        <input type="text" id="announceLink" maxlength="500" data-i18n-ph="announce_link_ph" placeholder="Link (optional, https://…)">
+      </div>
+      <button class="btn ghost" id="announcePreviewBtn" style="margin-top:12px;width:100%">👀 <span data-i18n="announce_preview_btn">Preview Translations</span></button>
+      <div id="announcePreview" style="margin-top:10px"></div>
+      <button class="bigbtn" id="announceSendBtn" style="margin-top:12px" disabled>📣 <span data-i18n="announce_send_btn">Send Announcement</span></button>
+      <div class="note" id="announceStatus" style="margin-top:10px"></div>
+      <div id="announceRecent" style="margin-top:8px"></div>
     </div>
     <div class="card" style="border:1px solid rgba(239,68,68,.55)">
       <h2 class="sec">⚠️ <span data-i18n="danger_zone">Danger Zone</span></h2>
@@ -2124,6 +2143,10 @@ function setLang(code) {
   if (!STRINGS[code]) return;
   lang = code;
   try { localStorage.setItem('gm_lang', code); } catch (e) {}
+  // Sinkron ke server: announcement bot dikirim sesuai bahasa pilihan user.
+  if (typeof TOKEN !== 'undefined' && TOKEN && typeof MODE !== 'undefined' && MODE === 'server') {
+    api('/api/lang', { method: 'POST', body: { lang: code } }).catch(() => {});
+  }
   applyStaticI18n();
   if (STATE) { renderAll(); if (!$('scr-levels').hidden) renderLevels(); if (!$('tab-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); if (!$('scr-owner').hidden) renderOwner(); }
 }
@@ -2204,6 +2227,9 @@ Object.assign(STRINGS.fr, { mission_go_btn: 'Aller', mission_claim_wait: 'Attend
 /* Promosi misi berbayar: kartu TANPA harga; harga hanya di langkah bayar (10 bahasa), Panel Owner en/id */
 Object.assign(STRINGS.en, { promo_card_title: '📣 Promote your channel or bot here', promo_card_sub: 'Put your Telegram channel or bot in front of every ORBIT miner as a mission.', promo_btn: 'Promote Now', promo_form_title: 'Promote Your Channel / Bot', promo_title_ph: 'Mission title (e.g. Join My Channel)', promo_link_ph: 'Telegram link (https://t.me/…)', promo_desc_ph: 'Description (optional)', promo_reward_note: 'Everyone who completes your mission earns 200 $ORB.', promo_pay_btn: 'Pay 0.2 GRAM', promo_pay_note: 'One-time payment of 0.2 GRAM. After payment, your request goes to the owner for approval before it goes live.', promo_sim_btn: 'Simulate Payment (Demo only)', promo_check_btn: 'Check Payment', promo_sent: 'Payment sent! Checking…', promo_failed: 'Payment cancelled. Try again when ready.', promo_notfound: 'Payment not found yet. Wait about a minute and check again.', promo_checking: 'Checking payment…', promo_submitted_toast: '📣 Promo submitted! Waiting for owner approval.', promo_status_awaiting: 'Your promo is waiting for payment.', promo_status_pending: 'Your promo is paid and waiting for owner approval. ⏳', promo_status_approved: 'Your promo is live as a mission! 🎉', promo_status_rejected: 'Your promo was not approved. You can submit a new one.', promo_requests: 'Promo Requests', promo_no_requests: 'No promo requests yet.', promo_approve: 'Approve', promo_reject: 'Reject', promo_approved_done: 'Promo approved — mission is live!', promo_rejected_done: 'Promo rejected.', confirm_reject_promo: 'Reject promo "{title}"?', promo_paid_label: 'Paid 0.2 GRAM' });
 Object.assign(STRINGS.id, { promo_card_title: '📣 Promosikan channel atau bot kamu di sini', promo_card_sub: 'Tampilkan channel atau bot Telegram kamu ke semua miner ORBIT sebagai misi.', promo_btn: 'Promosi Sekarang', promo_form_title: 'Promosikan Channel / Bot Kamu', promo_title_ph: 'Judul misi (mis. Gabung Channel Saya)', promo_link_ph: 'Link Telegram (https://t.me/…)', promo_desc_ph: 'Deskripsi (opsional)', promo_reward_note: 'Setiap orang yang menyelesaikan misi kamu dapat 200 $ORB.', promo_pay_btn: 'Bayar 0,2 GRAM', promo_pay_note: 'Pembayaran sekali 0,2 GRAM. Setelah bayar, pengajuanmu masuk ke pemilik untuk disetujui sebelum tayang.', promo_sim_btn: 'Simulasi Pembayaran (Demo saja)', promo_check_btn: 'Cek Pembayaran', promo_sent: 'Pembayaran terkirim! Memeriksa…', promo_failed: 'Pembayaran dibatalkan. Coba lagi kalau siap.', promo_notfound: 'Pembayaran belum ditemukan. Tunggu sekitar semenit lalu cek lagi.', promo_checking: 'Memeriksa pembayaran…', promo_submitted_toast: '📣 Promosi terkirim! Menunggu persetujuan pemilik.', promo_status_awaiting: 'Promosimu menunggu pembayaran.', promo_status_pending: 'Promosimu sudah dibayar dan menunggu persetujuan pemilik. ⏳', promo_status_approved: 'Promosimu sudah tayang sebagai misi! 🎉', promo_status_rejected: 'Promosimu belum disetujui. Kamu bisa mengajukan yang baru.', promo_requests: 'Pengajuan Promosi', promo_no_requests: 'Belum ada pengajuan promosi.', promo_approve: 'Setujui', promo_reject: 'Tolak', promo_approved_done: 'Promosi disetujui — misi sudah tayang!', promo_rejected_done: 'Promosi ditolak.', confirm_reject_promo: 'Tolak promosi "{title}"?', promo_paid_label: 'Sudah bayar 0,2 GRAM' });
+/* Announcement broadcast pemilik (en/id; bahasa lain fallback Inggris) */
+Object.assign(STRINGS.en, { announce_title: 'Announcement', announce_note: 'Send a bot DM to every user — each person receives it in the language they use in the app (auto-translated, preview first).', announce_text_ph: 'Announcement text…', announce_source_lang: 'Written in', announce_link_ph: 'Link (optional, https://…)', announce_preview_btn: 'Preview Translations', announce_send_btn: 'Send Announcement', announce_recipients: 'Recipients: {count} users (banned excluded, you included)', announce_previewing: 'Translating…', announce_preview_note: 'Check each translation — you can edit before sending. Languages marked ⚠️ failed to translate and will receive the original text.', announce_lang_users: '{count} users', announce_translate_failed: '⚠️ translation failed — original text will be sent', announce_confirm: 'Send this announcement to {count} users? Each receives it in their own app language.', announce_sending: 'Sending… {sent}/{total} sent, {failed} failed', announce_done: 'Announcement sent: {sent}/{total}, {failed} failed.', announce_recent: 'Recent announcements', announce_status_sending: 'sending', announce_status_done: 'done', announce_status_interrupted: 'interrupted', announce_empty: 'Write the announcement text first.', announce_preview_first: 'Preview the translations first.' });
+Object.assign(STRINGS.id, { announce_title: 'Announcement', announce_note: 'Kirim DM bot ke semua user — tiap orang menerima dalam bahasa yang mereka pakai di aplikasi (diterjemahkan otomatis, preview dulu).', announce_text_ph: 'Teks announcement…', announce_source_lang: 'Ditulis dalam', announce_link_ph: 'Link (opsional, https://…)', announce_preview_btn: 'Preview Terjemahan', announce_send_btn: 'Kirim Announcement', announce_recipients: 'Penerima: {count} user (yang di-ban tidak termasuk, kamu termasuk)', announce_previewing: 'Menerjemahkan…', announce_preview_note: 'Cek tiap terjemahan — bisa diedit sebelum kirim. Bahasa bertanda ⚠️ gagal diterjemahkan dan akan menerima teks asli.', announce_lang_users: '{count} user', announce_translate_failed: '⚠️ terjemahan gagal — teks asli yang akan dikirim', announce_confirm: 'Kirim announcement ini ke {count} user? Tiap orang menerima dalam bahasa aplikasinya sendiri.', announce_sending: 'Mengirim… {sent}/{total} terkirim, {failed} gagal', announce_done: 'Announcement terkirim: {sent}/{total}, {failed} gagal.', announce_recent: 'Announcement terakhir', announce_status_sending: 'mengirim', announce_status_done: 'selesai', announce_status_interrupted: 'terputus', announce_empty: 'Tulis teks announcement dulu.', announce_preview_first: 'Preview terjemahannya dulu.' });
 Object.assign(STRINGS.ru, { promo_card_title: '📣 Продвигайте свой канал или бота здесь', promo_card_sub: 'Покажите свой Telegram-канал или бота всем майнерам ORBIT как задание.', promo_btn: 'Продвигать', promo_form_title: 'Продвижение канала / бота', promo_title_ph: 'Название задания (напр. Подпишись на мой канал)', promo_link_ph: 'Ссылка Telegram (https://t.me/…)', promo_desc_ph: 'Описание (необязательно)', promo_reward_note: 'Каждый, кто выполнит ваше задание, получит 200 $ORB.', promo_pay_btn: 'Оплатить 0,2 GRAM', promo_pay_note: 'Разовый платёж 0,2 GRAM. После оплаты заявка уйдёт владельцу на одобрение.', promo_sim_btn: 'Симуляция оплаты (только демо)', promo_check_btn: 'Проверить оплату', promo_sent: 'Платёж отправлен! Проверяем…', promo_failed: 'Платёж отменён. Попробуйте снова.', promo_notfound: 'Платёж пока не найден. Подождите около минуты и проверьте снова.', promo_checking: 'Проверяем платёж…', promo_submitted_toast: '📣 Заявка отправлена! Ожидает одобрения владельца.', promo_status_awaiting: 'Ваша заявка ожидает оплаты.', promo_status_pending: 'Заявка оплачена и ожидает одобрения владельца. ⏳', promo_status_approved: 'Ваша промо-задача уже опубликована! 🎉', promo_status_rejected: 'Заявка не одобрена. Можно отправить новую.' });
 Object.assign(STRINGS.hi, { promo_card_title: '📣 अपना चैनल या बॉट यहाँ प्रमोट करें', promo_card_sub: 'अपने Telegram चैनल या बॉट को हर ORBIT माइनर के सामने मिशन के रूप में रखें।', promo_btn: 'अभी प्रमोट करें', promo_form_title: 'अपना चैनल / बॉट प्रमोट करें', promo_title_ph: 'मिशन शीर्षक (जैसे मेरे चैनल से जुड़ें)', promo_link_ph: 'Telegram लिंक (https://t.me/…)', promo_desc_ph: 'विवरण (वैकल्पिक)', promo_reward_note: 'आपका मिशन पूरा करने वाले हर व्यक्ति को 200 $ORB मिलेगा।', promo_pay_btn: '0.2 GRAM भुगतान करें', promo_pay_note: 'एक बार का 0.2 GRAM भुगतान। भुगतान के बाद आपकी रिक्वेस्ट मालिक की मंज़ूरी के लिए जाएगी।', promo_sim_btn: 'भुगतान सिमुलेट करें (सिर्फ़ डेमो)', promo_check_btn: 'भुगतान जाँचें', promo_sent: 'भुगतान भेजा गया! जाँचा जा रहा है…', promo_failed: 'भुगतान रद्द हुआ। फिर कोशिश करें।', promo_notfound: 'भुगतान अभी नहीं मिला। करीब एक मिनट रुककर फिर जाँचें।', promo_checking: 'भुगतान जाँचा जा रहा है…', promo_submitted_toast: '📣 प्रमो भेजा गया! मालिक की मंज़ूरी का इंतज़ार है।', promo_status_awaiting: 'आपका प्रमो भुगतान का इंतज़ार कर रहा है।', promo_status_pending: 'आपका प्रमो भुगतान हो गया है और मालिक की मंज़ूरी का इंतज़ार है। ⏳', promo_status_approved: 'आपका प्रमो मिशन के रूप में लाइव है! 🎉', promo_status_rejected: 'आपका प्रमो मंज़ूर नहीं हुआ। नया भेज सकते हैं।' });
 Object.assign(STRINGS.bn, { promo_card_title: '📣 আপনার চ্যানেল বা বট এখানে প্রমোট করুন', promo_card_sub: 'আপনার Telegram চ্যানেল বা বটকে প্রতিটি ORBIT মাইনারের সামনে মিশন হিসেবে রাখুন।', promo_btn: 'এখনই প্রমোট করুন', promo_form_title: 'আপনার চ্যানেল / বট প্রমোট করুন', promo_title_ph: 'মিশনের শিরোনাম (যেমন আমার চ্যানেলে যোগ দিন)', promo_link_ph: 'Telegram লিংক (https://t.me/…)', promo_desc_ph: 'বিবরণ (ঐচ্ছিক)', promo_reward_note: 'আপনার মিশন শেষ করা প্রত্যেকে 200 $ORB পাবে।', promo_pay_btn: '0.2 GRAM পরিশোধ করুন', promo_pay_note: 'এককালীন 0.2 GRAM পেমেন্ট। পেমেন্টের পর আপনার রিকোয়েস্ট মালিকের অনুমোদনের জন্য যাবে।', promo_sim_btn: 'পেমেন্ট সিমুলেট করুন (শুধু ডেমো)', promo_check_btn: 'পেমেন্ট যাচাই করুন', promo_sent: 'পেমেন্ট পাঠানো হয়েছে! যাচাই হচ্ছে…', promo_failed: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করুন।', promo_notfound: 'পেমেন্ট এখনো পাওয়া যায়নি। প্রায় এক মিনিট অপেক্ষা করে আবার যাচাই করুন।', promo_checking: 'পেমেন্ট যাচাই হচ্ছে…', promo_submitted_toast: '📣 প্রমো পাঠানো হয়েছে! মালিকের অনুমোদনের অপেক্ষায়।', promo_status_awaiting: 'আপনার প্রমো পেমেন্টের অপেক্ষায় আছে।', promo_status_pending: 'আপনার প্রমো পরিশোধিত এবং মালিকের অনুমোদনের অপেক্ষায়। ⏳', promo_status_approved: 'আপনার প্রমো মিশন হিসেবে লাইভ! 🎉', promo_status_rejected: 'আপনার প্রমো অনুমোদিত হয়নি। নতুন পাঠাতে পারেন।' });
@@ -2932,6 +2958,7 @@ const ICONS = {
   flame: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg>',
   target: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>',
   info: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.8h.01"/></svg>',
+  megaphone: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11v3l4 1 11 5V5L7 10H3Z"/><path d="M7 15v4a2 2 0 0 0 4 0v-3.2"/></svg>',
   help: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.2v1.3"/><path d="M12 17h.01"/></svg>',
   chat: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg>',
   users: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
@@ -3290,7 +3317,7 @@ function renderNotices() {
     const row = document.createElement('div');
     row.className = 'ledRow';
     const ic = document.createElement('div'); ic.className = 'ic';
-    ic.innerHTML = icon(n.kind === 'verify' ? 'shield' : n.kind === 'payout' ? 'banknote' : n.kind === 'streak' ? 'flame' : n.kind === 'misi' ? 'target' : 'info');
+    ic.innerHTML = icon(n.kind === 'verify' ? 'shield' : n.kind === 'payout' ? 'banknote' : n.kind === 'streak' ? 'flame' : n.kind === 'misi' ? 'target' : n.kind === 'announcement' ? 'megaphone' : 'info');
     const inf = document.createElement('div'); inf.className = 'inf';
     const nt = document.createElement('div'); nt.textContent = n.text || t('notice_' + n.key, n.vars); nt.style.whiteSpace = 'normal';
     inf.appendChild(nt);
@@ -3763,6 +3790,153 @@ $('addMissionBtn').onclick = async () => {
     fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
   } catch (e) { toast(errText(e)); buzz('error'); }
 };
+/* ---- Announcement broadcast (Panel Owner) ----
+   Tulis sekali -> preview terjemahan per bahasa (bisa diedit) ->
+   konfirmasi jumlah penerima -> kirim; progres dipolling dari server.
+   clientId dibuat per preview agar klik ganda tidak mengirim dua kali. */
+let announcePreviewData = null; // { text, sourceLang, linkUrl, translations, failedLangs, recipients, clientId }
+let announcePollTimer = null;
+function announceInvalidatePreview() {
+  announcePreviewData = null;
+  const b = $('announceSendBtn'); if (b) b.disabled = true;
+  const box = $('announcePreview'); if (box) box.innerHTML = '';
+}
+function buildAnnounceSourceLangs() {
+  const sel = $('announceSourceLang');
+  if (!sel || sel.options.length) return;
+  LANGS.forEach(([code, native]) => {
+    const o = document.createElement('option');
+    o.value = code; o.textContent = native;
+    sel.appendChild(o);
+  });
+  sel.value = 'en';
+}
+function renderOwnerAnnounce(info) {
+  buildAnnounceSourceLangs();
+  const rec = $('announceRecipients');
+  if (rec && info && info.recipients) {
+    rec.textContent = t('announce_recipients', { count: info.recipients.total });
+  }
+  const box = $('announceRecent');
+  if (box && info) {
+    box.innerHTML = '';
+    const recent = info.recent || [];
+    if (recent.length) {
+      const h = document.createElement('div'); h.className = 'note'; h.style.fontWeight = '700';
+      h.textContent = t('announce_recent');
+      box.appendChild(h);
+      recent.forEach(a => {
+        const row = document.createElement('div'); row.className = 'note'; row.style.marginTop = '6px';
+        const st = t('announce_status_' + a.status) || a.status;
+        row.textContent = '• ' + fmtDT(a.createdAt) + ' — ' + st + ' • ' + a.sent + '/' + a.total +
+          (a.failed ? ' (' + a.failed + ' ✗)' : '') + ' — ' + String(a.text || '').slice(0, 80);
+        box.appendChild(row);
+      });
+    }
+    if (info.sendingId) pollAnnounceStatus();
+  }
+}
+async function pollAnnounceStatus() {
+  if (announcePollTimer) return;
+  const tickStatus = async () => {
+    try {
+      const d = await api('/api/admin/announce/status');
+      const cur = (d.recent || []).find(a => a.id === d.sendingId) || (d.recent || [])[0];
+      const st = $('announceStatus');
+      if (cur && st) {
+        st.textContent = cur.status === 'sending'
+          ? t('announce_sending', { sent: cur.sent, total: cur.total, failed: cur.failed })
+          : t('announce_done', { sent: cur.sent, total: cur.total, failed: cur.failed });
+      }
+      if (!d.sendingId) {
+        clearInterval(announcePollTimer); announcePollTimer = null;
+        const b = $('announceSendBtn'); if (b && announcePreviewData) b.disabled = false;
+        renderOwnerAnnounce({ recipients: d.recipients, recent: d.recent, sendingId: null });
+        if (cur && cur.status === 'done') { toast(t('announce_done', { sent: cur.sent, total: cur.total, failed: cur.failed })); buzz('success'); }
+        return;
+      }
+    } catch (e) { /* coba lagi tick berikutnya */ }
+  };
+  announcePollTimer = setInterval(tickStatus, 2000);
+  tickStatus();
+}
+['announceText', 'announceLink'].forEach(id => {
+  const el = $(id);
+  if (el) el.addEventListener('input', announceInvalidatePreview);
+});
+if ($('announceSourceLang')) $('announceSourceLang').addEventListener('change', announceInvalidatePreview);
+if ($('announcePreviewBtn')) $('announcePreviewBtn').onclick = async () => {
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) { toast(t('error_generic')); return; }
+  const text = $('announceText').value.trim();
+  if (!text) { toast(t('announce_empty')); return; }
+  const sourceLang = $('announceSourceLang').value || 'en';
+  const linkUrl = $('announceLink').value.trim();
+  const btn = $('announcePreviewBtn');
+  btn.disabled = true;
+  const box = $('announcePreview');
+  box.innerHTML = '<div class="empty">' + t('announce_previewing') + '</div>';
+  try {
+    const d = await api('/api/admin/announce/preview', { method: 'POST', body: { text, sourceLang, linkUrl } });
+    announcePreviewData = {
+      text, sourceLang, linkUrl,
+      translations: d.translations || {}, failedLangs: d.failedLangs || [],
+      recipients: d.recipients || { total: 0, byLang: {} },
+      clientId: 'ann_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+    };
+    box.innerHTML = '';
+    const note = document.createElement('div'); note.className = 'note';
+    note.textContent = t('announce_preview_note');
+    box.appendChild(note);
+    LANGS.forEach(([code, native]) => {
+      if (!(code in announcePreviewData.translations)) return;
+      const count = (announcePreviewData.recipients.byLang || {})[code] || 0;
+      const wrap = document.createElement('div'); wrap.style.marginTop = '10px';
+      const lab = document.createElement('div'); lab.className = 'note'; lab.style.fontWeight = '700';
+      lab.textContent = native + ' • ' + t('announce_lang_users', { count }) +
+        (announcePreviewData.failedLangs.includes(code) ? ' • ' + t('announce_translate_failed') : '');
+      const ta = document.createElement('textarea');
+      ta.rows = 3; ta.maxLength = 3500; ta.style.width = '100%'; ta.style.marginTop = '4px';
+      ta.value = announcePreviewData.translations[code];
+      ta.dataset.announceLang = code;
+      wrap.appendChild(lab); wrap.appendChild(ta);
+      box.appendChild(wrap);
+    });
+    const rec = $('announceRecipients');
+    if (rec) rec.textContent = t('announce_recipients', { count: announcePreviewData.recipients.total });
+    $('announceSendBtn').disabled = false;
+    buzz('success');
+  } catch (e) {
+    box.innerHTML = '';
+    toast(errText(e)); buzz('error');
+  } finally { btn.disabled = false; }
+};
+if ($('announceSendBtn')) $('announceSendBtn').onclick = async () => {
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) { toast(t('error_generic')); return; }
+  if (!announcePreviewData) { toast(t('announce_preview_first')); return; }
+  const translations = {};
+  document.querySelectorAll('[data-announce-lang]').forEach(ta => { translations[ta.dataset.announceLang] = ta.value; });
+  const total = announcePreviewData.recipients.total;
+  const ok = await confirmDialog(t('announce_confirm', { count: total }));
+  if (!ok) return;
+  const btn = $('announceSendBtn');
+  btn.disabled = true;
+  try {
+    const d = await api('/api/admin/announce', {
+      method: 'POST',
+      body: {
+        text: announcePreviewData.text, sourceLang: announcePreviewData.sourceLang,
+        linkUrl: announcePreviewData.linkUrl, translations, failedLangs: announcePreviewData.failedLangs,
+        clientId: announcePreviewData.clientId,
+      },
+    });
+    const st = $('announceStatus');
+    if (st && d.announcement) st.textContent = t('announce_sending', { sent: d.announcement.sent, total: d.announcement.total, failed: d.announcement.failed });
+    pollAnnounceStatus();
+  } catch (e) {
+    toast(errText(e)); buzz('error');
+    btn.disabled = false;
+  }
+};
 async function renderOwner() {
   const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
   if (!pend) return;
@@ -3780,6 +3954,7 @@ async function renderOwner() {
     $('ownPending').textContent = tt.pendingPayouts != null ? tt.pendingPayouts : 0;
     $('ownPendingNote').textContent = t('pending_payouts') + ': ' + fmt(tt.pendingPayoutAmount) + ' $ORB';
     renderOwnerMissions(d.customMissions || []);
+    renderOwnerAnnounce(d.announce || null);
     renderOwnerPromoRequests(d.promoRequests || []);
     const payouts = d.payouts || [];
     const pending = payouts.filter(p => p.status === 'pending');
@@ -4343,14 +4518,14 @@ applyStaticI18n();
                      (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || null;
   try {
     if (tg && tg.initData) {
-      const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData, startParam } });
+      const r = await api('/api/auth', { method: 'POST', body: { initData: tg.initData, startParam, lang } });
       TOKEN = r.token; setState(r.state);
     } else {
       const demoId = getDemoId();
       const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
       const r = await api('/api/auth', {
         method: 'POST',
-        body: { demo: true, demoUser: { id: demoId, username: u.username || ('demo_' + demoId), first_name: u.first_name || t('demo_miner') }, startParam },
+        body: { demo: true, demoUser: { id: demoId, username: u.username || ('demo_' + demoId), first_name: u.first_name || t('demo_miner') }, startParam, lang },
       });
       TOKEN = r.token; setState(r.state);
     }
