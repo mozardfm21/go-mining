@@ -67,6 +67,11 @@ const CONFIG = {
   NFT_WITHDRAW_FEE_RATE: 0.015,      // benefit holder: fee withdraw 1,5% (hold 25% tetap berlaku)
   NFT_RATE_MULT: 1.25,               // benefit holder: rate mining +25% (L1: 500 -> 625 ORB/hari)
 
+  /* --- Promosi misi berbayar: user promosikan channel/bot-nya sendiri --- */
+  PROMO_PRICE_NANO: 200000000,       // tepat 0,2 GRAM (nano), dibayar ke VERIFY_WALLET
+  PROMO_PRICE_LABEL: '0.2 GRAM',
+  PROMO_REWARD: 200,                 // reward tetap misi promosi: pengklaim dapat 200 ORB
+
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
   VERIFY_AMOUNT_NANO: 50000000,      // tepat 0,05 GRAM/TON (nano)
@@ -115,7 +120,7 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 
 /* ------------------------------ Penyimpanan ------------------------------ */
-let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], meta: { economyV2: true } };
+let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: [], promoRequests: [], meta: { economyV2: true } };
 function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -126,6 +131,8 @@ function loadDb() {
         ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
         nftMints: Array.isArray(parsed.nftMints) ? parsed.nftMints : [],
         nftReview: Array.isArray(parsed.nftReview) ? parsed.nftReview : [],
+        customMissions: Array.isArray(parsed.customMissions) ? parsed.customMissions : [],
+        promoRequests: Array.isArray(parsed.promoRequests) ? parsed.promoRequests : [],
         meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       };
       migrateEconomyV2();
@@ -191,7 +198,10 @@ function wipeAllUserData(reason, metaPatch) {
   // meta dipertahankan (flag migrasi economyV2 dll.) agar migrasi lama
   // tidak jalan ulang di data baru; semua data user dihapus total.
   const meta = { ...(db.meta || {}), economyV2: true, ...(metaPatch || {}) };
-  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], meta };
+  // Misi kustom buatan pemilik dipertahankan (konten promosi, bukan data
+  // user); klaim user ikut terhapus bersama users, jadi user baru bisa
+  // mengklaimnya lagi dari awal.
+  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], customMissions: db.customMissions || [], promoRequests: [], meta };
   saveDb();
   console.log('⚠️  RESET TOTAL SEMUA USER (' + reason + ')');
   console.log('    Backup: ' + backupPath);
@@ -227,6 +237,7 @@ function ensureUserDefaults(u) {
   if (u.bannedAt === undefined) u.bannedAt = null;
   if (u.nft === undefined) u.nft = null; // { number, mintedAt, tx } bila sudah mint NFT ORBIT
   if (!u.tasksClaimed) u.tasksClaimed = {};
+  if (!u.customClaimed) u.customClaimed = {}; // { missionId: timestamp } misi kustom pemilik
   return u;
 }
 loadDb();
@@ -526,6 +537,32 @@ async function checkNftPaymentOnChain(user) {
   return { status: 'notfound' };
 }
 
+// Cari pembayaran promosi misi (0,2 GRAM + komentar unik request) masuk ke
+// VERIFY_WALLET dari wallet terhubung user. 'retry' = jangan auto-approve.
+async function checkPromoPaymentOnChain(user, request) {
+  const myRaw = tonToRaw(user.tonAddress);
+  if (!myRaw) return { status: 'notfound' };
+  let resp;
+  try {
+    resp = await fetchJson(`https://tonapi.io/v2/accounts/${encodeURIComponent(CONFIG.VERIFY_WALLET)}/events?limit=50`, 6000);
+  } catch (_) { return { status: 'retry' }; }
+  if (!resp || !resp.ok) return { status: 'retry' };
+  let data = null;
+  try { data = await resp.json(); } catch (_) { return { status: 'retry' }; }
+  if (!data || !Array.isArray(data.events)) return { status: 'retry' };
+  for (const ev of data.events) {
+    for (const a of (ev.actions || [])) {
+      if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
+      const t = a.TonTransfer || {};
+      if (parseInt(t.amount || '0', 10) < CONFIG.PROMO_PRICE_NANO) continue;
+      if (String(t.comment || '').trim() !== request.comment) continue;
+      const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
+      if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
+    }
+  }
+  return { status: 'notfound' };
+}
+
 /* --------------------------------- Pasar --------------------------------- */
 let marketCache = { at: 0, data: null };
 async function getMarket() {
@@ -626,6 +663,89 @@ function missionState(user, m) {
     link: missionLink(m), cat: m.cat, progress: Math.min(progress, m.target), target: m.target, claimed, canClaim,
   };
 }
+/* ---- Misi kustom buatan pemilik (Panel Owner → Manage Missions) ----
+   Disimpan di db.customMissions: { id, title, desc, reward, link,
+   buttonLabel, active, claimCount, createdAt }. Yang aktif tampil di tab
+   Missions user bersama misi bawaan; klaim sekali per user (honor system:
+   tombol Go membuka link, klaim dibuka frontend setelah jeda singkat). */
+function customMissionState(user, m) {
+  const claimed = !!(user.customClaimed && user.customClaimed[m.id]);
+  return {
+    id: m.id, custom: true, title: m.title, desc: m.desc || '',
+    reward: round4(m.reward * bonusMult(user)), baseReward: m.reward,
+    link: m.link || null, buttonLabel: m.buttonLabel || '',
+    cat: 'sosial', progress: claimed ? 1 : 0, target: 1, claimed, canClaim: !claimed,
+  };
+}
+function adminMissionView(m) {
+  return {
+    id: m.id, title: m.title, desc: m.desc || '', reward: m.reward,
+    link: m.link || '', buttonLabel: m.buttonLabel || '',
+    active: m.active !== false, claimCount: m.claimCount || 0, createdAt: m.createdAt,
+  };
+}
+/* Validasi input misi kustom dari Panel Owner. Balas { error } atau
+   { fields } berisi nilai bersih. partial=true untuk PATCH (field yang
+   tidak dikirim tidak diubah). */
+function parseMissionInput(body, partial) {
+  body = body || {};
+  const fields = {};
+  const has = k => Object.prototype.hasOwnProperty.call(body, k) && body[k] !== undefined;
+  if (!partial || has('title')) {
+    const title = String(body.title || '').trim().slice(0, 80);
+    if (!title) return { error: 'Judul misi wajib diisi.' };
+    fields.title = title;
+  }
+  if (!partial || has('desc')) fields.desc = String(body.desc || '').trim().slice(0, 300);
+  if (!partial || has('reward')) {
+    const reward = round4(Number(body.reward));
+    if (!isFinite(reward) || reward <= 0) return { error: 'Reward harus angka lebih dari 0.' };
+    if (reward > 10000000) return { error: 'Reward terlalu besar (maks 10.000.000 ORB).' };
+    fields.reward = reward;
+  }
+  if (!partial || has('link')) {
+    const link = String(body.link || '').trim().slice(0, 500);
+    if (link && !/^(https?:\/\/|tg:\/\/)/i.test(link)) {
+      return { error: 'Link harus diawali https://, http://, atau tg://.' };
+    }
+    fields.link = link;
+  }
+  if (!partial || has('buttonLabel')) fields.buttonLabel = String(body.buttonLabel || '').trim().slice(0, 24);
+  if (has('active')) fields.active = !!body.active;
+  return { fields };
+}
+/* ---- Promosi misi berbayar (0,2 GRAM) ----
+   Alur: user submit (judul + link t.me) -> awaiting_payment -> bayar 0,2
+   GRAM ke VERIFY_WALLET dgn komentar unik -> pending (DM pemilik) ->
+   pemilik approve (jadi misi kustom aktif, reward bisa diubah) / reject.
+   Satu request aktif (awaiting_payment/pending) per user. */
+const PROMO_LINK_RE = /^https:\/\/t\.me\/[A-Za-z0-9_+][A-Za-z0-9_+\-]*(\?[A-Za-z0-9_=&\-]+)?$/;
+function promoRequestView(r) {
+  return {
+    id: r.id, userId: r.userId, username: r.username || '', firstName: r.firstName || '',
+    title: r.title, link: r.link, desc: r.desc || '',
+    status: r.status, comment: r.comment, tx: r.tx || null,
+    missionId: r.missionId || null, reward: r.reward != null ? r.reward : null,
+    createdAt: r.createdAt, paidAt: r.paidAt || null, decidedAt: r.decidedAt || null,
+  };
+}
+function myPromoRequest(user) {
+  const mine = (db.promoRequests || []).filter(r => String(r.userId) === String(user.id));
+  if (!mine.length) return null;
+  const active = mine.find(r => r.status === 'awaiting_payment' || r.status === 'pending');
+  const r = active || mine.slice().sort((a, b) => b.createdAt - a.createdAt)[0];
+  return promoRequestView(r);
+}
+function notifyPromoRequest(user, r) {
+  if (ADMIN_TG_ID && String(ADMIN_TG_ID) !== String(user.id)) {
+    notifyTelegram(ADMIN_TG_ID,
+      '📣 *Promo misi baru (sudah bayar 0,2 GRAM)!*\n\n' +
+      displayName(user) + ' (' + user.id + ')\n' +
+      'Judul: ' + String(r.title).replace(/[*_`[\]]/g, '') + '\n' +
+      'Link: ' + r.link + '\n' +
+      'Approve / reject di Panel Owner → Promo Requests.');
+  }
+}
 function upgradeState(user, type) {
   const def = CONFIG.UPGRADES[type];
   const level = user.upgrades[type];
@@ -638,7 +758,8 @@ function buildState(user) {
   const rate = effRate(user);
   const storage = accrued(user, now);
   const streak = streakNext(user, now);
-  const missions = visibleMissions().map(m => missionState(user, m));
+  const missions = visibleMissions().map(m => missionState(user, m))
+    .concat((db.customMissions || []).filter(m => m.active !== false).map(m => customMissionState(user, m)));
   const claimableCount = missions.filter(m => m.canClaim).length;
   const refs = referralsOf(user.id);
   const myPayouts = db.payouts
@@ -733,6 +854,12 @@ function buildState(user) {
       holderMinWithdraw: CONFIG.NFT_MIN_WITHDRAW,
       holderFeeRate: CONFIG.NFT_WITHDRAW_FEE_RATE,
       holderRateMult: CONFIG.NFT_RATE_MULT,
+    },
+    promo: {
+      priceLabel: CONFIG.PROMO_PRICE_LABEL,
+      priceNano: CONFIG.PROMO_PRICE_NANO,
+      reward: CONFIG.PROMO_REWARD,
+      myRequest: myPromoRequest(user),
     },
     payouts: myPayouts,
     notices,
@@ -954,6 +1081,72 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 400, { error: 'Mint gagal.', state: buildState(user) });
   }
 
+  /* ---- Promosi misi berbayar (0,2 GRAM, approve pemilik) ---- */
+  if (req.method === 'POST' && pathname === '/api/promo/submit') {
+    const body = await readBody(req);
+    const title = String((body && body.title) || '').trim().slice(0, 80);
+    const link = String((body && body.link) || '').trim().slice(0, 500);
+    const desc = String((body && body.desc) || '').trim().slice(0, 300);
+    if (!title) return sendJson(res, 400, { error: 'Judul promosi wajib diisi.', state: buildState(user) });
+    if (!PROMO_LINK_RE.test(link)) {
+      return sendJson(res, 400, { error: 'Link harus URL channel/bot Telegram (https://t.me/…).', state: buildState(user) });
+    }
+    if (!db.promoRequests) db.promoRequests = [];
+    const activeReq = db.promoRequests.find(r => String(r.userId) === String(user.id) &&
+      (r.status === 'awaiting_payment' || r.status === 'pending'));
+    if (activeReq) {
+      return sendJson(res, 400, { error: 'Kamu masih punya pengajuan promosi yang berjalan. Tunggu sampai selesai dulu ya.', state: buildState(user) });
+    }
+    const request = {
+      id: 'pr_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      userId: user.id, username: user.username || '', firstName: user.firstName || '',
+      title, link, desc,
+      comment: 'ORB-PROMO-' + user.id + '-' + Date.now().toString(36),
+      status: 'awaiting_payment', tx: null, missionId: null, reward: null,
+      createdAt: Date.now(), paidAt: null, decidedAt: null,
+    };
+    db.promoRequests.push(request);
+    saveDb();
+    return sendJson(res, 200, { ok: true, request: promoRequestView(request), state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/promo/check') {
+    const request = (db.promoRequests || []).find(r => String(r.userId) === String(user.id) && r.status === 'awaiting_payment');
+    if (!request) {
+      const mine = myPromoRequest(user);
+      if (mine && mine.status === 'pending') return sendJson(res, 200, { ok: true, pending: true, request: mine, state: buildState(user) });
+      return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', state: buildState(user) });
+    }
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum membayar promosi.', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi pembayaran ya.', state: buildState(user) });
+    const r = await checkPromoPaymentOnChain(user, request);
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'found') {
+      if (r.tx && db.promoRequests.some(x => x.id !== request.id && x.tx === r.tx)) {
+        return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai.', state: buildState(user) });
+      }
+      request.status = 'pending';
+      request.tx = r.tx;
+      request.paidAt = Date.now();
+      saveDb();
+      notifyPromoRequest(user, request);
+      return sendJson(res, 200, { ok: true, pending: true, request: promoRequestView(request), state: buildState(user) });
+    }
+    return sendJson(res, 200, { ok: false, message: 'Pembayaran promosi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/promo/simulate') {
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi pembayaran hanya tersedia di mode demo.' });
+    const request = (db.promoRequests || []).find(r => String(r.userId) === String(user.id) && r.status === 'awaiting_payment');
+    if (!request) return sendJson(res, 400, { error: 'Tidak ada pengajuan promosi yang menunggu pembayaran.', state: buildState(user) });
+    request.status = 'pending';
+    request.tx = 'demo-simulasi-' + request.id;
+    request.paidAt = Date.now();
+    saveDb();
+    notifyPromoRequest(user, request);
+    return sendJson(res, 200, { ok: true, pending: true, simulated: true, request: promoRequestView(request), state: buildState(user) });
+  }
+
   /* ---- Mining (wajib terverifikasi) ---- */
   if (req.method === 'POST' && pathname === '/api/mining/start') {
     if (!user.verified) {
@@ -1012,7 +1205,23 @@ async function handleApi(req, res, pathname) {
   /* ---- Misi ---- */
   if (req.method === 'POST' && pathname === '/api/tasks/claim') {
     const body = await readBody(req);
-    const mission = CONFIG.MISSIONS.find(m => m.id === (body && body.taskId));
+    const taskId = body && body.taskId;
+    // Misi kustom buatan pemilik: aktif, sekali per user, kredit atomik
+    // (user banned sudah tertahan gerbang banned di atas).
+    const custom = (db.customMissions || []).find(m => m.id === taskId);
+    if (custom) {
+      if (custom.active === false) return sendJson(res, 400, { error: 'Misi ini sudah tidak aktif.', state: buildState(user) });
+      if (!user.customClaimed) user.customClaimed = {};
+      if (user.customClaimed[custom.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
+      const reward = round4(custom.reward * bonusMult(user));
+      user.customClaimed[custom.id] = Date.now();
+      custom.claimCount = (custom.claimCount || 0) + 1;
+      user.balance = round4(user.balance + reward);
+      addLedger(user.id, 'misi', reward, 'Misi: ' + custom.title);
+      saveDb();
+      return sendJson(res, 200, { ok: true, reward, state: buildState(user) });
+    }
+    const mission = CONFIG.MISSIONS.find(m => m.id === taskId);
     if (!mission) return sendJson(res, 404, { error: 'Misi tidak ditemukan.' });
     if (user.tasksClaimed[mission.id]) return sendJson(res, 400, { error: 'Misi ini sudah diklaim.', state: buildState(user) });
     const ms = missionState(user, mission);
@@ -1171,7 +1380,7 @@ async function handleApi(req, res, pathname) {
       const hu = db.users[m.userId];
       return { number: m.number, userId: m.userId, username: hu ? hu.username : m.username || '', firstName: hu ? hu.firstName : '', tonAddress: m.tonAddress || '', mintedAt: m.mintedAt, tx: m.tx || null };
     });
-    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
+    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
   }
 
   if (req.method === 'GET' && pathname === '/api/admin/payouts') {
@@ -1225,6 +1434,95 @@ async function handleApi(req, res, pathname) {
     target.banReason = target.banned ? String((body && body.reason) || '').trim().slice(0, 200) : '';
     saveDb();
     return sendJson(res, 200, { ok: true, id: target.id, banned: target.banned, banReason: target.banReason });
+  }
+
+  /* ---- Kelola misi kustom (Panel Owner → Manage Missions) ---- */
+  if (req.method === 'GET' && pathname === '/api/admin/missions') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    return sendJson(res, 200, { missions: (db.customMissions || []).map(adminMissionView) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/admin/missions') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    const parsed = parseMissionInput(body, false);
+    if (parsed.error) return sendJson(res, 400, { error: parsed.error });
+    if (!db.customMissions) db.customMissions = [];
+    const mission = {
+      id: 'cm_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      ...parsed.fields,
+      active: parsed.fields.active !== false,
+      claimCount: 0,
+      createdAt: Date.now(),
+    };
+    db.customMissions.push(mission);
+    saveDb();
+    return sendJson(res, 200, { ok: true, mission: adminMissionView(mission) });
+  }
+
+  const missionMatch = pathname.match(/^\/api\/admin\/missions\/([^/]+)$/);
+  if (missionMatch && (req.method === 'PATCH' || req.method === 'DELETE')) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const idx = (db.customMissions || []).findIndex(m => m.id === decodeURIComponent(missionMatch[1]));
+    if (idx < 0) return sendJson(res, 404, { error: 'Misi tidak ditemukan.' });
+    if (req.method === 'DELETE') {
+      const removed = db.customMissions.splice(idx, 1)[0];
+      saveDb();
+      return sendJson(res, 200, { ok: true, id: removed.id });
+    }
+    const body = await readBody(req);
+    const parsed = parseMissionInput(body, true);
+    if (parsed.error) return sendJson(res, 400, { error: parsed.error });
+    Object.assign(db.customMissions[idx], parsed.fields);
+    saveDb();
+    return sendJson(res, 200, { ok: true, mission: adminMissionView(db.customMissions[idx]) });
+  }
+
+  /* ---- Promo Requests (Panel Owner): approve jadi misi kustom aktif ---- */
+  if (req.method === 'GET' && pathname === '/api/admin/promo-requests') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    return sendJson(res, 200, { requests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView) });
+  }
+
+  const promoMatch = pathname.match(/^\/api\/admin\/promo-requests\/([^/]+)\/(approve|reject)$/);
+  if (req.method === 'POST' && promoMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const request = (db.promoRequests || []).find(r => r.id === decodeURIComponent(promoMatch[1]));
+    if (!request) return sendJson(res, 404, { error: 'Pengajuan promosi tidak ditemukan.' });
+    if (request.status !== 'pending') {
+      return sendJson(res, 400, { error: 'Pengajuan ini sudah diputuskan (' + request.status + ').' });
+    }
+    const body = await readBody(req);
+    if (promoMatch[2] === 'reject') {
+      request.status = 'rejected';
+      request.decidedAt = Date.now();
+      saveDb();
+      notifyTelegram(request.userId,
+        '📣 *Promo misi ditolak*\n\nPengajuan "' + String(request.title).replace(/[*_`[\]]/g, '') + '" belum bisa kami tayangkan. Hubungi channel resmi ORBIT untuk info lebih lanjut.');
+      return sendJson(res, 200, { ok: true, request: promoRequestView(request) });
+    }
+    const reward = CONFIG.PROMO_REWARD; // reward tetap 200 ORB untuk pengklaim misi promosi
+    if (!db.customMissions) db.customMissions = [];
+    const mission = {
+      id: 'cm_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
+      title: request.title, desc: request.desc || '', reward,
+      link: request.link, buttonLabel: '', active: true, claimCount: 0,
+      createdAt: Date.now(), promoRequestId: request.id, promotedBy: request.userId,
+    };
+    db.customMissions.push(mission);
+    request.status = 'approved';
+    request.missionId = mission.id;
+    request.reward = reward;
+    request.decidedAt = Date.now();
+    saveDb();
+    notifyTelegram(request.userId,
+      '📣 *Promo misi kamu tayang!*\n\n"' + String(request.title).replace(/[*_`[\]]/g, '') + '" sekarang tampil sebagai misi di ORBIT dengan reward ' + reward + ' $ORB. Terima kasih!');
+    return sendJson(res, 200, { ok: true, request: promoRequestView(request), mission: adminMissionView(mission) });
   }
 
   /* Reset total semua user dari Panel Owner: backup JSON dulu, lalu hapus
