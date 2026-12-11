@@ -79,10 +79,10 @@ async function handleMessage(msg) {
     if (payload && appUrl) {
       appUrl += (appUrl.includes('?') ? '&' : '?') + 'startapp=' + encodeURIComponent(payload);
     }
-    const name = from.first_name || 'Miner';
+    const name = String(from.first_name || 'Miner').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const caption =
-      `🪐 Welcome to *ORBIT*, ${name}!\n\n` +
-      `⛏️ Mine *500 $ORB* every day\n` +
+      `🪐 Welcome to <b>ORBIT</b>, ${name}!\n\n` +
+      `⛏️ Mine <b>500 $ORB</b> every day\n` +
       `🎯 Complete missions & daily check-in\n` +
       `👥 Invite friends, earn 5% commission\n\n` +
       `📣 Channel: @orbitmining_1\n\n` +
@@ -98,7 +98,7 @@ async function handleMessage(msg) {
         chat_id: chatId,
         photo: photoUrl,
         caption,
-        parse_mode: 'Markdown',
+        parse_mode: 'HTML',
         reply_markup: replyMarkup,
       }).catch(() => null);
     }
@@ -106,7 +106,7 @@ async function handleMessage(msg) {
       await tg('sendMessage', {
         chat_id: chatId,
         text: caption,
-        parse_mode: 'Markdown',
+        parse_mode: 'HTML',
         reply_markup: replyMarkup,
       });
     }
