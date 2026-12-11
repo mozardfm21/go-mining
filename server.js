@@ -59,6 +59,13 @@ const CONFIG = {
   WITHDRAW_FEE_RATE: 0.05,           // fee penarikan 5% (diterima 95%)
   WITHDRAW_HOLD_RATE: 0.25,          // wajib hold on-chain $ORB >= 25% jumlah penarikan
 
+  /* --- NFT ORBIT (in-app, tercatat di db — BUKAN koleksi NFT on-chain) --- */
+  NFT_SUPPLY: 100,                   // hanya 100 slot, #1..#100, 1 per akun
+  NFT_PRICE_NANO: 5000000000,        // harga mint tepat 5 GRAM (nano), dibayar ke VERIFY_WALLET
+  NFT_PRICE_LABEL: '5 GRAM',
+  NFT_MIN_WITHDRAW: 5000,            // benefit holder: min withdraw 5.000 ORB
+  NFT_WITHDRAW_FEE_RATE: 0.015,      // benefit holder: fee withdraw 1,5% (hold 25% tetap berlaku)
+
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
   VERIFY_AMOUNT_NANO: 50000000,      // tepat 0,05 GRAM/TON (nano)
@@ -107,7 +114,7 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 
 /* ------------------------------ Penyimpanan ------------------------------ */
-let db = { users: {}, sessions: {}, payouts: [], ledger: [], meta: { economyV2: true } };
+let db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], meta: { economyV2: true } };
 function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -116,6 +123,8 @@ function loadDb() {
         users: parsed.users, sessions: parsed.sessions,
         payouts: Array.isArray(parsed.payouts) ? parsed.payouts : [],
         ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
+        nftMints: Array.isArray(parsed.nftMints) ? parsed.nftMints : [],
+        nftReview: Array.isArray(parsed.nftReview) ? parsed.nftReview : [],
         meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       };
       migrateEconomyV2();
@@ -167,6 +176,9 @@ function ensureUserDefaults(u) {
   if (u.lastStreakDate === undefined) u.lastStreakDate = null;
   if (u.commissionEarnings === undefined) u.commissionEarnings = 0;
   if (u.banned === undefined) u.banned = false;
+  if (u.banReason === undefined) u.banReason = '';
+  if (u.bannedAt === undefined) u.bannedAt = null;
+  if (u.nft === undefined) u.nft = null; // { number, mintedAt, tx } bila sudah mint NFT ORBIT
   if (!u.tasksClaimed) u.tasksClaimed = {};
   return u;
 }
@@ -251,6 +263,44 @@ function accrued(user, now) {
 function referralsOf(userId) { return Object.values(db.users).filter(u => u.referredBy === String(userId)); }
 function activeFriendsOf(userId) { return referralsOf(userId).filter(u => u.verified); }
 function verifyCommentFor(user) { return 'GM-' + user.id; }
+function nftCommentFor(user) { return 'ORB-NFT-' + user.id; }
+function nftMintedCount() { return db.nftMints.length; }
+function isNftHolder(user) { return !!(user && user.nft && user.nft.number); }
+/* Syarat withdraw efektif per user: holder NFT dapat min lebih kecil + fee lebih murah. */
+function withdrawTerms(user) {
+  return isNftHolder(user)
+    ? { minWithdraw: CONFIG.NFT_MIN_WITHDRAW, feeRate: CONFIG.NFT_WITHDRAW_FEE_RATE, holdRate: CONFIG.WITHDRAW_HOLD_RATE, nftHolder: true }
+    : { minWithdraw: CONFIG.MIN_WITHDRAW, feeRate: CONFIG.WITHDRAW_FEE_RATE, holdRate: CONFIG.WITHDRAW_HOLD_RATE, nftHolder: false };
+}
+/* Tetapkan nomor NFT berikutnya. Sinkron (tanpa await) setelah pembayaran
+   terkonfirmasi -> atomik di proses Node tunggal: tidak bisa oversell >100
+   dan tidak bisa dobel per akun. Pembayaran yang datang saat sudah habis
+   dicatat di nftReview untuk ditinjau pemilik (tidak diberi nomor). */
+function assignNft(user, tx) {
+  if (isNftHolder(user)) return { status: 'owned', number: user.nft.number };
+  if (tx && db.nftMints.some(m => m.tx === tx)) return { status: 'tx_used' };
+  if (nftMintedCount() >= CONFIG.NFT_SUPPLY) {
+    if (!db.nftReview.some(r => r.userId === user.id && r.tx === tx)) {
+      db.nftReview.push({ userId: user.id, username: user.username || '', tonAddress: user.tonAddress || '', tx: tx || null, paidAt: Date.now(), reason: 'sold_out' });
+    }
+    return { status: 'sold_out' };
+  }
+  const number = db.nftMints.reduce((mx, m) => Math.max(mx, m.number || 0), 0) + 1;
+  const rec = { number, userId: user.id, username: user.username || '', tonAddress: user.tonAddress || '', tx: tx || null, mintedAt: Date.now() };
+  db.nftMints.push(rec);
+  user.nft = { number, mintedAt: rec.mintedAt, tx: rec.tx };
+  addLedger(user.id, 'nft', 0, 'Mint NFT ORBIT #' + number + ' (' + CONFIG.NFT_PRICE_LABEL + ')');
+  return { status: 'minted', number };
+}
+function notifyNftMint(user, number) {
+  if (ADMIN_TG_ID && String(ADMIN_TG_ID) !== String(user.id)) {
+    notifyTelegram(ADMIN_TG_ID,
+      '🖼️ *NFT ORBIT minted!*\n\n' +
+      '#' + number + ' / ' + CONFIG.NFT_SUPPLY + ' — ' + displayName(user) + ' (' + user.id + ')\n' +
+      'Wallet: ' + (user.tonAddress || '-') + '\n' +
+      'Terjual: ' + nftMintedCount() + '/' + CONFIG.NFT_SUPPLY);
+  }
+}
 
 function createUser(tgUser, startParam) {
   const id = String(tgUser.id);
@@ -393,6 +443,33 @@ async function checkVerificationOnChain(user) {
       if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
       const t = a.TonTransfer || {};
       if (parseInt(t.amount || '0', 10) < CONFIG.VERIFY_AMOUNT_NANO) continue;
+      if (String(t.comment || '').trim() !== code) continue;
+      const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
+      if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
+    }
+  }
+  return { status: 'notfound' };
+}
+
+// Cari pembayaran mint NFT (5 GRAM + komentar ORB-NFT-<id>) masuk ke VERIFY_WALLET
+// dari wallet terkunci/terhubung user. 'retry' = jangan pernah auto-approve.
+async function checkNftPaymentOnChain(user) {
+  const code = nftCommentFor(user);
+  const myRaw = tonToRaw(user.tonAddress);
+  if (!myRaw) return { status: 'notfound' };
+  let resp;
+  try {
+    resp = await fetchJson(`https://tonapi.io/v2/accounts/${encodeURIComponent(CONFIG.VERIFY_WALLET)}/events?limit=50`, 6000);
+  } catch (_) { return { status: 'retry' }; }
+  if (!resp || !resp.ok) return { status: 'retry' };
+  let data = null;
+  try { data = await resp.json(); } catch (_) { return { status: 'retry' }; }
+  if (!data || !Array.isArray(data.events)) return { status: 'retry' };
+  for (const ev of data.events) {
+    for (const a of (ev.actions || [])) {
+      if (a.type !== 'TonTransfer' || a.status !== 'ok') continue;
+      const t = a.TonTransfer || {};
+      if (parseInt(t.amount || '0', 10) < CONFIG.NFT_PRICE_NANO) continue;
       if (String(t.comment || '').trim() !== code) continue;
       const senderRaw = t.sender && t.sender.address ? tonToRaw(t.sender.address) : null;
       if (senderRaw && senderRaw === myRaw) return { status: 'found', tx: ev.event_id || null };
@@ -560,6 +637,8 @@ function buildState(user) {
     },
     verified: !!user.verified,
     banned: !!user.banned,
+    banReason: user.banned ? (user.banReason || '') : '',
+    bannedAt: user.banned ? user.bannedAt : null,
     verifiedAt: user.verifiedAt,
     verifyTx: user.verifyTx,
     verifyWallet: CONFIG.VERIFY_WALLET,
@@ -590,9 +669,21 @@ function buildState(user) {
     commissionEarnings: round4(user.commissionEarnings),
     commissionRate: CONFIG.COMMISSION_RATE,
     inviteLink: inviteLinkFor(user),
-    minWithdraw: CONFIG.MIN_WITHDRAW,
-    withdrawFeeRate: CONFIG.WITHDRAW_FEE_RATE,
+    minWithdraw: withdrawTerms(user).minWithdraw,
+    withdrawFeeRate: withdrawTerms(user).feeRate,
     withdrawHoldRate: CONFIG.WITHDRAW_HOLD_RATE,
+    nftHolder: isNftHolder(user),
+    nft: {
+      supply: CONFIG.NFT_SUPPLY,
+      minted: nftMintedCount(),
+      remaining: Math.max(0, CONFIG.NFT_SUPPLY - nftMintedCount()),
+      priceLabel: CONFIG.NFT_PRICE_LABEL,
+      priceNano: CONFIG.NFT_PRICE_NANO,
+      comment: nftCommentFor(user),
+      owned: isNftHolder(user) ? { number: user.nft.number, mintedAt: user.nft.mintedAt } : null,
+      holderMinWithdraw: CONFIG.NFT_MIN_WITHDRAW,
+      holderFeeRate: CONFIG.NFT_WITHDRAW_FEE_RATE,
+    },
     payouts: myPayouts,
     notices,
     totalUsers: Object.keys(db.users).length,
@@ -655,7 +746,7 @@ function requireAdmin(req, res) {
   }
   return user;
 }
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.json': 'application/json' };
 function serveStatic(req, res, pathname) {
   const rel = pathname === '/' ? '/index.html' : pathname;
   const file = path.normalize(path.join(PUBLIC_DIR, rel));
@@ -776,6 +867,43 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, verified: true, simulated: true, state: buildState(user) });
   }
 
+  /* ---- Mint NFT ORBIT (wajib terverifikasi; 100 slot; 1 per akun) ---- */
+  if (req.method === 'POST' && pathname === '/api/nft/check') {
+    if (isNftHolder(user)) return sendJson(res, 200, { ok: true, owned: true, number: user.nft.number, state: buildState(user) });
+    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum mint NFT.', state: buildState(user) });
+    if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol simulasi mint ya.', state: buildState(user) });
+    const r = await checkNftPaymentOnChain(user);
+    if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
+    if (r.status === 'found') {
+      const a = assignNft(user, r.tx);
+      saveDb();
+      if (a.status === 'minted') {
+        notifyNftMint(user, a.number);
+        return sendJson(res, 200, { ok: true, minted: true, number: a.number, tx: r.tx, state: buildState(user) });
+      }
+      if (a.status === 'owned') return sendJson(res, 200, { ok: true, owned: true, number: a.number, state: buildState(user) });
+      if (a.status === 'sold_out') {
+        if (ADMIN_TG_ID) notifyTelegram(ADMIN_TG_ID, '⚠️ Pembayaran mint NFT masuk tapi slot sudah habis — perlu ditinjau/refund. User: ' + displayName(user) + ' (' + user.id + '), wallet: ' + user.tonAddress);
+        return sendJson(res, 200, { ok: false, soldOut: true, message: 'Maaf, 100 slot NFT sudah habis. Pembayaranmu tercatat dan akan ditinjau pemilik.', state: buildState(user) });
+      }
+      return sendJson(res, 400, { error: 'Pembayaran ini sudah pernah dipakai untuk mint.', state: buildState(user) });
+    }
+    const soldOut = nftMintedCount() >= CONFIG.NFT_SUPPLY;
+    return sendJson(res, 200, { ok: false, soldOut, message: soldOut ? 'Maaf, 100 slot NFT sudah habis.' : 'Pembayaran mint belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
+  }
+
+  if (req.method === 'POST' && pathname === '/api/nft/simulate') {
+    if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi mint hanya tersedia di mode demo.' });
+    if (isNftHolder(user)) return sendJson(res, 200, { ok: true, owned: true, number: user.nft.number, state: buildState(user) });
+    if (!user.verified) return sendJson(res, 403, { error: 'Selesaikan verifikasi wallet dulu sebelum mint NFT.', state: buildState(user) });
+    const a = assignNft(user, 'demo-simulasi-' + user.id);
+    saveDb();
+    if (a.status === 'minted') return sendJson(res, 200, { ok: true, minted: true, simulated: true, number: a.number, state: buildState(user) });
+    if (a.status === 'sold_out') return sendJson(res, 200, { ok: false, soldOut: true, message: 'Maaf, 100 slot NFT sudah habis.', state: buildState(user) });
+    return sendJson(res, 400, { error: 'Mint gagal.', state: buildState(user) });
+  }
+
   /* ---- Mining (wajib terverifikasi) ---- */
   if (req.method === 'POST' && pathname === '/api/mining/start') {
     if (!user.verified) {
@@ -892,7 +1020,8 @@ async function handleApi(req, res, pathname) {
     if (!user.verified) return sendJson(res, 403, { error: 'Akun belum terverifikasi. Selesaikan verifikasi wallet dulu ya.', state: buildState(user) });
     if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON dulu sebelum menarik.', state: buildState(user) });
     if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', state: buildState(user) });
-    if (amount < CONFIG.MIN_WITHDRAW) return sendJson(res, 400, { error: 'Minimal penarikan ' + CONFIG.MIN_WITHDRAW + ' $ORB.', state: buildState(user) });
+    const terms = withdrawTerms(user);
+    if (amount < terms.minWithdraw) return sendJson(res, 400, { error: 'Minimal penarikan ' + terms.minWithdraw + ' $ORB.', state: buildState(user) });
     if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', state: buildState(user) });
     // Syarat hold: saldo on-chain $ORB di wallet terverifikasi >= 25% jumlah penarikan.
     await refreshOnchain(user);
@@ -901,24 +1030,24 @@ async function handleApi(req, res, pathname) {
     if (onchainHold < holdRequired) {
       return sendJson(res, 400, { error: 'Hold on-chain belum cukup: penarikan ' + amount + ' $ORB wajib hold minimal ' + holdRequired + ' $ORB on-chain (25%) di wallet kamu. Hold kamu saat ini ' + onchainHold + ' $ORB.', state: buildState(user) });
     }
-    const fee = round4(amount * CONFIG.WITHDRAW_FEE_RATE);
+    const fee = round4(amount * terms.feeRate);
     const net = round4(amount - fee);
     user.balance = round4(user.balance - amount);
     const payout = {
       id: 'po_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
       userId: user.id, username: user.username,
-      amount, fee, net, holdRequired, onchainHold, tonAddress: user.tonAddress,
+      amount, fee, net, feeRate: terms.feeRate, nftHolder: terms.nftHolder, holdRequired, onchainHold, tonAddress: user.tonAddress,
       status: 'pending', createdAt: Date.now(), paidAt: null,
     };
     db.payouts.push(payout);
-    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (fee 5%: ' + fee + ' $ORB, diterima ' + net + ' $ORB; menunggu dibayar pemilik)');
+    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (fee ' + (terms.feeRate * 100) + '%: ' + fee + ' $ORB, diterima ' + net + ' $ORB; menunggu dibayar pemilik)');
     saveDb();
     if (ADMIN_TG_ID) {
       const who = user.username ? '@' + user.username : (user.firstName || 'User');
       notifyTelegram(ADMIN_TG_ID,
         '💸 Withdrawal request baru!\n' +
         'User: ' + who + ' (' + user.id + ')\n' +
-        'Kotor: ' + amount + ' $ORB • Fee 5%: ' + fee + ' $ORB • Bersih dibayar: ' + net + ' $ORB\n' +
+        'Kotor: ' + amount + ' $ORB • Fee ' + (terms.feeRate * 100) + '%: ' + fee + ' $ORB • Bersih dibayar: ' + net + ' $ORB' + (terms.nftHolder ? ' (holder NFT #' + user.nft.number + ')' : '') + '\n' +
         'Hold on-chain: ' + onchainHold + ' $ORB (syarat 25%: ' + holdRequired + ' $ORB)\n' +
         'Wallet: ' + user.tonAddress + '\n' +
         'Bayar manual ' + net + ' $ORB dari wallet payout, lalu tandai lunas di Panel Owner dalam aplikasi.');
@@ -969,7 +1098,7 @@ async function handleApi(req, res, pathname) {
           id: u.id, username: u.username, firstName: u.firstName,
           joinedAt: u.joinedAt, balance: round4(u.balance), totalMined: round4(u.totalMined),
           referrals: referralsOf(u.id).length, commissionEarnings: round4(u.commissionEarnings),
-          tonAddress: u.tonAddress || '', verified: !!u.verified, banned: !!u.banned,
+          tonAddress: u.tonAddress || '', verified: !!u.verified, banned: !!u.banned, banReason: u.banned ? (u.banReason || '') : '', bannedAt: u.banned ? u.bannedAt : null, nftNumber: isNftHolder(u) ? u.nft.number : null,
           level: lvl.level, league: lvl.league, onchainOrb: lvl.balance,
           upgrades: u.upgrades, equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
           streakDay: u.streakDay, lastActiveAt: u.lastActiveAt,
@@ -986,8 +1115,13 @@ async function handleApi(req, res, pathname) {
       pendingPayoutAmount: round4(pending.reduce((s, p) => s + p.amount, 0)),
       ledgerEntries: db.ledger.length,
       totalCommissions: round4(db.ledger.filter(e => e.type === 'komisi').reduce((s, e) => s + e.amount, 0)),
+      nftMinted: nftMintedCount(), nftSupply: CONFIG.NFT_SUPPLY, nftReview: db.nftReview.length,
     };
-    return sendJson(res, 200, { users, totals, payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
+    const nftHolders = db.nftMints.slice().sort((a, b) => a.number - b.number).map(m => {
+      const hu = db.users[m.userId];
+      return { number: m.number, userId: m.userId, username: hu ? hu.username : m.username || '', firstName: hu ? hu.firstName : '', tonAddress: m.tonAddress || '', mintedAt: m.mintedAt, tx: m.tx || null };
+    });
+    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic) });
   }
 
   if (req.method === 'GET' && pathname === '/api/admin/payouts') {
@@ -1038,8 +1172,9 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     target.banned = !!(body && body.banned);
     target.bannedAt = target.banned ? Date.now() : null;
+    target.banReason = target.banned ? String((body && body.reason) || '').trim().slice(0, 200) : '';
     saveDb();
-    return sendJson(res, 200, { ok: true, id: target.id, banned: target.banned });
+    return sendJson(res, 200, { ok: true, id: target.id, banned: target.banned, banReason: target.banReason });
   }
 
   const escCsv = v => {
@@ -1050,12 +1185,12 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/admin/export') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
-    const rows = [['telegram_id', 'username', 'first_name', 'balance', 'total_mined', 'referrals', 'ton_address', 'verified', 'banned', 'level', 'joined_at']];
+    const rows = [['telegram_id', 'username', 'first_name', 'balance', 'total_mined', 'referrals', 'ton_address', 'verified', 'banned', 'ban_reason', 'nft_number', 'level', 'joined_at']];
     Object.values(db.users)
       .sort((a, b) => a.joinedAt - b.joinedAt)
       .forEach(u => {
         ensureUserDefaults(u);
-        rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', u.banned ? 'yes' : 'no', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
+        rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', u.banned ? 'yes' : 'no', u.banned ? (u.banReason || '') : '', isNftHolder(u) ? u.nft.number : '', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
       });
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-users.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
@@ -1069,6 +1204,18 @@ async function handleApi(req, res, pathname) {
       rows.push([p.id, p.userId, p.username || '', p.amount, p.fee != null ? p.fee : 0, p.net != null ? p.net : p.amount, p.holdRequired != null ? p.holdRequired : '', p.onchainHold != null ? p.onchainHold : '', p.tonAddress, p.status, new Date(p.createdAt).toISOString(), p.paidAt ? new Date(p.paidAt).toISOString() : '']);
     });
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-payouts.csv"' });
+    return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
+  }
+
+  if (req.method === 'GET' && pathname === '/api/admin/export-nft') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const rows = [['nft_number', 'telegram_id', 'username', 'ton_address', 'minted_at', 'tx']];
+    db.nftMints.slice().sort((a, b) => a.number - b.number).forEach(m => {
+      const hu = db.users[m.userId];
+      rows.push([m.number, m.userId, hu ? hu.username : m.username || '', m.tonAddress || '', new Date(m.mintedAt).toISOString(), m.tx || '']);
+    });
+    res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-nft-holders.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
   }
 
