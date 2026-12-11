@@ -64,11 +64,53 @@ function readStats() {
   }
 }
 
+/* --- Anti-spam grup community: hapus pesan berisi link / kata terlarang
+   dari member biasa (admin & owner bebas). Bot harus jadi admin grup
+   dengan izin hapus pesan. Hanya menghapus pesan, tanpa mute/ban. --- */
+const BANNED_WORDS = ['anjing','bangsat','kontol','memek','ngentot','jancok','bajingan','kafir','pribumi','cokin','cina babi','negro','nigger','faggot','retard'];
+const LINK_RE = /(https?:\/\/|www\.|t\.me\/|telegram\.me\/|bit\.ly|tinyurl|\b[a-z0-9-]+\.(com|net|org|io|xyz|top|site|online|link|click|me|gg|app|fun|live|pro|info|biz|cc|tv|ru|su|vip|bet|casino)\b)/i;
+const adminCache = new Map(); // chatId:userId -> {admin, at}
+async function isGroupAdmin(chatId, userId) {
+  if (String(userId) === String(ADMIN_TG_ID)) return true;
+  const key = chatId + ':' + userId;
+  const hit = adminCache.get(key);
+  if (hit && Date.now() - hit.at < 300000) return hit.admin;
+  let admin = false;
+  try {
+    const m = await tg('getChatMember', { chat_id: chatId, user_id: userId });
+    admin = m.status === 'creator' || m.status === 'administrator';
+  } catch (_) {}
+  adminCache.set(key, { admin, at: Date.now() });
+  return admin;
+}
+async function moderateGroupMessage(msg) {
+  const chat = msg.chat || {};
+  if (chat.type !== 'group' && chat.type !== 'supergroup') return false;
+  const from = msg.from || {};
+  if (!from.id || from.is_bot) return false;
+  const text = (msg.text || msg.caption || '');
+  const entities = [...(msg.entities || []), ...(msg.caption_entities || [])];
+  const hasLink = LINK_RE.test(text) || entities.some(e => e.type === 'url' || e.type === 'text_link');
+  const lower = ' ' + text.toLowerCase() + ' ';
+  const hasBanned = BANNED_WORDS.some(w => lower.includes(w));
+  if (!hasLink && !hasBanned) return false;
+  if (await isGroupAdmin(chat.id, from.id)) return false;
+  try {
+    await tg('deleteMessage', { chat_id: chat.id, message_id: msg.message_id });
+    console.log('🛡️ Anti-spam: hapus pesan', msg.message_id, 'di', chat.title || chat.id, hasLink ? '(link)' : '(kata terlarang)');
+  } catch (e) {
+    console.error('Anti-spam gagal hapus (bot admin?):', e.message);
+  }
+  return true;
+}
+
 async function handleMessage(msg) {
   const chatId = msg.chat && msg.chat.id;
   const from = msg.from || {};
   const text = (msg.text || '').trim();
-  if (!chatId || !text.startsWith('/')) return;
+  if (!chatId) return;
+  if (await moderateGroupMessage(msg)) return;
+  if (!text.startsWith('/')) return;
 
   const [cmd, payload] = text.split(/\s+/, 2);
 
