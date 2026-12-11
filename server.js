@@ -166,6 +166,7 @@ function ensureUserDefaults(u) {
   if (u.streakDay === undefined) u.streakDay = 0;
   if (u.lastStreakDate === undefined) u.lastStreakDate = null;
   if (u.commissionEarnings === undefined) u.commissionEarnings = 0;
+  if (u.banned === undefined) u.banned = false;
   if (!u.tasksClaimed) u.tasksClaimed = {};
   return u;
 }
@@ -260,7 +261,7 @@ function createUser(tgUser, startParam) {
     firstName: tgUser.first_name || tgUser.firstName || '',
     joinedAt: now, lastActiveAt: now,
     balance: 0, totalMined: 0, miningStartedAt: null,
-    referredBy: null, commissionEarnings: 0,
+    referredBy: null, commissionEarnings: 0, banned: false, bannedAt: null,
     tonAddress: '', verified: false, verifyTx: null, verifiedAt: null,
     upgrades: { pickaxe: 0, storage: 0, cart: 0 },
     inventory: {}, onchain: { gomining: 0, gram: null, fetchedAt: 0 },
@@ -558,6 +559,7 @@ function buildState(user) {
       fetchedAt: (user.onchain && user.onchain.fetchedAt) || 0,
     },
     verified: !!user.verified,
+    banned: !!user.banned,
     verifiedAt: user.verifiedAt,
     verifyTx: user.verifyTx,
     verifyWallet: CONFIG.VERIFY_WALLET,
@@ -697,6 +699,9 @@ async function handleApi(req, res, pathname) {
 
   const user = authUser(req);
   if (!user) return sendJson(res, 401, { error: 'Sesi tidak valid. Silakan login ulang.' });
+  if (user.banned) {
+    return sendJson(res, 403, { error: 'Akun kamu diblokir oleh pemilik.', banned: true, state: buildState(user) });
+  }
   user.lastActiveAt = Date.now();
 
   if (req.method === 'GET' && pathname === '/api/state') {
@@ -717,7 +722,16 @@ async function handleApi(req, res, pathname) {
     const body = await readBody(req);
     const addr = (body && typeof body.address === 'string') ? body.address.trim() : '';
     if (addr && !isValidTonAddress(addr)) {
-      return sendJson(res, 400, { error: 'Format alamat TON tidak dikenal. Gunakan alamat EQ…/UQ… (48 karakter) atau format raw 0:…', state: buildState(user) });
+      return sendJson(res, 400, { error: 'Format alamat TON tidak dikenal.', state: buildState(user) });
+    }
+    // Wallet terkunci permanen setelah terverifikasi: alamat terverifikasi
+    // terikat ke akun, percobaan ganti/hapus ditolak server.
+    const boundAddr = user.verifiedAddress || (user.verified ? user.tonAddress : '');
+    if (user.verified && boundAddr) {
+      if (!addr || tonToRaw(addr) !== tonToRaw(boundAddr)) {
+        return sendJson(res, 403, { error: 'Wallet sudah terkunci setelah verifikasi dan tidak bisa diganti.', locked: true, state: buildState(user) });
+      }
+      return sendJson(res, 200, { ok: true, locked: true, tonAddress: user.tonAddress, state: buildState(user) });
     }
     user.tonAddress = addr;
     user.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
@@ -729,12 +743,13 @@ async function handleApi(req, res, pathname) {
   /* ---- Verifikasi ---- */
   if (req.method === 'POST' && pathname === '/api/verify/check') {
     if (user.verified) return sendJson(res, 200, { ok: true, verified: true, state: buildState(user) });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON kamu dulu sebelum cek verifikasi.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum cek verifikasi.', state: buildState(user) });
     if (DEMO_MODE) return sendJson(res, 400, { error: 'Mode demo: gunakan tombol "Simulasi Verifikasi" ya.', state: buildState(user) });
     const r = await checkVerificationOnChain(user);
     if (r.status === 'retry') return sendJson(res, 503, { error: 'Belum bisa memeriksa jaringan TON saat ini. Coba lagi sebentar ya.', retry: true, state: buildState(user) });
     if (r.status === 'found') {
       user.verified = true;
+      user.verifiedAddress = user.tonAddress;
       user.verifyTx = r.tx;
       user.verifiedAt = Date.now();
       saveDb();
@@ -747,13 +762,14 @@ async function handleApi(req, res, pathname) {
       }
       return sendJson(res, 200, { ok: true, verified: true, tx: r.tx, state: buildState(user) });
     }
-    return sendJson(res, 200, { ok: false, verified: false, message: 'Transfer verifikasi belum ditemukan. Pastikan kamu mengirim tepat ' + CONFIG.VERIFY_AMOUNT_LABEL + ' dari wallet yang kamu simpan, dengan komentar ' + verifyCommentFor(user) + ', lalu tunggu ±1 menit dan coba lagi.', state: buildState(user) });
+    return sendJson(res, 200, { ok: false, verified: false, message: 'Transfer verifikasi belum ditemukan. Tunggu ±1 menit lalu coba lagi.', state: buildState(user) });
   }
 
   if (req.method === 'POST' && pathname === '/api/verify/simulate') {
     if (!DEMO_MODE) return sendJson(res, 403, { error: 'Simulasi verifikasi hanya tersedia di mode demo.' });
-    if (!user.tonAddress) return sendJson(res, 400, { error: 'Simpan alamat wallet TON kamu dulu sebelum verifikasi.', state: buildState(user) });
+    if (!user.tonAddress) return sendJson(res, 400, { error: 'Hubungkan wallet TON kamu dulu sebelum verifikasi.', state: buildState(user) });
     user.verified = true;
+    user.verifiedAddress = user.tonAddress;
     user.verifyTx = 'demo-simulasi';
     user.verifiedAt = Date.now();
     saveDb();
@@ -763,7 +779,7 @@ async function handleApi(req, res, pathname) {
   /* ---- Mining (wajib terverifikasi) ---- */
   if (req.method === 'POST' && pathname === '/api/mining/start') {
     if (!user.verified) {
-      return sendJson(res, 403, { error: 'Akun belum terverifikasi. Simpan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', state: buildState(user) });
+      return sendJson(res, 403, { error: 'Akun belum terverifikasi. Hubungkan wallet TON lalu selesaikan verifikasi dulu ya — baru mining bisa dimulai.', state: buildState(user) });
     }
     if (user.miningStartedAt) return sendJson(res, 400, { error: 'Mining sudah berjalan.', state: buildState(user) });
     user.miningStartedAt = Date.now();
@@ -785,7 +801,7 @@ async function handleApi(req, res, pathname) {
     // Komisi 5% untuk pengundang, dari klaim teman yang TERVERIFIKASI.
     if (user.verified && user.referredBy) {
       const inviter = db.users[user.referredBy];
-      if (inviter) {
+      if (inviter && !inviter.banned) {
         ensureUserDefaults(inviter);
         const comm = round4(credited * CONFIG.COMMISSION_RATE);
         if (comm > 0) {
@@ -953,7 +969,7 @@ async function handleApi(req, res, pathname) {
           id: u.id, username: u.username, firstName: u.firstName,
           joinedAt: u.joinedAt, balance: round4(u.balance), totalMined: round4(u.totalMined),
           referrals: referralsOf(u.id).length, commissionEarnings: round4(u.commissionEarnings),
-          tonAddress: u.tonAddress || '', verified: !!u.verified,
+          tonAddress: u.tonAddress || '', verified: !!u.verified, banned: !!u.banned,
           level: lvl.level, league: lvl.league, onchainOrb: lvl.balance,
           upgrades: u.upgrades, equipCount: Object.values(u.inventory).reduce((s, n) => s + n, 0),
           streakDay: u.streakDay, lastActiveAt: u.lastActiveAt,
@@ -994,6 +1010,38 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, payout: payoutPublic(payout) });
   }
 
+  const resetMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/reset-verification$/);
+  if (req.method === 'POST' && resetMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const target = db.users[decodeURIComponent(resetMatch[1])];
+    if (!target) return sendJson(res, 404, { error: 'User tidak ditemukan.' });
+    target.verified = false;
+    target.verifiedAt = null;
+    target.verifyTx = null;
+    target.verifiedAddress = '';
+    target.tonAddress = '';
+    target.onchain = { gomining: 0, gram: null, fetchedAt: 0 };
+    saveDb();
+    return sendJson(res, 200, { ok: true, id: target.id });
+  }
+
+  const banMatch = pathname.match(/^\/api\/admin\/users\/([^/]+)\/ban$/);
+  if (req.method === 'POST' && banMatch) {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const target = db.users[decodeURIComponent(banMatch[1])];
+    if (!target) return sendJson(res, 404, { error: 'User tidak ditemukan.' });
+    if (ADMIN_TG_ID && String(target.id) === String(ADMIN_TG_ID)) {
+      return sendJson(res, 400, { error: 'Akun pemilik tidak bisa diblokir.' });
+    }
+    const body = await readBody(req);
+    target.banned = !!(body && body.banned);
+    target.bannedAt = target.banned ? Date.now() : null;
+    saveDb();
+    return sendJson(res, 200, { ok: true, id: target.id, banned: target.banned });
+  }
+
   const escCsv = v => {
     const s = String(v == null ? '' : v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
@@ -1002,12 +1050,12 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/admin/export') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
-    const rows = [['telegram_id', 'username', 'first_name', 'balance', 'total_mined', 'referrals', 'ton_address', 'verified', 'level', 'joined_at']];
+    const rows = [['telegram_id', 'username', 'first_name', 'balance', 'total_mined', 'referrals', 'ton_address', 'verified', 'banned', 'level', 'joined_at']];
     Object.values(db.users)
       .sort((a, b) => a.joinedAt - b.joinedAt)
       .forEach(u => {
         ensureUserDefaults(u);
-        rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
+        rows.push([u.id, u.username, u.firstName, round4(u.balance), round4(u.totalMined), referralsOf(u.id).length, u.tonAddress || '', u.verified ? 'yes' : 'no', u.banned ? 'yes' : 'no', holdingsLevel(u).level, new Date(u.joinedAt).toISOString()]);
       });
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-users.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');

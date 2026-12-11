@@ -86,8 +86,8 @@ async function handleMessage(msg) {
         `🪐 Hello ${name}, welcome to *ORBIT*!\n\n` +
         `Mine *500 $ORB every day*, build your station, complete missions, ` +
         `invite friends (5% commission), and climb the leagues.\n\n` +
-        `🔐 Before mining, verify your TON wallet once (anti-bot, 0.05 GRAM): ` +
-        `save your wallet address in the app, then follow the verification steps there.\n\n` +
+        `🔐 Before mining, verify your TON wallet once (anti-bot): ` +
+        `connect your wallet in the app and tap "Pay 0.05 GRAM" — your wallet app opens ready to confirm.\n\n` +
         `💸 Withdrawals start at 10,000 $ORB — hold on-chain $ORB equal to 25% of your withdrawal, 5% fee applies.\n\nTap the button below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {
