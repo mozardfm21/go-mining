@@ -95,6 +95,18 @@
   .statChip{flex:1;min-width:70px;background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(203,213,225,.45));border:1px solid var(--card-brd);border-radius:12px;padding:10px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
   .statChip .v{font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
   .statChip .k{font-size:10px;color:var(--hint);text-transform:uppercase;letter-spacing:.07em;margin-top:2px}
+  .nftHero{border-radius:16px;overflow:hidden;border:1px solid rgba(0,87,255,.45);box-shadow:0 12px 32px rgba(0,40,120,.35),0 0 26px rgba(0,87,255,.28);background:#05070a}
+  .nftHero img{display:block;width:100%;height:auto}
+  .nftSupplyRow{display:flex;align-items:baseline;justify-content:space-between;margin:14px 0 6px}
+  .nftSupplyRow .big{font-size:22px;font-weight:800}
+  .nftBar{height:10px;border-radius:999px;background:rgba(100,116,139,.28);overflow:hidden}
+  .nftBar>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#2f7bff,#0057ff);box-shadow:0 0 12px rgba(0,87,255,.7);transition:width .5s ease}
+  .benefitRow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--card-brd)}
+  .benefitRow:last-child{border-bottom:none}
+  .benefitRow .bic{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 28%,#454f5c,#141a23 72%);border:1.5px solid #aeb9c9;box-shadow:inset 0 0 0 1.5px rgba(0,87,255,.75);color:#7db4ff}
+  .benefitRow .bt{font-weight:700;font-size:14px}
+  .ownedBadge{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:14px;font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#2f7bff,#0042c2);box-shadow:0 8px 24px rgba(0,87,255,.45)}
+  html[data-theme="dark"] .nftBar{background:rgba(148,163,184,.22)}
   .bar{height:6px;border-radius:999px;background:rgba(100,116,139,.25);overflow:hidden;position:relative}
   .bar>div{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#0046cc,#2f7bff);box-shadow:0 0 8px rgba(0,87,255,.55);transition:width .6s ease;position:relative;overflow:hidden}
   .bar>div::after{content:'';position:absolute;inset:0;background:none}
@@ -435,6 +447,7 @@
   <div class="banIcon">🚫</div>
   <h2 data-i18n="banned_title">Account Banned</h2>
   <p data-i18n="banned_text">Your account has been banned by the owner and can no longer use ORBIT. If you think this is a mistake, contact the official ORBIT channel.</p>
+  <p id="bannedReason" hidden style="font-weight:700;color:#fff"></p>
 </div>
 <script>
 /* Loading fallback: never block longer than 9s */
@@ -697,6 +710,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
         <input type="number" id="wdInput" placeholder="Amount, e.g. 10000" min="0" step="1" data-i18n-ph="withdraw_placeholder">
         <button class="btn green" id="wdBtn" data-i18n="withdraw_btn">Withdraw</button>
       </div>
+      <div class="note" id="wdHolderNote" hidden style="margin-top:8px;font-weight:700;color:var(--gold2)"></div>
       <div class="wdRules" id="wdRules"></div>
       <div id="payoutList" style="margin-top:6px"></div>
     </div>
@@ -704,6 +718,49 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg><span data-i18n="history_title">History</span></h2>
       <div id="fullHistory"><div class="empty" data-i18n="loading">Loading…</div></div>
+    </div>
+  </section>
+
+  <!-- ============ NFT ORBIT ============ -->
+  <section id="tab-nft" class="page" hidden>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span data-i18n="nft_title">Mint NFT ORBIT</span></h2>
+      <div class="nftHero"><img src="/nft-orbit.jpg" alt="ORBIT NFT"></div>
+      <div class="nftSupplyRow">
+        <div><span class="big" id="nftMintedCount">0</span> <span class="note" id="nftSupplyText">/ 100</span></div>
+        <div class="note" id="nftRemainingText"></div>
+      </div>
+      <div class="nftBar"><div id="nftBarFill" style="width:0%"></div></div>
+      <div class="note" style="margin-top:10px" data-i18n="nft_desc">Only 100 ORBIT NFTs will ever exist in the app. Each one is numbered and bound to your verified wallet account.</div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><span data-i18n="nft_benefits">Holder Benefits</span></h2>
+      <div class="benefitRow">
+        <div class="bic"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></svg></div>
+        <div><div class="bt" data-i18n="nft_benefit_min_t">Withdraw from 5,000 $ORB</div><div class="note" data-i18n="nft_benefit_min_d">Half the regular 10,000 $ORB minimum withdrawal.</div></div>
+      </div>
+      <div class="benefitRow">
+        <div class="bic"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></div>
+        <div><div class="bt" data-i18n="nft_benefit_fee_t">Only 1.5% withdrawal fee</div><div class="note" data-i18n="nft_benefit_fee_d">Instead of the regular 5% fee — you keep 98.5% of every withdrawal.</div></div>
+      </div>
+      <div class="note" style="margin-top:10px" data-i18n="nft_hold_note">The 25% on-chain $ORB hold requirement still applies to every withdrawal.</div>
+      <div class="note" style="margin-top:6px" data-i18n="nft_inapp_note">This is an in-app collectible recorded on your ORBIT account — it is not listed or tradeable on NFT marketplaces.</div>
+    </div>
+    <div class="card" id="nftActionCard">
+      <div id="nftOwnedBox" hidden>
+        <div class="ownedBadge"><span data-i18n="nft_owned">You own ORBIT NFT</span> <span id="nftOwnedNum">#—</span></div>
+        <div class="note" style="margin-top:10px;text-align:center" data-i18n="nft_owned_note">Your holder benefits are active: 5,000 $ORB min withdrawal, 1.5% fee.</div>
+      </div>
+      <div id="nftMintBox">
+        <div style="display:flex;align-items:baseline;justify-content:space-between">
+          <span class="note" data-i18n="nft_price_label">Mint price</span>
+          <b style="font-size:20px">5 GRAM</b>
+        </div>
+        <button class="bigbtn" id="nftMintBtn" style="margin-top:12px" data-i18n="nft_mint_btn">Mint for 5 GRAM</button>
+        <button class="bigbtn" id="nftCheckBtn" style="margin-top:8px" data-i18n="nft_check_btn">Check Mint Payment</button>
+        <button class="bigbtn locked" id="nftSimBtn" style="margin-top:8px" hidden data-i18n="nft_sim_btn">Simulate Mint (Demo only)</button>
+        <div class="note" style="margin-top:10px" id="nftMintNote" data-i18n="nft_mint_note">Tap Mint and confirm the 5 GRAM payment in your wallet app. Your NFT number is assigned automatically once the payment is detected.</div>
+      </div>
     </div>
   </section>
 
@@ -827,6 +884,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
         <button class="btn ghost small" id="exportUsersBtn" data-i18n="export_users_csv">Export Users CSV</button>
         <button class="btn ghost small" id="exportPayoutsBtn" data-i18n="export_payouts_csv">Export Payouts CSV</button>
+        <button class="btn ghost small" id="exportNftBtn" data-i18n="export_nft_csv">Export NFT Holders CSV</button>
       </div>
     </div>
     <div class="card">
@@ -836,6 +894,10 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
     <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5 10 18 19.5 6.5"/></svg><span data-i18n="recent_payouts">Recent Payouts</span></h2>
       <div id="ownerRecent"></div>
+    </div>
+    <div class="card">
+      <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg><span data-i18n="nft_holders">NFT Holders</span> <span id="ownNftCount"></span></h2>
+      <div id="ownerNftHolders"></div>
     </div>
     <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="all_users">All Users</span></h2>
@@ -856,6 +918,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   <button data-tab="mining"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5C6.5 4.6 17.5 4.6 20.5 7.5"/><path d="M3.5 7.5l1.2 3"/><path d="M20.5 7.5l-1.2 3"/><path d="M12 6.2 18.5 20"/></svg></span><span data-i18n="tab_mining">Mining</span></button>
   <button data-tab="tambang"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V12l5 3v-3l5 3V8h3v13"/><path d="M2.5 21h19"/><path d="M6.8 18h.8M10.8 18h.8M14.8 18h.8"/></svg></span><span data-i18n="tab_station">Station</span></button>
   <button data-tab="pasar"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18.5 8.5 12l3.5 3L17.5 8"/><path d="M14 8h3.5v3.5"/></svg></span><span data-i18n="tab_market">Market</span></button>
+  <button data-tab="nft"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg></span><span data-i18n="tab_nft">NFT</span></button>
   <button data-tab="teman"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span data-i18n="tab_friends">Friends</span></button>
   <button data-tab="dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span><span data-i18n="tab_wallet">Wallet</span></button>
 </nav>
@@ -871,6 +934,23 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
   </div>
 </div>
 
+<div class="sheetOverlay" id="banSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetHead">
+      <h3 data-i18n="ban_reason_title">Ban reason</h3>
+      <button class="sheetClose" id="banSheetClose" aria-label="Close">✕</button>
+    </div>
+    <div class="note" id="banSheetUser" style="margin-bottom:10px"></div>
+    <div class="filterRow" id="banPresets">
+      <button class="fchip" data-ban-preset="ban_preset_multi">Multi-account</button>
+      <button class="fchip" data-ban-preset="ban_preset_cheat">Cheating / Bot</button>
+      <button class="fchip" data-ban-preset="ban_preset_abuse">Abuse</button>
+    </div>
+    <input type="text" id="banReasonInput" maxlength="200" data-i18n-ph="ban_reason_ph" placeholder="Reason (shown to the user)" style="width:100%;margin-top:4px">
+    <button class="bigbtn" id="banConfirmBtn" style="margin-top:14px;background:linear-gradient(135deg,#ef4444,#b91c1c)">🚫 <span data-i18n="ban_user">Ban</span></button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -878,6 +958,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
 /* ================= KONFIGURASI (samakan dengan server.js) ================= */
 const CFG = {
   RATE_DAY: 500, MIN_WITHDRAW: 10000, CRATE_COST: 500, COMMISSION: 0.05, WITHDRAW_FEE: 0.05, WITHDRAW_HOLD: 0.25,
+  NFT_SUPPLY: 100, NFT_PRICE_NANO: '5000000000', NFT_MIN_WITHDRAW: 5000, NFT_WITHDRAW_FEE: 0.015,
   LEVEL_MAX: 500, LEVEL_L2_HOLD: 116, LEVEL_HOLD_GROWTH: 1.025, LEVEL_BASE_RATE: 500, LEVEL_RATE_EXP: 0.15,
   REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
   STREAK_REWARDS: [8,12,20,32,48,68,125,80,95,112,132,155,180,300,210,240,275,310,350,400,600,475,525,575,650,725,800,1200,1000,1500],
@@ -1995,6 +2076,30 @@ Object.assign(STRINGS.pt, { mining_levels: 'Níveis de Mineração', your_level:
 Object.assign(STRINGS.es, { mining_levels: 'Niveles de Minería', your_level: 'Tu nivel', wallet_hold: 'Hold de Billetera (ORB)', search_level_ph: 'Buscar nivel 1–500', wd_hold_label: 'Tu hold on-chain', wd_fee_label: 'Comisión (5%)', wd_net_label: 'Recibes', gross_label: 'Bruto', fee_label: 'Comisión', net_label: 'Neto', hold_label: 'Hold', levels_entry_sub: '500 niveles • 5 ligas' });
 Object.assign(STRINGS.de, { mining_levels: 'Mining-Level', your_level: 'Dein Level', wallet_hold: 'Wallet-Hold (ORB)', search_level_ph: 'Level 1–500 suchen', wd_hold_label: 'Dein On-Chain-Hold', wd_fee_label: 'Gebühr (5%)', wd_net_label: 'Du erhältst', gross_label: 'Brutto', fee_label: 'Gebühr', net_label: 'Netto', hold_label: 'Hold', levels_entry_sub: '500 Level • 5 Ligen' });
 Object.assign(STRINGS.fr, { mining_levels: 'Niveaux de Minage', your_level: 'Votre niveau', wallet_hold: 'Hold du Portefeuille (ORB)', search_level_ph: 'Rechercher un niveau 1–500', wd_hold_label: 'Votre hold on-chain', wd_fee_label: 'Frais (5 %)', wd_net_label: 'Vous recevez', gross_label: 'Brut', fee_label: 'Frais', net_label: 'Net', hold_label: 'Hold', levels_entry_sub: '500 niveaux • 5 ligues' });
+
+/* NFT ORBIT (10 bahasa) */
+Object.assign(STRINGS.en, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Only 100 ORBIT NFTs will ever exist in the app. Each one is numbered and bound to your verified wallet account.', nft_minted_label: 'minted', nft_remaining: '{count} slots left', nft_sold_out: 'Sold Out', nft_benefits: 'Holder Benefits', nft_benefit_min_t: 'Withdraw from 5,000 $ORB', nft_benefit_min_d: 'Half the regular 10,000 $ORB minimum withdrawal.', nft_benefit_fee_t: 'Only 1.5% withdrawal fee', nft_benefit_fee_d: 'Instead of the regular 5% fee — you keep 98.5% of every withdrawal.', nft_hold_note: 'The 25% on-chain $ORB hold requirement still applies to every withdrawal.', nft_inapp_note: 'This is an in-app collectible recorded on your ORBIT account — it is not listed or tradeable on NFT marketplaces.', nft_owned: 'You own ORBIT NFT', nft_owned_note: 'Your holder benefits are active: 5,000 $ORB min withdrawal, 1.5% fee.', nft_price_label: 'Mint price', nft_mint_btn: 'Mint for 5 GRAM', nft_check_btn: 'Check Mint Payment', nft_sim_btn: 'Simulate Mint (Demo only)', nft_mint_note: 'Tap Mint and confirm the 5 GRAM payment in your wallet app. Your NFT number is assigned automatically once the payment is detected.', nft_verify_first: 'Verify your wallet first (Wallet tab), then come back to mint.', nft_checking: 'Checking payment…', nft_sent: 'Payment sent! Checking your mint…', nft_failed: 'Payment cancelled. Tap Mint to try again.', nft_notfound: 'Mint payment not found yet. Wait about a minute and check again.', nft_minted_toast: '🖼️ ORBIT NFT #{num} is yours!', nft_holder_terms: 'NFT #{num} holder terms active: min withdrawal 5,000 $ORB, fee 1.5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'NFT Holders', nft_no_holders: 'No NFT minted yet.', export_nft_csv: 'Export NFT Holders CSV', nft_review_note: 'paid mint(s) need review (sold out).', ledger_nft: 'ORBIT NFT mint' });
+Object.assign(STRINGS.id, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Hanya 100 NFT ORBIT yang akan ada di aplikasi ini. Masing-masing bernomor dan terikat ke akun wallet terverifikasimu.', nft_minted_label: 'terjual', nft_remaining: 'Sisa {count} slot', nft_sold_out: 'Habis', nft_benefits: 'Keuntungan Holder', nft_benefit_min_t: 'Withdraw mulai 5.000 $ORB', nft_benefit_min_d: 'Setengah dari minimal penarikan reguler 10.000 $ORB.', nft_benefit_fee_t: 'Fee withdraw cuma 1,5%', nft_benefit_fee_d: 'Bukan fee reguler 5% — kamu menerima 98,5% dari setiap penarikan.', nft_hold_note: 'Syarat hold $ORB on-chain 25% tetap berlaku untuk setiap penarikan.', nft_inapp_note: 'Ini koleksi in-app yang tercatat di akun ORBIT kamu — tidak terdaftar dan tidak bisa diperjualbelikan di marketplace NFT.', nft_owned: 'Kamu punya NFT ORBIT', nft_owned_note: 'Keuntungan holder kamu aktif: min withdraw 5.000 $ORB, fee 1,5%.', nft_price_label: 'Harga mint', nft_mint_btn: 'Mint seharga 5 GRAM', nft_check_btn: 'Cek Pembayaran Mint', nft_sim_btn: 'Simulasi Mint (Demo saja)', nft_mint_note: 'Tekan Mint lalu konfirmasi pembayaran 5 GRAM di aplikasi wallet kamu. Nomor NFT diberikan otomatis setelah pembayaran terdeteksi.', nft_verify_first: 'Verifikasi wallet dulu (tab Dompet), lalu balik lagi untuk mint.', nft_checking: 'Memeriksa pembayaran…', nft_sent: 'Pembayaran terkirim! Memeriksa mint kamu…', nft_failed: 'Pembayaran dibatalkan. Tekan Mint untuk coba lagi.', nft_notfound: 'Pembayaran mint belum ditemukan. Tunggu sekitar semenit lalu cek lagi.', nft_minted_toast: '🖼️ NFT ORBIT #{num} jadi milikmu!', nft_holder_terms: 'Syarat holder NFT #{num} aktif: min withdraw 5.000 $ORB, fee 1,5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'Holder NFT', nft_no_holders: 'Belum ada NFT yang di-mint.', export_nft_csv: 'Ekspor CSV Holder NFT', nft_review_note: 'pembayaran mint perlu ditinjau (slot habis).', ledger_nft: 'Mint NFT ORBIT' });
+Object.assign(STRINGS.ru, { tab_nft: 'NFT', nft_title: 'Минт NFT ORBIT', nft_desc: 'В приложении будет всего 100 NFT ORBIT. Каждый пронумерован и привязан к вашему подтверждённому кошельку.', nft_minted_label: 'продано', nft_remaining: 'Осталось мест: {count}', nft_sold_out: 'Распродано', nft_benefits: 'Преимущества холдера', nft_benefit_min_t: 'Вывод от 5 000 $ORB', nft_benefit_min_d: 'Вдвое меньше обычного минимума вывода 10 000 $ORB.', nft_benefit_fee_t: 'Комиссия вывода всего 1,5%', nft_benefit_fee_d: 'Вместо обычной комиссии 5% — вы сохраняете 98,5% каждого вывода.', nft_hold_note: 'Требование держать 25% ончейн $ORB по-прежнему действует для каждого вывода.', nft_inapp_note: 'Это внутриигровой коллекционный предмет на вашем аккаунте ORBIT — он не торгуется на NFT-маркетплейсах.', nft_owned: 'У вас есть NFT ORBIT', nft_owned_note: 'Ваши преимущества холдера активны: мин. вывод 5 000 $ORB, комиссия 1,5%.', nft_price_label: 'Цена минта', nft_mint_btn: 'Минт за 5 GRAM', nft_check_btn: 'Проверить платёж минта', nft_sim_btn: 'Симуляция минта (только демо)', nft_mint_note: 'Нажмите «Минт» и подтвердите платёж 5 GRAM в кошельке. Номер NFT присвоится автоматически после обнаружения платежа.', nft_verify_first: 'Сначала подтвердите кошелёк (вкладка «Кошелёк»), затем возвращайтесь за минтом.', nft_checking: 'Проверяем платёж…', nft_sent: 'Платёж отправлен! Проверяем минт…', nft_failed: 'Платёж отменён. Нажмите «Минт», чтобы попробовать снова.', nft_notfound: 'Платёж минта пока не найден. Подождите около минуты и проверьте снова.', nft_minted_toast: '🖼️ NFT ORBIT #{num} — ваш!', nft_holder_terms: 'Условия холдера NFT #{num} активны: мин. вывод 5 000 $ORB, комиссия 1,5%.', wd_fee_label_pct: 'Комиссия ({pct}%)', nft_holders: 'Холдеры NFT', nft_no_holders: 'NFT ещё не минтились.', export_nft_csv: 'Экспорт CSV холдеров NFT', nft_review_note: 'оплаченных минтов требуют проверки (распродано).', ledger_nft: 'Минт NFT ORBIT' });
+Object.assign(STRINGS.hi, { tab_nft: 'NFT', nft_title: 'ORBIT NFT मिंट करें', nft_desc: 'ऐप में कुल सिर्फ़ 100 ORBIT NFT होंगे। हर एक नंबर वाला है और आपके सत्यापित वॉलेट खाते से जुड़ा है।', nft_minted_label: 'बिक गए', nft_remaining: '{count} स्लॉट बचे हैं', nft_sold_out: 'बिक गया', nft_benefits: 'होल्डर लाभ', nft_benefit_min_t: '5,000 $ORB से विथड्रॉअल', nft_benefit_min_d: 'नियमित 10,000 $ORB न्यूनतम विथड्रॉअल का आधा।', nft_benefit_fee_t: 'सिर्फ़ 1.5% विथड्रॉअल फीस', nft_benefit_fee_d: 'नियमित 5% फीस के बजाय — हर विथड्रॉअल का 98.5% आपको मिलता है।', nft_hold_note: 'हर विथड्रॉअल पर 25% ऑन-चेन $ORB होल्ड की शर्त फिर भी लागू रहेगी।', nft_inapp_note: 'यह आपके ORBIT खाते पर दर्ज इन-ऐप कलेक्टिबल है — यह NFT मार्केटप्लेस पर सूचीबद्ध या ट्रेडेबल नहीं है।', nft_owned: 'आपके पास ORBIT NFT है', nft_owned_note: 'आपके होल्डर लाभ सक्रिय हैं: न्यूनतम विथड्रॉअल 5,000 $ORB, फीस 1.5%।', nft_price_label: 'मिंट कीमत', nft_mint_btn: '5 GRAM में मिंट करें', nft_check_btn: 'मिंट भुगतान जाँचें', nft_sim_btn: 'मिंट सिमुलेट करें (सिर्फ़ डेमो)', nft_mint_note: 'मिंट दबाएँ और अपने वॉलेट ऐप में 5 GRAM भुगतान की पुष्टि करें। भुगतान मिलते ही आपका NFT नंबर अपने आप मिल जाएगा।', nft_verify_first: 'पहले अपना वॉलेट सत्यापित करें (वॉलेट टैब), फिर मिंट के लिए वापस आएँ।', nft_checking: 'भुगतान जाँचा जा रहा है…', nft_sent: 'भुगतान भेजा गया! आपका मिंट जाँचा जा रहा है…', nft_failed: 'भुगतान रद्द हुआ। फिर कोशिश के लिए मिंट दबाएँ।', nft_notfound: 'मिंट भुगतान अभी नहीं मिला। करीब एक मिनट रुककर फिर जाँचें।', nft_minted_toast: '🖼️ ORBIT NFT #{num} आपका है!', nft_holder_terms: 'NFT #{num} होल्डर शर्तें सक्रिय: न्यूनतम विथड्रॉअल 5,000 $ORB, फीस 1.5%।', wd_fee_label_pct: 'फीस ({pct}%)', nft_holders: 'NFT होल्डर्स', nft_no_holders: 'अभी कोई NFT मिंट नहीं हुआ।', export_nft_csv: 'NFT होल्डर्स CSV निर्यात करें', nft_review_note: 'भुगतान किए गए मिंट की समीक्षा चाहिए (बिक गया)।', ledger_nft: 'ORBIT NFT मिंट' });
+Object.assign(STRINGS.bn, { tab_nft: 'NFT', nft_title: 'ORBIT NFT মিন্ট করুন', nft_desc: 'অ্যাপে মোট মাত্র 100টি ORBIT NFT থাকবে। প্রতিটির নম্বর আছে এবং আপনার যাচাই করা ওয়ালেট অ্যাকাউন্টের সাথে বাঁধা।', nft_minted_label: 'বিক্রি হয়েছে', nft_remaining: '{count}টি স্লট বাকি', nft_sold_out: 'শেষ', nft_benefits: 'হোল্ডার সুবিধা', nft_benefit_min_t: '5,000 $ORB থেকে উত্তোলন', nft_benefit_min_d: 'নিয়মিত 10,000 $ORB সর্বনিম্ন উত্তোলনের অর্ধেক।', nft_benefit_fee_t: 'মাত্র 1.5% উত্তোলন ফি', nft_benefit_fee_d: 'নিয়মিত 5% ফির বদলে — প্রতিটি উত্তোলনের 98.5% আপনি পাবেন।', nft_hold_note: 'প্রতিটি উত্তোলনে 25% অন-চেইন $ORB হোল্ডের শর্ত তবুও প্রযোজ্য।', nft_inapp_note: 'এটি আপনার ORBIT অ্যাকাউন্টে নথিভুক্ত ইন-অ্যাপ সংগ্রহযোগ্য — এটি NFT মার্কেটপ্লেসে তালিকাভুক্ত বা ট্রেডযোগ্য নয়।', nft_owned: 'আপনার ORBIT NFT আছে', nft_owned_note: 'আপনার হোল্ডার সুবিধা সক্রিয়: সর্বনিম্ন উত্তোলন 5,000 $ORB, ফি 1.5%।', nft_price_label: 'মিন্টের দাম', nft_mint_btn: '5 GRAM-এ মিন্ট করুন', nft_check_btn: 'মিন্ট পেমেন্ট যাচাই করুন', nft_sim_btn: 'মিন্ট সিমুলেট করুন (শুধু ডেমো)', nft_mint_note: 'মিন্ট চাপুন এবং ওয়ালেট অ্যাপে 5 GRAM পেমেন্ট নিশ্চিত করুন। পেমেন্ট ধরা পড়লেই আপনার NFT নম্বর স্বয়ংক্রিয়ভাবে দেওয়া হবে।', nft_verify_first: 'আগে ওয়ালেট যাচাই করুন (ওয়ালেট ট্যাব), তারপর মিন্ট করতে ফিরে আসুন।', nft_checking: 'পেমেন্ট যাচাই হচ্ছে…', nft_sent: 'পেমেন্ট পাঠানো হয়েছে! আপনার মিন্ট যাচাই হচ্ছে…', nft_failed: 'পেমেন্ট বাতিল হয়েছে। আবার চেষ্টা করতে মিন্ট চাপুন।', nft_notfound: 'মিন্ট পেমেন্ট এখনো পাওয়া যায়নি। প্রায় এক মিনিট অপেক্ষা করে আবার যাচাই করুন।', nft_minted_toast: '🖼️ ORBIT NFT #{num} আপনার!', nft_holder_terms: 'NFT #{num} হোল্ডার শর্ত সক্রিয়: সর্বনিম্ন উত্তোলন 5,000 $ORB, ফি 1.5%।', wd_fee_label_pct: 'ফি ({pct}%)', nft_holders: 'NFT হোল্ডার', nft_no_holders: 'এখনো কোনো NFT মিন্ট হয়নি।', export_nft_csv: 'NFT হোল্ডার CSV রপ্তানি করুন', nft_review_note: 'পরিশোধিত মিন্ট পর্যালোচনা দরকার (শেষ)।', ledger_nft: 'ORBIT NFT মিন্ট' });
+Object.assign(STRINGS.pl, { tab_nft: 'NFT', nft_title: 'Mintuj NFT ORBIT', nft_desc: 'W aplikacji będzie tylko 100 NFT ORBIT. Każdy jest numerowany i powiązany z twoim zweryfikowanym portfelem.', nft_minted_label: 'sprzedano', nft_remaining: 'Zostało miejsc: {count}', nft_sold_out: 'Wyprzedane', nft_benefits: 'Korzyści holdera', nft_benefit_min_t: 'Wypłata od 5 000 $ORB', nft_benefit_min_d: 'Połowa regularnej minimalnej wypłaty 10 000 $ORB.', nft_benefit_fee_t: 'Tylko 1,5% opłaty za wypłatę', nft_benefit_fee_d: 'Zamiast regularnej opłaty 5% — zachowujesz 98,5% każdej wypłaty.', nft_hold_note: 'Wymóg trzymania 25% on-chain $ORB nadal obowiązuje przy każdej wypłacie.', nft_inapp_note: 'To kolekcjonerski przedmiot w aplikacji zapisany na twoim koncie ORBIT — nie jest notowany ani handlowalny na marketplace NFT.', nft_owned: 'Masz NFT ORBIT', nft_owned_note: 'Twoje korzyści holdera są aktywne: min. wypłata 5 000 $ORB, opłata 1,5%.', nft_price_label: 'Cena mintu', nft_mint_btn: 'Mintuj za 5 GRAM', nft_check_btn: 'Sprawdź płatność mintu', nft_sim_btn: 'Symuluj mint (tylko demo)', nft_mint_note: 'Naciśnij Mintuj i potwierdź płatność 5 GRAM w aplikacji portfela. Numer NFT zostanie przypisany automatycznie po wykryciu płatności.', nft_verify_first: 'Najpierw zweryfikuj portfel (zakładka Portfel), potem wróć po mint.', nft_checking: 'Sprawdzam płatność…', nft_sent: 'Płatność wysłana! Sprawdzam twój mint…', nft_failed: 'Płatność anulowana. Naciśnij Mintuj, aby spróbować ponownie.', nft_notfound: 'Nie znaleziono jeszcze płatności mintu. Poczekaj około minuty i sprawdź ponownie.', nft_minted_toast: '🖼️ NFT ORBIT #{num} jest twój!', nft_holder_terms: 'Warunki holdera NFT #{num} aktywne: min. wypłata 5 000 $ORB, opłata 1,5%.', wd_fee_label_pct: 'Opłata ({pct}%)', nft_holders: 'Holderzy NFT', nft_no_holders: 'Żadne NFT nie zostało jeszcze wymintowane.', export_nft_csv: 'Eksportuj CSV holderów NFT', nft_review_note: 'opłaconych mintów wymaga przeglądu (wyprzedane).', ledger_nft: 'Mint NFT ORBIT' });
+Object.assign(STRINGS.pt, { tab_nft: 'NFT', nft_title: 'Mintar NFT ORBIT', nft_desc: 'Só existirão 100 NFTs ORBIT no app. Cada um é numerado e vinculado à sua conta de carteira verificada.', nft_minted_label: 'vendidos', nft_remaining: '{count} vagas restantes', nft_sold_out: 'Esgotado', nft_benefits: 'Benefícios do Holder', nft_benefit_min_t: 'Saque a partir de 5.000 $ORB', nft_benefit_min_d: 'Metade do saque mínimo regular de 10.000 $ORB.', nft_benefit_fee_t: 'Taxa de saque de apenas 1,5%', nft_benefit_fee_d: 'Em vez da taxa regular de 5% — você fica com 98,5% de cada saque.', nft_hold_note: 'A exigência de manter 25% de $ORB on-chain continua valendo para todo saque.', nft_inapp_note: 'Este é um colecionável dentro do app registrado na sua conta ORBIT — não é listado nem negociável em marketplaces de NFT.', nft_owned: 'Você tem o NFT ORBIT', nft_owned_note: 'Seus benefícios de holder estão ativos: saque mínimo de 5.000 $ORB, taxa de 1,5%.', nft_price_label: 'Preço do mint', nft_mint_btn: 'Mintar por 5 GRAM', nft_check_btn: 'Verificar Pagamento do Mint', nft_sim_btn: 'Simular Mint (só demo)', nft_mint_note: 'Toque em Mintar e confirme o pagamento de 5 GRAM no app da carteira. Seu número de NFT é atribuído automaticamente quando o pagamento é detectado.', nft_verify_first: 'Verifique sua carteira primeiro (aba Carteira) e volte para mintar.', nft_checking: 'Verificando pagamento…', nft_sent: 'Pagamento enviado! Verificando seu mint…', nft_failed: 'Pagamento cancelado. Toque em Mintar para tentar de novo.', nft_notfound: 'Pagamento do mint ainda não encontrado. Espere cerca de um minuto e verifique de novo.', nft_minted_toast: '🖼️ O NFT ORBIT #{num} é seu!', nft_holder_terms: 'Condições de holder do NFT #{num} ativas: saque mínimo de 5.000 $ORB, taxa de 1,5%.', wd_fee_label_pct: 'Taxa ({pct}%)', nft_holders: 'Holders de NFT', nft_no_holders: 'Nenhum NFT mintado ainda.', export_nft_csv: 'Exportar CSV de Holders de NFT', nft_review_note: 'mint(s) pago(s) precisam de revisão (esgotado).', ledger_nft: 'Mint de NFT ORBIT' });
+Object.assign(STRINGS.es, { tab_nft: 'NFT', nft_title: 'Mintear NFT ORBIT', nft_desc: 'Solo existirán 100 NFT ORBIT en la app. Cada uno está numerado y vinculado a tu cuenta de billetera verificada.', nft_minted_label: 'vendidos', nft_remaining: 'Quedan {count} lugares', nft_sold_out: 'Agotado', nft_benefits: 'Beneficios del Holder', nft_benefit_min_t: 'Retira desde 5.000 $ORB', nft_benefit_min_d: 'La mitad del retiro mínimo regular de 10.000 $ORB.', nft_benefit_fee_t: 'Comisión de retiro de solo 1,5%', nft_benefit_fee_d: 'En lugar de la comisión regular del 5%: conservas el 98,5% de cada retiro.', nft_hold_note: 'El requisito de mantener 25% de $ORB on-chain sigue aplicando a cada retiro.', nft_inapp_note: 'Es un coleccionable dentro de la app registrado en tu cuenta ORBIT: no está listado ni se puede comerciar en marketplaces de NFT.', nft_owned: 'Tienes el NFT ORBIT', nft_owned_note: 'Tus beneficios de holder están activos: retiro mínimo de 5.000 $ORB, comisión 1,5%.', nft_price_label: 'Precio del mint', nft_mint_btn: 'Mintear por 5 GRAM', nft_check_btn: 'Comprobar Pago del Mint', nft_sim_btn: 'Simular Mint (solo demo)', nft_mint_note: 'Toca Mintear y confirma el pago de 5 GRAM en tu billetera. Tu número de NFT se asigna automáticamente al detectarse el pago.', nft_verify_first: 'Verifica primero tu billetera (pestaña Billetera) y vuelve para mintear.', nft_checking: 'Comprobando pago…', nft_sent: '¡Pago enviado! Comprobando tu mint…', nft_failed: 'Pago cancelado. Toca Mintear para intentarlo de nuevo.', nft_notfound: 'Aún no se encontró el pago del mint. Espera un minuto y comprueba de nuevo.', nft_minted_toast: '🖼️ ¡El NFT ORBIT #{num} es tuyo!', nft_holder_terms: 'Condiciones de holder del NFT #{num} activas: retiro mínimo 5.000 $ORB, comisión 1,5%.', wd_fee_label_pct: 'Comisión ({pct}%)', nft_holders: 'Holders de NFT', nft_no_holders: 'Aún no se minteó ningún NFT.', export_nft_csv: 'Exportar CSV de Holders de NFT', nft_review_note: 'mint(s) pagado(s) necesitan revisión (agotado).', ledger_nft: 'Mint de NFT ORBIT' });
+Object.assign(STRINGS.de, { tab_nft: 'NFT', nft_title: 'ORBIT NFT minten', nft_desc: 'Es wird nur 100 ORBIT NFTs in der App geben. Jedes ist nummeriert und an dein verifiziertes Wallet-Konto gebunden.', nft_minted_label: 'verkauft', nft_remaining: '{count} Plätze übrig', nft_sold_out: 'Ausverkauft', nft_benefits: 'Holder-Vorteile', nft_benefit_min_t: 'Auszahlung ab 5.000 $ORB', nft_benefit_min_d: 'Die Hälfte der regulären Mindestauszahlung von 10.000 $ORB.', nft_benefit_fee_t: 'Nur 1,5% Auszahlungsgebühr', nft_benefit_fee_d: 'Statt der regulären 5% Gebühr — du behältst 98,5% jeder Auszahlung.', nft_hold_note: 'Die Anforderung, 25% On-Chain-$ORB zu halten, gilt weiterhin für jede Auszahlung.', nft_inapp_note: 'Dies ist ein In-App-Sammlerstück auf deinem ORBIT-Konto — es ist nicht auf NFT-Marktplätzen gelistet oder handelbar.', nft_owned: 'Du besitzt das ORBIT NFT', nft_owned_note: 'Deine Holder-Vorteile sind aktiv: Mindestauszahlung 5.000 $ORB, Gebühr 1,5%.', nft_price_label: 'Mint-Preis', nft_mint_btn: 'Für 5 GRAM minten', nft_check_btn: 'Mint-Zahlung prüfen', nft_sim_btn: 'Mint simulieren (nur Demo)', nft_mint_note: 'Tippe auf Minten und bestätige die 5-GRAM-Zahlung in deiner Wallet-App. Deine NFT-Nummer wird automatisch vergeben, sobald die Zahlung erkannt wird.', nft_verify_first: 'Verifiziere zuerst deine Wallet (Tab Wallet) und komm dann zum Minten zurück.', nft_checking: 'Zahlung wird geprüft…', nft_sent: 'Zahlung gesendet! Dein Mint wird geprüft…', nft_failed: 'Zahlung abgebrochen. Tippe auf Minten, um es erneut zu versuchen.', nft_notfound: 'Mint-Zahlung noch nicht gefunden. Warte etwa eine Minute und prüfe erneut.', nft_minted_toast: '🖼️ ORBIT NFT #{num} gehört dir!', nft_holder_terms: 'Holder-Konditionen für NFT #{num} aktiv: Mindestauszahlung 5.000 $ORB, Gebühr 1,5%.', wd_fee_label_pct: 'Gebühr ({pct}%)', nft_holders: 'NFT-Holder', nft_no_holders: 'Noch kein NFT gemintet.', export_nft_csv: 'NFT-Holder-CSV exportieren', nft_review_note: 'bezahlte Mint(s) brauchen Prüfung (ausverkauft).', ledger_nft: 'ORBIT NFT Mint' });
+Object.assign(STRINGS.fr, { tab_nft: 'NFT', nft_title: 'Minter le NFT ORBIT', nft_desc: 'Il n’existera que 100 NFT ORBIT dans l’app. Chacun est numéroté et lié à votre compte de portefeuille vérifié.', nft_minted_label: 'vendus', nft_remaining: '{count} places restantes', nft_sold_out: 'Épuisé', nft_benefits: 'Avantages du Holder', nft_benefit_min_t: 'Retrait dès 5 000 $ORB', nft_benefit_min_d: 'La moitié du retrait minimum habituel de 10 000 $ORB.', nft_benefit_fee_t: 'Frais de retrait de 1,5 % seulement', nft_benefit_fee_d: 'Au lieu des frais habituels de 5 % — vous gardez 98,5 % de chaque retrait.', nft_hold_note: 'L’exigence de détenir 25 % de $ORB on-chain s’applique toujours à chaque retrait.', nft_inapp_note: 'C’est un objet de collection dans l’app, enregistré sur votre compte ORBIT — il n’est ni listé ni échangeable sur les marketplaces NFT.', nft_owned: 'Vous possédez le NFT ORBIT', nft_owned_note: 'Vos avantages de holder sont actifs : retrait minimum 5 000 $ORB, frais 1,5 %.', nft_price_label: 'Prix du mint', nft_mint_btn: 'Minter pour 5 GRAM', nft_check_btn: 'Vérifier le Paiement du Mint', nft_sim_btn: 'Simuler le Mint (démo uniquement)', nft_mint_note: 'Appuyez sur Minter et confirmez le paiement de 5 GRAM dans votre portefeuille. Votre numéro de NFT est attribué automatiquement dès que le paiement est détecté.', nft_verify_first: 'Vérifiez d’abord votre portefeuille (onglet Portefeuille), puis revenez minter.', nft_checking: 'Vérification du paiement…', nft_sent: 'Paiement envoyé ! Vérification de votre mint…', nft_failed: 'Paiement annulé. Appuyez sur Minter pour réessayer.', nft_notfound: 'Paiement du mint introuvable pour le moment. Attendez environ une minute et réessayez.', nft_minted_toast: '🖼️ Le NFT ORBIT #{num} est à vous !', nft_holder_terms: 'Conditions holder du NFT #{num} actives : retrait minimum 5 000 $ORB, frais 1,5 %.', wd_fee_label_pct: 'Frais ({pct} %)', nft_holders: 'Holders NFT', nft_no_holders: 'Aucun NFT minté pour le moment.', export_nft_csv: 'Exporter le CSV des Holders NFT', nft_review_note: 'mint(s) payé(s) à examiner (épuisé).', ledger_nft: 'Mint NFT ORBIT' });
+/* Alasan ban (10 bahasa) */
+Object.assign(STRINGS.en, { ban_reason_title: 'Ban reason', ban_reason_ph: 'Reason (shown to the user)', ban_preset_multi: 'Multi-account', ban_preset_cheat: 'Cheating / Bot', ban_preset_abuse: 'Abuse', ban_reason_label: 'Reason:' });
+Object.assign(STRINGS.id, { ban_reason_title: 'Alasan ban', ban_reason_ph: 'Alasan (ditampilkan ke user)', ban_preset_multi: 'Multi-akun', ban_preset_cheat: 'Curang / Bot', ban_preset_abuse: 'Penyalahgunaan', ban_reason_label: 'Alasan:' });
+Object.assign(STRINGS.ru, { ban_reason_title: 'Причина бана', ban_reason_ph: 'Причина (показывается пользователю)', ban_preset_multi: 'Мультиаккаунт', ban_preset_cheat: 'Читы / Бот', ban_preset_abuse: 'Злоупотребление', ban_reason_label: 'Причина:' });
+Object.assign(STRINGS.hi, { ban_reason_title: 'बैन का कारण', ban_reason_ph: 'कारण (उपयोगकर्ता को दिखाया जाएगा)', ban_preset_multi: 'मल्टी-अकाउंट', ban_preset_cheat: 'चीटिंग / बॉट', ban_preset_abuse: 'दुरुपयोग', ban_reason_label: 'कारण:' });
+Object.assign(STRINGS.bn, { ban_reason_title: 'ব্যানের কারণ', ban_reason_ph: 'কারণ (ব্যবহারকারীকে দেখানো হবে)', ban_preset_multi: 'মাল্টি-অ্যাকাউন্ট', ban_preset_cheat: 'প্রতারণা / বট', ban_preset_abuse: 'অপব্যবহার', ban_reason_label: 'কারণ:' });
+Object.assign(STRINGS.pl, { ban_reason_title: 'Powód bana', ban_reason_ph: 'Powód (widoczny dla użytkownika)', ban_preset_multi: 'Wiele kont', ban_preset_cheat: 'Oszukiwanie / Bot', ban_preset_abuse: 'Nadużycia', ban_reason_label: 'Powód:' });
+Object.assign(STRINGS.pt, { ban_reason_title: 'Motivo do banimento', ban_reason_ph: 'Motivo (mostrado ao usuário)', ban_preset_multi: 'Múltiplas contas', ban_preset_cheat: 'Trapaça / Bot', ban_preset_abuse: 'Abuso', ban_reason_label: 'Motivo:' });
+Object.assign(STRINGS.es, { ban_reason_title: 'Motivo del baneo', ban_reason_ph: 'Motivo (visible para el usuario)', ban_preset_multi: 'Cuentas múltiples', ban_preset_cheat: 'Trampas / Bot', ban_preset_abuse: 'Abuso', ban_reason_label: 'Motivo:' });
+Object.assign(STRINGS.de, { ban_reason_title: 'Ban-Grund', ban_reason_ph: 'Grund (wird dem Nutzer angezeigt)', ban_preset_multi: 'Multi-Account', ban_preset_cheat: 'Cheating / Bot', ban_preset_abuse: 'Missbrauch', ban_reason_label: 'Grund:' });
+Object.assign(STRINGS.fr, { ban_reason_title: 'Motif du bannissement', ban_reason_ph: 'Motif (affiché à l’utilisateur)', ban_preset_multi: 'Comptes multiples', ban_preset_cheat: 'Triche / Bot', ban_preset_abuse: 'Abus', ban_reason_label: 'Motif :' });
+
 const tr = t;
 
 
@@ -2058,6 +2163,12 @@ function coinBurst() {
 /* ------------------------------- API server ------------------------------- */
 function showBanned() {
   const b = $('bannedScreen'); if (b) b.hidden = false;
+  const r = $('bannedReason');
+  if (r) {
+    const reason = STATE && STATE.banReason ? String(STATE.banReason).trim() : '';
+    r.hidden = !reason;
+    r.textContent = reason ? (t('ban_reason_label') + ' ' + reason) : '';
+  }
   const l = $('loading'); if (l) { l.dataset.done = '1'; l.hidden = true; }
 }
 async function api(path, opts) {
@@ -2086,7 +2197,7 @@ const Local = {
           upgrades: { pickaxe: 0, storage: 0, cart: 0 },
           inventory: { beliung_besi: 0, lampu_tambang: 0, kipas_lorong: 0, gerobak: 0 },
           onchain: { gomining: 0, gram: null, fetchedAt: 0 },
-          streakDay: 0, lastStreakDate: null, tasksClaimed: {},
+          streakDay: 0, lastStreakDate: null, tasksClaimed: {}, nft: null,
         },
         payouts: [], ledger: [],
       };
@@ -2163,7 +2274,16 @@ const Local = {
       crateCost: CFG.CRATE_COST,
       referralsCount: 0, activeFriends: 0, commissionEarnings: 0, commissionRate: CFG.COMMISSION,
       inviteLink: 'https://t.me/orbitmining_bot?start=ref_' + u.id,
-      minWithdraw: CFG.MIN_WITHDRAW, withdrawFeeRate: CFG.WITHDRAW_FEE, withdrawHoldRate: CFG.WITHDRAW_HOLD,
+      minWithdraw: u.nft ? CFG.NFT_MIN_WITHDRAW : CFG.MIN_WITHDRAW,
+      withdrawFeeRate: u.nft ? CFG.NFT_WITHDRAW_FEE : CFG.WITHDRAW_FEE,
+      withdrawHoldRate: CFG.WITHDRAW_HOLD,
+      nftHolder: !!u.nft,
+      nft: {
+        supply: CFG.NFT_SUPPLY, minted: u.nft ? 1 : 0, remaining: CFG.NFT_SUPPLY - (u.nft ? 1 : 0),
+        priceLabel: '5 GRAM', priceNano: 5000000000, comment: null,
+        owned: u.nft ? { number: u.nft.number, mintedAt: u.nft.mintedAt } : null,
+        holderMinWithdraw: CFG.NFT_MIN_WITHDRAW, holderFeeRate: CFG.NFT_WITHDRAW_FEE,
+      },
       payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
       notices, totalUsers: 1,
     };
@@ -2210,17 +2330,27 @@ const Local = {
       if (!(u.onchain.gomining > 0)) u.onchain.gomining = 2500; // demo saja: contoh hold on-chain
     } else if (action === 'verifyCheck') {
       throw new Error('Mode demo lokal: gunakan tombol "Simulasi Verifikasi".');
+    } else if (action === 'nftSimulate') {
+      if (u.nft) { this.save(); return { ok: true, owned: true, number: u.nft.number, state: this.state() }; }
+      if (!u.verified) throw new Error('Selesaikan verifikasi wallet dulu sebelum mint NFT.');
+      u.nft = { number: 1, mintedAt: now, tx: 'demo-simulasi' };
+      this.ledger('nft', 0, 'Mint NFT ORBIT #1 (5 GRAM)');
+      this.save(); return { ok: true, minted: true, simulated: true, number: 1, state: this.state() };
+    } else if (action === 'nftCheck') {
+      throw new Error('Mode demo lokal: gunakan tombol simulasi mint.');
     } else if (action === 'withdraw') {
       const amount = r4(Number(payload && payload.amount));
+      const minWd = u.nft ? CFG.NFT_MIN_WITHDRAW : CFG.MIN_WITHDRAW;
+      const feeRate = u.nft ? CFG.NFT_WITHDRAW_FEE : CFG.WITHDRAW_FEE;
       if (!u.verified) throw new Error('Akun belum terverifikasi.');
       if (!u.tonAddress) throw new Error('Hubungkan wallet TON dulu.');
       if (!isFinite(amount) || amount <= 0) throw new Error('Jumlah penarikan tidak valid.');
-      if (amount < CFG.MIN_WITHDRAW) throw new Error('Minimal penarikan ' + CFG.MIN_WITHDRAW + ' $ORB.');
+      if (amount < minWd) throw new Error('Minimal penarikan ' + minWd + ' $ORB.');
       if (amount > u.balance) throw new Error('Saldo tidak cukup.');
       const onchainHold = r4(u.onchain.gomining || 0);
       const holdRequired = r4(amount * CFG.WITHDRAW_HOLD);
       if (onchainHold < holdRequired) throw new Error('Hold on-chain belum cukup: wajib hold minimal ' + holdRequired + ' $ORB (25%). Hold kamu ' + onchainHold + ' $ORB.');
-      const fee = r4(amount * CFG.WITHDRAW_FEE), net = r4(amount - fee);
+      const fee = r4(amount * feeRate), net = r4(amount - fee);
       u.balance = r4(u.balance - amount);
       const p = { id: 'po_local_' + now, userId: u.id, amount, fee, net, holdRequired, onchainHold, tonAddress: u.tonAddress, status: 'pending', createdAt: now, paidAt: null };
       this.db.payouts.push(p);
@@ -2256,7 +2386,7 @@ const Local = {
 /* ------------------------------ Aksi gabungan ------------------------------ */
 async function act(action, payload) {
   if (MODE === 'local') {
-    const map = { 'start': 'start', 'claim': 'claim', 'streak': 'streak', 'tasks/claim': 'task', 'wallet': 'wallet', 'verify/check': 'verifyCheck', 'verify/simulate': 'verifySimulate', 'withdraw': 'withdraw', 'upgrades/buy': 'buyUpgrade', 'crates/buy': 'buyCrate' };
+    const map = { 'start': 'start', 'claim': 'claim', 'streak': 'streak', 'tasks/claim': 'task', 'wallet': 'wallet', 'verify/check': 'verifyCheck', 'verify/simulate': 'verifySimulate', 'withdraw': 'withdraw', 'upgrades/buy': 'buyUpgrade', 'crates/buy': 'buyCrate', 'nft/check': 'nftCheck', 'nft/simulate': 'nftSimulate' };
     return Local.act(map[action], payload);
   }
   const map = {
@@ -2264,6 +2394,7 @@ async function act(action, payload) {
     'tasks/claim': '/api/tasks/claim', 'wallet': '/api/wallet', 'verify/check': '/api/verify/check',
     'verify/simulate': '/api/verify/simulate', 'withdraw': '/api/withdraw',
     'upgrades/buy': '/api/upgrades/buy', 'crates/buy': '/api/crates/buy',
+    'nft/check': '/api/nft/check', 'nft/simulate': '/api/nft/simulate',
   };
   return api(map[action], { method: 'POST', body: payload || {} });
 }
@@ -2274,7 +2405,7 @@ async function fetchMarket() { if (MODE === 'local') return Local.market(); retu
 function setState(st) { STATE = st; clockOffset = (st.serverNow || Date.now()) - Date.now(); }
 
 /* -------------------------------- Navigasi -------------------------------- */
-const TAB_IDS = ['beranda', 'mining', 'tambang', 'pasar', 'teman', 'dompet'];
+const TAB_IDS = ['beranda', 'mining', 'tambang', 'pasar', 'nft', 'teman', 'dompet'];
 const SCR_IDS = ['scr-misi', 'scr-levels', 'scr-profil', 'scr-atur', 'scr-teks', 'scr-notif', 'scr-owner'];
 function hideAll() {
   TAB_IDS.forEach(t => { $('tab-' + t).hidden = true; });
@@ -2325,6 +2456,7 @@ $('bellBtn').onclick = () => { renderNotices(); openScreen('scr-notif'); };
 $('gotoOwner').onclick = () => { renderOwner(); openScreen('scr-owner'); };
 $('exportUsersBtn').onclick = () => downloadCsv('/api/admin/export', 'orbit-users.csv');
 $('exportPayoutsBtn').onclick = () => downloadCsv('/api/admin/export-payouts', 'orbit-payouts.csv');
+$('exportNftBtn').onclick = () => downloadCsv('/api/admin/export-nft', 'orbit-nft-holders.csv');
 $('gotoPengaturan').onclick = () => openScreen('scr-atur');
 $('setMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('setBahasa').onclick = () => { buzz(); const l = $('langList'); l.hidden = !l.hidden; };
@@ -2576,7 +2708,7 @@ function icon(name) { return ICONS[name] || ICONS.info; }
 const LEDGER_META = {
   mining: ['pickaxe', 'ledger_mining'], streak: ['flame', 'ledger_streak'], misi: ['target', 'ledger_mission'],
   komisi: ['users', 'ledger_commission'], sambutan: ['gift', 'ledger_welcome'],
-  withdraw: ['banknote', 'ledger_withdraw'], upgrade: ['up', 'ledger_upgrade'], peti: ['gift', 'ledger_crate'],
+  withdraw: ['banknote', 'ledger_withdraw'], upgrade: ['up', 'ledger_upgrade'], peti: ['gift', 'ledger_crate'], nft: ['medal', 'ledger_nft'],
 };
 function ledgerRow(e) {
   const meta = LEDGER_META[e.type] || ['info', e.type];
@@ -2762,6 +2894,11 @@ function renderDompet() {
   $('verifySimBtn').hidden = !(s.demoMode && !s.verified && w.connected);
   $('verifySendBtn').hidden = !!s.demoMode;
   $('minWdText').textContent = fmt(s.minWithdraw) + ' $ORB';
+  const hn = $('wdHolderNote');
+  if (hn) {
+    hn.hidden = !s.nftHolder;
+    hn.textContent = s.nftHolder ? ('🖼️ ' + t('nft_holder_terms', { num: (s.nft && s.nft.owned) ? s.nft.owned.number : '' })) : '';
+  }
   renderWdRules();
   renderPayouts();
   updateTcUi();
@@ -2778,7 +2915,7 @@ function renderWdRules() {
   const ok = amt > 0 && myHold >= holdReq;
   box.innerHTML =
     '<div class="breakRow"><span>' + t('wd_hold_label') + '</span><b style="color:' + (amt > 0 ? (ok ? 'var(--green)' : 'var(--red)') : 'inherit') + '">' + fmt(myHold) + ' / ' + fmt(holdReq) + ' $ORB</b></div>' +
-    '<div class="breakRow"><span>' + t('wd_fee_label') + '</span><b>' + fmt(fee) + ' $ORB</b></div>' +
+    '<div class="breakRow"><span>' + t('wd_fee_label_pct', { pct: fmt(Math.round((s.withdrawFeeRate != null ? s.withdrawFeeRate : CFG.WITHDRAW_FEE) * 1000) / 10) }) + '</span><b>' + fmt(fee) + ' $ORB</b></div>' +
     '<div class="breakRow total"><span>' + t('wd_net_label') + '</span><b>' + fmt(net) + ' $ORB</b></div>';
 }
 function renderPayouts() {
@@ -2943,6 +3080,33 @@ async function markPaid(p) {
     renderOwner();
   } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
 }
+let banTarget = null;
+function openBanSheet(u) {
+  banTarget = u;
+  $('banSheetUser').textContent = (u.firstName || u.username || '—') + (u.username ? ' @' + u.username : '') + ' • ID ' + u.id;
+  $('banReasonInput').value = '';
+  document.querySelectorAll('#banPresets .fchip').forEach(c => c.classList.remove('active'));
+  $('banSheet').hidden = false;
+}
+function closeBanSheet() { $('banSheet').hidden = true; banTarget = null; }
+document.querySelectorAll('#banPresets .fchip').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('#banPresets .fchip').forEach(x => x.classList.toggle('active', x === c));
+    $('banReasonInput').value = t(c.dataset.banPreset);
+  };
+});
+$('banSheetClose').onclick = closeBanSheet;
+$('banSheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeBanSheet(); });
+$('banConfirmBtn').onclick = async () => {
+  if (!banTarget) return;
+  const reason = $('banReasonInput').value.trim();
+  const target = banTarget;
+  try {
+    await api('/api/admin/users/' + encodeURIComponent(target.id) + '/ban', { method: 'POST', body: { banned: true, reason } });
+    closeBanSheet();
+    toast(t('ban_done')); buzz('success'); renderOwner();
+  } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+};
 async function renderOwner() {
   const pend = $('ownerPending'), rec = $('ownerRecent'), usr = $('ownerUsers');
   if (!pend) return;
@@ -2968,6 +3132,33 @@ async function renderOwner() {
     rec.innerHTML = '';
     if (!paid.length) rec.innerHTML = '<div class="empty">—</div>';
     paid.forEach(p => rec.appendChild(ownerPayoutRow(p, false)));
+    const nftBox = $('ownerNftHolders');
+    if (nftBox) {
+      const holders = d.nftHolders || [];
+      $('ownNftCount').textContent = '(' + holders.length + '/' + ((d.totals && d.totals.nftSupply) || CFG.NFT_SUPPLY) + ')';
+      nftBox.innerHTML = '';
+      if (!holders.length) nftBox.innerHTML = '<div class="empty">' + t('nft_no_holders') + '</div>';
+      holders.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'ledRow';
+        const ic = document.createElement('div'); ic.className = 'ic'; ic.innerHTML = icon('medal');
+        const inf = document.createElement('div'); inf.className = 'inf';
+        const nt = document.createElement('div'); nt.className = 'nt';
+        nt.textContent = '#' + h.number + ' • ' + (h.firstName || h.username || '—') + (h.username ? ' @' + h.username : '');
+        const dt = document.createElement('div'); dt.className = 'dt';
+        dt.textContent = 'ID ' + h.userId + ' • ' + truncAddr(h.tonAddress) + ' • ' + fmtDT(h.mintedAt);
+        inf.appendChild(nt); inf.appendChild(dt);
+        row.appendChild(ic); row.appendChild(inf);
+        nftBox.appendChild(row);
+      });
+      const review = d.nftReview || [];
+      if (review.length) {
+        const warn = document.createElement('div');
+        warn.className = 'note'; warn.style.marginTop = '8px'; warn.style.color = 'var(--red)';
+        warn.textContent = '⚠️ ' + review.length + ' ' + t('nft_review_note');
+        nftBox.appendChild(warn);
+      }
+    }
     usr.innerHTML = '';
     const users = d.users || [];
     if (!users.length) usr.innerHTML = '<div class="empty">—</div>';
@@ -2979,7 +3170,7 @@ async function renderOwner() {
       const nt = document.createElement('div'); nt.className = 'nt';
       nt.textContent = (u.firstName || u.username || '—') + (u.username ? ' @' + u.username : '');
       const dt = document.createElement('div'); dt.className = 'dt';
-      dt.textContent = 'ID ' + u.id + ' • ' + t('joined_label') + ' ' + fmtD(u.joinedAt) + (u.verified ? ' • ' + t('verified_badge') : '') + (u.banned ? ' • 🚫 ' + t('banned_badge') : '') + ' • Ref ' + (u.referrals || 0);
+      dt.textContent = 'ID ' + u.id + ' • ' + t('joined_label') + ' ' + fmtD(u.joinedAt) + (u.verified ? ' • ' + t('verified_badge') : '') + (u.nftNumber ? ' • 🖼️ NFT #' + u.nftNumber : '') + (u.banned ? ' • 🚫 ' + t('banned_badge') + (u.banReason ? ': ' + u.banReason : '') : '') + ' • Ref ' + (u.referrals || 0);
       const dt2 = document.createElement('div'); dt2.className = 'dt';
       dt2.textContent = truncAddr(u.tonAddress);
       inf.appendChild(nt); inf.appendChild(dt); inf.appendChild(dt2);
@@ -2994,11 +3185,12 @@ async function renderOwner() {
         bb.className = 'btn ghost small'; bb.style.margin = '2px 0 10px';
         bb.textContent = u.banned ? ('✅ ' + t('unban_user')) : ('🚫 ' + t('ban_user'));
         bb.onclick = async () => {
-          const ok = await confirmDialog(t(u.banned ? 'confirm_unban' : 'confirm_ban', { name: (u.firstName || u.username || u.id) }));
+          if (!u.banned) { openBanSheet(u); return; }
+          const ok = await confirmDialog(t('confirm_unban', { name: (u.firstName || u.username || u.id) }));
           if (!ok) return;
           try {
-            await api('/api/admin/users/' + encodeURIComponent(u.id) + '/ban', { method: 'POST', body: { banned: !u.banned } });
-            toast(t(u.banned ? 'unban_done' : 'ban_done')); buzz('success'); renderOwner();
+            await api('/api/admin/users/' + encodeURIComponent(u.id) + '/ban', { method: 'POST', body: { banned: false } });
+            toast(t('unban_done')); buzz('success'); renderOwner();
           } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
         };
         btnRow.appendChild(bb);
@@ -3052,8 +3244,30 @@ async function loadMarket() {
 $('buySton').onclick = () => { buzz(); const url = 'https://app.ston.fi'; if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
 $('openDex').onclick = () => { buzz(); const url = (MARKET && MARKET.dexUrl) || ('https://dexscreener.com/search?q=' + CFG.REWARD_TOKEN); if (tg && tg.openLink) tg.openLink(url); else window.open(url, '_blank'); };
 $('marketRefresh').onclick = () => { buzz(); MARKET = null; loadMarket(); toast(t('loading_price_toast')); };
+function renderNft() {
+  const s = STATE; if (!s) return;
+  const n = s.nft || { supply: CFG.NFT_SUPPLY, minted: 0, remaining: CFG.NFT_SUPPLY, owned: null };
+  $('nftMintedCount').textContent = fmt(n.minted);
+  $('nftSupplyText').textContent = '/ ' + fmt(n.supply) + ' ' + t('nft_minted_label');
+  $('nftRemainingText').textContent = n.remaining > 0
+    ? t('nft_remaining', { count: fmt(n.remaining) })
+    : t('nft_sold_out');
+  $('nftBarFill').style.width = Math.min(100, Math.round(n.minted / n.supply * 100)) + '%';
+  const owned = !!n.owned;
+  $('nftOwnedBox').hidden = !owned;
+  $('nftMintBox').hidden = owned;
+  if (owned) $('nftOwnedNum').textContent = '#' + n.owned.number;
+  const mintBtn = $('nftMintBtn'), simBtn = $('nftSimBtn'), chkBtn = $('nftCheckBtn');
+  simBtn.hidden = !(s.demoMode && !owned);
+  mintBtn.hidden = !!s.demoMode;
+  chkBtn.hidden = !!s.demoMode;
+  const soldOut = !owned && n.remaining <= 0;
+  mintBtn.disabled = soldOut;
+  mintBtn.textContent = soldOut ? t('nft_sold_out') : t('nft_mint_btn');
+  $('nftMintNote').textContent = !s.verified ? t('nft_verify_first') : t('nft_mint_note');
+}
 function renderAll() {
-  renderHeader(); renderHome(); renderMining(); renderTambang(); renderFriends(); renderDompet(); renderHistory();
+  renderHeader(); renderHome(); renderMining(); renderTambang(); renderNft(); renderFriends(); renderDompet(); renderHistory();
 }
 
 /* --------------------------------- Events --------------------------------- */
@@ -3399,6 +3613,85 @@ $('verifySendBtn').onclick = async () => {
     btn.disabled = false;
     toast(t('send_verify_failed'));
   }
+};
+
+let nftPolling = false;
+async function pollNftMint() {
+  if (nftPolling) return;
+  nftPolling = true;
+  const btn = $('nftMintBtn'), chk = $('nftCheckBtn');
+  btn.disabled = true; chk.disabled = true;
+  btn.textContent = t('nft_checking');
+  try {
+    for (let i = 0; i < 18; i++) {
+      await new Promise(r => setTimeout(r, i === 0 ? 3000 : 5000));
+      let r = null;
+      try { r = await act('nft/check'); } catch (e) { r = null; }
+      if (r && r.state) setState(r.state);
+      if (r && (r.minted || r.owned)) {
+        buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number }));
+        return;
+      }
+      if (r && r.soldOut) { toast(r.message || t('nft_sold_out')); return; }
+    }
+    toast(t('nft_notfound'));
+  } finally {
+    nftPolling = false;
+    btn.disabled = false; chk.disabled = false;
+    renderAll();
+  }
+}
+$('nftMintBtn').onclick = async () => {
+  buzz();
+  if (nftPolling) return;
+  if (!STATE || !STATE.verified) { showTab('dompet'); toast(t('nft_verify_first')); return; }
+  if (!tonConnectUI || !tcWallet) {
+    toast(t('connect_first'));
+    if (tonConnectUI) tonConnectUI.openModal();
+    return;
+  }
+  if (!STATE.verifyWallet || !STATE.nft || !STATE.nft.comment) { toast(t('error_generic')); return; }
+  const btn = $('nftMintBtn');
+  btn.disabled = true;
+  try {
+    await tonConnectUI.sendTransaction({
+      validUntil: Math.floor(Date.now() / 1000) + 600,
+      messages: [{
+        address: STATE.verifyWallet,
+        amount: String(STATE.nft.priceNano || CFG.NFT_PRICE_NANO), /* 5 GRAM in nano */
+        payload: buildCommentPayload(STATE.nft.comment),
+      }],
+    });
+    buzz('success');
+    toast(t('nft_sent'));
+    btn.disabled = false;
+    pollNftMint();
+  } catch (e) {
+    btn.disabled = false;
+    toast(t('nft_failed'));
+  }
+};
+$('nftCheckBtn').onclick = async () => {
+  buzz();
+  if (!STATE || !STATE.verified) { showTab('dompet'); toast(t('nft_verify_first')); return; }
+  toast(t('nft_checking'));
+  try {
+    const r = await act('nft/check');
+    if (r.state) setState(r.state);
+    renderAll();
+    if (r.minted || r.owned) { buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number })); }
+    else toast(r.message || t('nft_notfound'));
+  } catch (e) { handleErr(e); }
+};
+$('nftSimBtn').onclick = async () => {
+  buzz();
+  try {
+    const r = await act('nft/simulate');
+    if (r.state) setState(r.state);
+    renderAll();
+    if (r.minted || r.owned) { buzz('success'); coinBurst(); toast(t('nft_minted_toast', { num: r.number })); }
+    else toast(r.message || t('error_generic'));
+  } catch (e) { handleErr(e); }
 };
 
 applyStaticI18n();
