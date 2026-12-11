@@ -131,6 +131,7 @@ function loadDb() {
       migrateEconomyV2();
     }
   } catch (_) { /* mulai kosong */ }
+  maybeResetOnBoot();
   Object.values(db.users).forEach(ensureUserDefaults);
 }
 function saveDb() {
@@ -162,6 +163,51 @@ function migrateEconomyV2() {
   db.meta = { ...(db.meta || {}), economyV2: true, economyV2At: Date.now() };
   saveDb();
   console.log('Migrasi ekonomi v2 selesai: saldo lama x1000 (sekali jalan).');
+}
+/* Reset total semua user (keputusan yana 11 Des 2026: user era Go Mining
+   dihapus, semua daftar ulang dari nol). Dua jalur, sama-sama backup dulu:
+   1. Boot: env RESET_ALL_ON_BOOT=<nilai unik> — jalan SEKALI per nilai
+      (meta.resetDone menyimpan nilai terakhir; boot ulang dengan nilai
+      sama dilewati, nilai baru = reset lagi).
+   2. Panel Owner: POST /api/admin/reset-all (admin + ketik "RESET").
+   Backup JSON utuh ditulis ke DATA_DIR/backups/ SEBELUM penghapusan;
+   kalau backup gagal, exception menghentikan proses (fail closed —
+   tidak ada penghapusan tanpa backup). Hak admin berasal dari env
+   ADMIN_TG_ID, jadi pemilik tetap bisa masuk panel setelah daftar ulang. */
+function wipeAllUserData(reason, metaPatch) {
+  const counts = {
+    users: Object.keys(db.users).length,
+    sessions: Object.keys(db.sessions).length,
+    payouts: db.payouts.length,
+    ledger: db.ledger.length,
+    nftMints: db.nftMints.length,
+    nftReview: db.nftReview.length,
+  };
+  const backupDir = path.join(DATA_DIR, 'backups');
+  fs.mkdirSync(backupDir, { recursive: true });
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const backupPath = path.join(backupDir, 'db-backup-' + stamp + '.json');
+  fs.writeFileSync(backupPath, JSON.stringify(db, null, 1));
+  // meta dipertahankan (flag migrasi economyV2 dll.) agar migrasi lama
+  // tidak jalan ulang di data baru; semua data user dihapus total.
+  const meta = { ...(db.meta || {}), economyV2: true, ...(metaPatch || {}) };
+  db = { users: {}, sessions: {}, payouts: [], ledger: [], nftMints: [], nftReview: [], meta };
+  saveDb();
+  console.log('⚠️  RESET TOTAL SEMUA USER (' + reason + ')');
+  console.log('    Backup: ' + backupPath);
+  console.log('    Terhapus: ' + counts.users + ' user, ' + counts.sessions + ' sesi, ' +
+    counts.payouts + ' payout, ' + counts.ledger + ' ledger, ' +
+    counts.nftMints + ' mint NFT, ' + counts.nftReview + ' review NFT.');
+  return { backupPath, counts };
+}
+function maybeResetOnBoot() {
+  const flag = process.env.RESET_ALL_ON_BOOT;
+  if (!flag) return;
+  if (db.meta && db.meta.resetDone === flag) {
+    console.log('RESET_ALL_ON_BOOT="' + flag + '" sudah pernah dijalankan (meta.resetDone sama) — reset dilewati.');
+    return;
+  }
+  wipeAllUserData('RESET_ALL_ON_BOOT=' + flag, { resetDone: flag, resetAt: Date.now() });
 }
 function ensureUserDefaults(u) {
   if (u.tonAddress === undefined) u.tonAddress = '';
@@ -1179,6 +1225,20 @@ async function handleApi(req, res, pathname) {
     target.banReason = target.banned ? String((body && body.reason) || '').trim().slice(0, 200) : '';
     saveDb();
     return sendJson(res, 200, { ok: true, id: target.id, banned: target.banned, banReason: target.banReason });
+  }
+
+  /* Reset total semua user dari Panel Owner: backup JSON dulu, lalu hapus
+     semua data user (termasuk akun pemilik & sesinya — pemilik daftar
+     ulang, hak admin tetap dari env ADMIN_TG_ID). Wajib ketik "RESET". */
+  if (req.method === 'POST' && pathname === '/api/admin/reset-all') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    if (!body || body.confirm !== 'RESET') {
+      return sendJson(res, 400, { error: 'Konfirmasi tidak cocok. Ketik RESET untuk melanjutkan.' });
+    }
+    const { backupPath, counts } = wipeAllUserData('Panel Owner oleh ' + admin.id, { resetAt: Date.now() });
+    return sendJson(res, 200, { ok: true, backup: path.basename(backupPath), counts });
   }
 
   const escCsv = v => {
