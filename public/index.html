@@ -177,6 +177,10 @@
   .chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600}
   .chip.pending{background:rgba(0,87,255,.12);color:var(--gold2);border:1px solid rgba(0,87,255,.3)}
   .chip.paid{background:rgba(21,128,61,.12);color:#15803d;border:1px solid rgba(21,128,61,.3)}
+  .chip.auto{background:rgba(21,128,61,.14);color:#15803d;border:1px solid rgba(21,128,61,.4)}
+  .chip.honor{background:rgba(100,116,139,.12);color:var(--hint);border:1px solid rgba(100,116,139,.35)}
+  .chanStatus{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:12.5px;line-height:1.5;background:rgba(0,87,255,.08);border:1px solid rgba(0,87,255,.3)}
+  .chanStatus.ok{background:rgba(21,128,61,.1);border-color:rgba(21,128,61,.4)}
   .payRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(100,116,139,.16);font-size:13px}
   .payRow:last-child{border-bottom:none}
   /* Ledger */
@@ -382,6 +386,7 @@
   html[data-theme="dark"] .chip.paid{background:rgba(22,163,74,.16);border-color:rgba(74,222,128,.4)}
   html[data-theme="dark"] .statusLine.warn,html[data-theme="dark"] .am.neg,html[data-theme="dark"] .chgNeg{color:#f87171}
   html[data-theme="dark"] .chip.pending{background:rgba(0,87,255,.2);border-color:rgba(77,148,255,.5)}
+  html[data-theme="dark"] .chip.auto{background:rgba(22,163,74,.18);color:#4ade80;border-color:rgba(74,222,128,.45)}
   html[data-theme="dark"] nav#tabbar{background:linear-gradient(180deg,rgba(18,23,31,.94),rgba(5,7,10,.96));border-top-color:rgba(148,163,184,.35);box-shadow:0 -6px 22px rgba(0,0,0,.55)}
   html[data-theme="dark"] nav#tabbar button{color:#8b98ab}
   html[data-theme="dark"] nav#tabbar button.active{color:#4d94ff}
@@ -942,6 +947,7 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
         <input type="text" id="cmLink" maxlength="500" data-i18n-ph="mission_link_ph" placeholder="Link (optional, https://…)">
         <input type="text" id="cmBtnLabel" maxlength="24" data-i18n-ph="mission_btnlabel_ph" placeholder="Button label (optional, default Go)">
       </div>
+      <div class="chanStatus" id="cmChannelStatus" hidden></div>
       <button class="bigbtn" id="addMissionBtn" style="margin-top:12px">➕ <span data-i18n="add_mission">Add Mission</span></button>
       <div id="ownerMissions" style="margin-top:8px"></div>
     </div>
@@ -1010,6 +1016,8 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <input type="text" id="promoLink" maxlength="500" data-i18n-ph="promo_link_ph" placeholder="Telegram link (https://t.me/…)">
       <input type="text" id="promoDesc" maxlength="300" data-i18n-ph="promo_desc_ph" placeholder="Description (optional)">
     </div>
+    <div class="chanStatus" id="promoChannelStatus" hidden></div>
+    <button class="bigbtn locked" id="promoRecheckBtn" style="margin-top:8px" hidden data-i18n="promo_recheck_btn">Recheck</button>
     <div class="note" style="margin-top:10px" data-i18n="promo_reward_note">Everyone who completes your mission earns 200 $ORB.</div>
     <div class="note" style="margin-top:6px" data-i18n="promo_pay_note">One-time payment of 0.2 GRAM. After payment, your request goes to the owner for approval before it goes live.</div>
     <button class="bigbtn" id="promoPayBtn" style="margin-top:14px"><span data-i18n="promo_pay_btn">Pay 0.2 GRAM</span></button>
@@ -2178,6 +2186,18 @@ Object.assign(STRINGS.es, { promo_card_title: '📣 Promociona tu canal o bot aq
 Object.assign(STRINGS.de, { promo_card_title: '📣 Bewirb hier deinen Kanal oder Bot', promo_card_sub: 'Zeige deinen Telegram-Kanal oder Bot allen ORBIT-Minern als Mission.', promo_btn: 'Jetzt bewerben', promo_form_title: 'Kanal / Bot bewerben', promo_title_ph: 'Missionstitel (z. B. Tritt meinem Kanal bei)', promo_link_ph: 'Telegram-Link (https://t.me/…)', promo_desc_ph: 'Beschreibung (optional)', promo_reward_note: 'Jeder, der deine Mission abschließt, erhält 200 $ORB.', promo_pay_btn: '0,2 GRAM zahlen', promo_pay_note: 'Einmalige Zahlung von 0,2 GRAM. Danach geht deine Anfrage zur Genehmigung an den Besitzer.', promo_sim_btn: 'Zahlung simulieren (nur Demo)', promo_check_btn: 'Zahlung prüfen', promo_sent: 'Zahlung gesendet! Prüfung läuft…', promo_failed: 'Zahlung abgebrochen. Versuch es erneut.', promo_notfound: 'Zahlung noch nicht gefunden. Warte etwa eine Minute und prüfe erneut.', promo_checking: 'Zahlung wird geprüft…', promo_submitted_toast: '📣 Anfrage gesendet! Wartet auf Genehmigung des Besitzers.', promo_status_awaiting: 'Deine Anfrage wartet auf Zahlung.', promo_status_pending: 'Deine Anfrage ist bezahlt und wartet auf Genehmigung. ⏳', promo_status_approved: 'Deine Promo ist als Mission live! 🎉', promo_status_rejected: 'Deine Promo wurde nicht genehmigt. Du kannst eine neue senden.' });
 Object.assign(STRINGS.fr, { promo_card_title: '📣 Promouvez votre canal ou bot ici', promo_card_sub: 'Placez votre canal ou bot Telegram devant tous les mineurs ORBIT sous forme de mission.', promo_btn: 'Promouvoir', promo_form_title: 'Promouvoir Votre Canal / Bot', promo_title_ph: 'Titre de la mission (ex. : Rejoignez Mon Canal)', promo_link_ph: 'Lien Telegram (https://t.me/…)', promo_desc_ph: 'Description (optionnel)', promo_reward_note: 'Tous ceux qui terminent votre mission gagnent 200 $ORB.', promo_pay_btn: 'Payer 0,2 GRAM', promo_pay_note: 'Paiement unique de 0,2 GRAM. Après le paiement, votre demande part en approbation chez le propriétaire.', promo_sim_btn: 'Simuler le Paiement (démo uniquement)', promo_check_btn: 'Vérifier le Paiement', promo_sent: 'Paiement envoyé ! Vérification…', promo_failed: 'Paiement annulé. Réessayez.', promo_notfound: 'Paiement introuvable pour le moment. Attendez environ une minute et réessayez.', promo_checking: 'Vérification du paiement…', promo_submitted_toast: '📣 Demande envoyée ! En attente d’approbation du propriétaire.', promo_status_awaiting: 'Votre demande attend le paiement.', promo_status_pending: 'Votre demande est payée et attend l’approbation du propriétaire. ⏳', promo_status_approved: 'Votre promo est en ligne comme mission ! 🎉', promo_status_rejected: 'Votre promo n’a pas été approuvée. Vous pouvez en envoyer une nouvelle.' });
 
+/* Auto-verified channel missions: bot admin -> join dicek server (10 bahasa) */
+Object.assign(STRINGS.en, { mission_auto_badge: '✅ Auto-verified', mission_honor_badge: 'Honor system', mission_join_first: 'Join the channel first, then claim again.', promo_auto_ok: '✅ Auto-verified task — @{bot} is admin in your channel, so joins are verified automatically.', promo_add_admin: 'Add @{bot} as admin in your channel so joins are verified automatically. Optional — you can still submit, claims then use the honor system.', promo_bot_honor: 'Bot links can\'t be join-verified — claims will use the honor system.', promo_invite_honor: 'Private invite links can\'t be auto-verified — claims will use the honor system. For auto-verification, use a public @username link and add @{bot} as admin.', promo_checking_channel: 'Checking channel…', promo_channel_unknown: 'Couldn\'t check that channel (private or invalid username). You can still submit — claims will use the honor system.', promo_recheck_btn: 'Recheck', mission_recheck_admin: 'Recheck admin' });
+Object.assign(STRINGS.id, { mission_auto_badge: '✅ Terverifikasi otomatis', mission_honor_badge: 'Honor system', mission_join_first: 'Gabung channel-nya dulu, lalu klaim lagi.', promo_auto_ok: '✅ Misi terverifikasi otomatis — @{bot} sudah admin di channel kamu, join terverifikasi otomatis.', promo_add_admin: 'Tambahkan @{bot} sebagai admin di channel kamu agar join terverifikasi otomatis. Opsional — tetap bisa submit, klaimnya honor-system.', promo_bot_honor: 'Link bot tidak bisa diverifikasi join-nya — klaim memakai honor-system.', promo_invite_honor: 'Link invite privat tidak bisa diverifikasi otomatis — klaim memakai honor-system. Untuk verifikasi otomatis, pakai link @username publik dan tambahkan @{bot} sebagai admin.', promo_checking_channel: 'Memeriksa channel…', promo_channel_unknown: 'Channel tidak bisa diperiksa (privat atau username tidak valid). Tetap bisa submit — klaim memakai honor-system.', promo_recheck_btn: 'Cek Ulang', mission_recheck_admin: 'Cek ulang admin' });
+Object.assign(STRINGS.ru, { mission_auto_badge: '✅ Автопроверка', mission_honor_badge: 'На доверии', mission_join_first: 'Сначала вступите в канал, затем заберите награду.', promo_auto_ok: '✅ Задание с автопроверкой — @{bot} админ в вашем канале, вступления проверяются автоматически.', promo_add_admin: 'Добавьте @{bot} админом в свой канал, чтобы вступления проверялись автоматически. Необязательно — можно отправить и так, тогда проверка на доверии.', promo_bot_honor: 'Ссылки на ботов нельзя проверить по вступлению — проверка будет на доверии.', promo_invite_honor: 'Приватные инвайт-ссылки нельзя проверить автоматически — проверка на доверии. Для автопроверки используйте публичную ссылку @username и добавьте @{bot} админом.', promo_checking_channel: 'Проверяем канал…', promo_channel_unknown: 'Не удалось проверить канал (приватный или неверный username). Можно отправить и так — проверка на доверии.', promo_recheck_btn: 'Проверить снова' });
+Object.assign(STRINGS.hi, { mission_auto_badge: '✅ ऑटो-वेरिफ़ाइड', mission_honor_badge: 'ऑनर सिस्टम', mission_join_first: 'पहले चैनल जॉइन करें, फिर क्लेम करें।', promo_auto_ok: '✅ ऑटो-वेरिफ़ाइड मिशन — @{bot} आपके चैनल का एडमिन है, जॉइन अपने आप वेरिफ़ाई होंगे।', promo_add_admin: 'जॉइन ऑटो-वेरिफ़ाई करने के लिए @{bot} को अपने चैनल का एडमिन बनाएं। वैकल्पिक है — बिना इसके भी सबमिट कर सकते हैं, क्लेम ऑनर सिस्टम से होगा।', promo_bot_honor: 'बॉट लिंक जॉइन-वेरिफ़ाई नहीं हो सकते — क्लेम ऑनर सिस्टम से होगा।', promo_invite_honor: 'प्राइवेट इनवाइट लिंक ऑटो-वेरिफ़ाई नहीं हो सकते — क्लेम ऑनर सिस्टम से होगा। ऑटो-वेरिफ़िकेशन के लिए पब्लिक @username लिंक इस्तेमाल करें और @{bot} को एडमिन बनाएं।', promo_checking_channel: 'चैनल जाँचा जा रहा है…', promo_channel_unknown: 'चैनल जाँचा नहीं जा सका (प्राइवेट या ग़लत username)। फिर भी सबमिट कर सकते हैं — क्लेम ऑनर सिस्टम से होगा।', promo_recheck_btn: 'फिर जाँचें' });
+Object.assign(STRINGS.bn, { mission_auto_badge: '✅ অটো-ভেরিফায়েড', mission_honor_badge: 'অনার সিস্টেম', mission_join_first: 'আগে চ্যানেলে যোগ দিন, তারপর ক্লেম করুন।', promo_auto_ok: '✅ অটো-ভেরিফায়েড মিশন — @{bot} আপনার চ্যানেলের অ্যাডমিন, যোগদান স্বয়ংক্রিয়ভাবে যাচাই হবে।', promo_add_admin: 'যোগদান অটো-ভেরিফাই করতে @{bot}-কে আপনার চ্যানেলের অ্যাডমিন করুন। ঐচ্ছিক — এ ছাড়াও সাবমিট করা যাবে, ক্লেম অনার সিস্টেমে হবে।', promo_bot_honor: 'বট লিংক যোগদান-যাচাই করা যায় না — ক্লেম অনার সিস্টেমে হবে।', promo_invite_honor: 'প্রাইভেট ইনভাইট লিংক অটো-ভেরিফাই করা যায় না — ক্লেম অনার সিস্টেমে হবে। অটো-ভেরিফিকেশনের জন্য পাবলিক @username লিংক ব্যবহার করুন এবং @{bot}-কে অ্যাডমিন করুন।', promo_checking_channel: 'চ্যানেল যাচাই হচ্ছে…', promo_channel_unknown: 'চ্যানেল যাচাই করা যায়নি (প্রাইভেট বা ভুল username)। তবু সাবমিট করা যাবে — ক্লেম অনার সিস্টেমে হবে।', promo_recheck_btn: 'আবার যাচাই করুন' });
+Object.assign(STRINGS.pl, { mission_auto_badge: '✅ Autoweryfikacja', mission_honor_badge: 'System honorowy', mission_join_first: 'Najpierw dołącz do kanału, potem odbierz nagrodę.', promo_auto_ok: '✅ Misja z autoweryfikacją — @{bot} jest adminem twojego kanału, dołączenia są weryfikowane automatycznie.', promo_add_admin: 'Dodaj @{bot} jako admina swojego kanału, aby dołączenia były weryfikowane automatycznie. Opcjonalne — możesz wysłać i tak, wtedy obowiązuje system honorowy.', promo_bot_honor: 'Linków do botów nie da się zweryfikować po dołączeniu — obowiązuje system honorowy.', promo_invite_honor: 'Prywatnych linków zaproszeń nie da się autoweryfikować — obowiązuje system honorowy. Aby włączyć autoweryfikację, użyj publicznego linku @username i dodaj @{bot} jako admina.', promo_checking_channel: 'Sprawdzam kanał…', promo_channel_unknown: 'Nie udało się sprawdzić kanału (prywatny lub błędna nazwa). Możesz wysłać i tak — obowiązuje system honorowy.', promo_recheck_btn: 'Sprawdź ponownie' });
+Object.assign(STRINGS.pt, { mission_auto_badge: '✅ Verificação automática', mission_honor_badge: 'Sistema de honra', mission_join_first: 'Entre no canal primeiro, depois resgate.', promo_auto_ok: '✅ Missão com verificação automática — @{bot} é admin do seu canal, as entradas são verificadas automaticamente.', promo_add_admin: 'Adicione @{bot} como admin do seu canal para verificar as entradas automaticamente. Opcional — você pode enviar mesmo assim, com sistema de honra.', promo_bot_honor: 'Links de bot não podem ser verificados por entrada — vale o sistema de honra.', promo_invite_honor: 'Links de convite privados não podem ser verificados automaticamente — vale o sistema de honra. Para verificação automática, use um link público @username e adicione @{bot} como admin.', promo_checking_channel: 'Verificando canal…', promo_channel_unknown: 'Não foi possível verificar o canal (privado ou username inválido). Você pode enviar mesmo assim — sistema de honra.', promo_recheck_btn: 'Verificar de novo' });
+Object.assign(STRINGS.es, { mission_auto_badge: '✅ Verificación automática', mission_honor_badge: 'Sistema de honor', mission_join_first: 'Únete al canal primero y luego reclama.', promo_auto_ok: '✅ Misión con verificación automática — @{bot} es admin de tu canal, las uniones se verifican automáticamente.', promo_add_admin: 'Añade a @{bot} como admin de tu canal para verificar las uniones automáticamente. Opcional: puedes enviar igual, con sistema de honor.', promo_bot_honor: 'Los enlaces de bot no se pueden verificar por unión: vale el sistema de honor.', promo_invite_honor: 'Los enlaces de invitación privados no se pueden verificar automáticamente: vale el sistema de honor. Para verificación automática, usa un enlace público @username y añade a @{bot} como admin.', promo_checking_channel: 'Comprobando canal…', promo_channel_unknown: 'No se pudo comprobar el canal (privado o username no válido). Puedes enviar igual: sistema de honor.', promo_recheck_btn: 'Comprobar de nuevo' });
+Object.assign(STRINGS.de, { mission_auto_badge: '✅ Automatisch verifiziert', mission_honor_badge: 'Ehrensystem', mission_join_first: 'Tritt zuerst dem Kanal bei, dann fordere die Belohnung an.', promo_auto_ok: '✅ Automatisch verifizierte Mission — @{bot} ist Admin in deinem Kanal, Beitritte werden automatisch geprüft.', promo_add_admin: 'Füge @{bot} als Admin in deinem Kanal hinzu, damit Beitritte automatisch geprüft werden. Optional — du kannst auch so einreichen, dann gilt das Ehrensystem.', promo_bot_honor: 'Bot-Links können nicht per Beitritt geprüft werden — es gilt das Ehrensystem.', promo_invite_honor: 'Private Einladungslinks können nicht automatisch geprüft werden — es gilt das Ehrensystem. Für automatische Prüfung nutze einen öffentlichen @username-Link und füge @{bot} als Admin hinzu.', promo_checking_channel: 'Kanal wird geprüft…', promo_channel_unknown: 'Kanal konnte nicht geprüft werden (privat oder ungültiger Username). Einreichen geht trotzdem — Ehrensystem.', promo_recheck_btn: 'Erneut prüfen' });
+Object.assign(STRINGS.fr, { mission_auto_badge: '✅ Vérification automatique', mission_honor_badge: "Système d'honneur", mission_join_first: "Rejoignez d'abord le canal, puis réclamez.", promo_auto_ok: '✅ Mission à vérification automatique — @{bot} est admin de votre canal, les adhésions sont vérifiées automatiquement.', promo_add_admin: "Ajoutez @{bot} comme admin de votre canal pour vérifier les adhésions automatiquement. Optionnel — vous pouvez envoyer quand même, système d'honneur.", promo_bot_honor: "Les liens de bot ne peuvent pas être vérifiés par adhésion — système d'honneur.", promo_invite_honor: "Les liens d'invitation privés ne peuvent pas être vérifiés automatiquement — système d'honneur. Pour la vérification automatique, utilisez un lien public @username et ajoutez @{bot} comme admin.", promo_checking_channel: 'Vérification du canal…', promo_channel_unknown: "Impossible de vérifier ce canal (privé ou username invalide). Vous pouvez envoyer quand même — système d'honneur.", promo_recheck_btn: 'Revérifier' });
+
 /* NFT ORBIT (10 bahasa) */
 Object.assign(STRINGS.en, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Only 100 ORBIT NFTs will ever exist in the app. Each one is numbered and bound to your verified wallet account.', nft_minted_label: 'minted', nft_remaining: '{count} slots left', nft_sold_out: 'Sold Out', nft_benefits: 'Holder Benefits', nft_benefit_min_t: 'Withdraw from 5,000 $ORB', nft_benefit_min_d: 'Half the regular 10,000 $ORB minimum withdrawal.', nft_benefit_fee_t: 'Only 1.5% withdrawal fee', nft_benefit_fee_d: 'Instead of the regular 5% fee — you keep 98.5% of every withdrawal.', nft_hold_note: 'The 25% on-chain $ORB hold requirement still applies to every withdrawal.', nft_inapp_note: 'This is an in-app collectible recorded on your ORBIT account — it is not listed or tradeable on NFT marketplaces.', nft_owned: 'You own ORBIT NFT', nft_owned_note: 'Your holder benefits are active: 5,000 $ORB min withdrawal, 1.5% fee.', nft_price_label: 'Mint price', nft_mint_btn: 'Mint for 5 GRAM', nft_check_btn: 'Check Mint Payment', nft_sim_btn: 'Simulate Mint (Demo only)', nft_mint_note: 'Tap Mint and confirm the 5 GRAM payment in your wallet app. Your NFT number is assigned automatically once the payment is detected.', nft_verify_first: 'Verify your wallet first (Wallet tab), then come back to mint.', nft_checking: 'Checking payment…', nft_sent: 'Payment sent! Checking your mint…', nft_failed: 'Payment cancelled. Tap Mint to try again.', nft_notfound: 'Mint payment not found yet. Wait about a minute and check again.', nft_minted_toast: '🖼️ ORBIT NFT #{num} is yours!', nft_holder_terms: 'NFT #{num} holder terms active: min withdrawal 5,000 $ORB, fee 1.5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'NFT Holders', nft_no_holders: 'No NFT minted yet.', export_nft_csv: 'Export NFT Holders CSV', nft_review_note: 'paid mint(s) need review (sold out).', ledger_nft: 'ORBIT NFT mint' });
 Object.assign(STRINGS.id, { tab_nft: 'NFT', nft_title: 'Mint NFT ORBIT', nft_desc: 'Hanya 100 NFT ORBIT yang akan ada di aplikasi ini. Masing-masing bernomor dan terikat ke akun wallet terverifikasimu.', nft_minted_label: 'terjual', nft_remaining: 'Sisa {count} slot', nft_sold_out: 'Habis', nft_benefits: 'Keuntungan Holder', nft_benefit_min_t: 'Withdraw mulai 5.000 $ORB', nft_benefit_min_d: 'Setengah dari minimal penarikan reguler 10.000 $ORB.', nft_benefit_fee_t: 'Fee withdraw cuma 1,5%', nft_benefit_fee_d: 'Bukan fee reguler 5% — kamu menerima 98,5% dari setiap penarikan.', nft_hold_note: 'Syarat hold $ORB on-chain 25% tetap berlaku untuk setiap penarikan.', nft_inapp_note: 'Ini koleksi in-app yang tercatat di akun ORBIT kamu — tidak terdaftar dan tidak bisa diperjualbelikan di marketplace NFT.', nft_owned: 'Kamu punya NFT ORBIT', nft_owned_note: 'Keuntungan holder kamu aktif: min withdraw 5.000 $ORB, fee 1,5%.', nft_price_label: 'Harga mint', nft_mint_btn: 'Mint seharga 5 GRAM', nft_check_btn: 'Cek Pembayaran Mint', nft_sim_btn: 'Simulasi Mint (Demo saja)', nft_mint_note: 'Tekan Mint lalu konfirmasi pembayaran 5 GRAM di aplikasi wallet kamu. Nomor NFT diberikan otomatis setelah pembayaran terdeteksi.', nft_verify_first: 'Verifikasi wallet dulu (tab Dompet), lalu balik lagi untuk mint.', nft_checking: 'Memeriksa pembayaran…', nft_sent: 'Pembayaran terkirim! Memeriksa mint kamu…', nft_failed: 'Pembayaran dibatalkan. Tekan Mint untuk coba lagi.', nft_notfound: 'Pembayaran mint belum ditemukan. Tunggu sekitar semenit lalu cek lagi.', nft_minted_toast: '🖼️ NFT ORBIT #{num} jadi milikmu!', nft_holder_terms: 'Syarat holder NFT #{num} aktif: min withdraw 5.000 $ORB, fee 1,5%.', wd_fee_label_pct: 'Fee ({pct}%)', nft_holders: 'Holder NFT', nft_no_holders: 'Belum ada NFT yang di-mint.', export_nft_csv: 'Ekspor CSV Holder NFT', nft_review_note: 'pembayaran mint perlu ditinjau (slot habis).', ledger_nft: 'Mint NFT ORBIT' });
@@ -2431,7 +2451,7 @@ const Local = {
         owned: u.nft ? { number: u.nft.number, mintedAt: u.nft.mintedAt } : null,
         holderMinWithdraw: CFG.NFT_MIN_WITHDRAW, holderFeeRate: CFG.NFT_WITHDRAW_FEE, holderRateMult: CFG.NFT_RATE_MULT,
       },
-      promo: { priceLabel: '0.2 GRAM', priceNano: 200000000, reward: 200, myRequest: null },
+      promo: { botUsername: 'orbitmining_bot', priceLabel: '0.2 GRAM', priceNano: 200000000, reward: 200, myRequest: null },
       payouts: this.db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 10),
       notices, totalUsers: 1,
     };
@@ -2931,6 +2951,12 @@ function renderMisi() {
     info.innerHTML = '<div class="t"></div><div class="d"></div>';
     info.querySelector('.t').textContent = t.custom ? t.title : mt(t.id, 't', t.title);
     info.querySelector('.d').textContent = t.custom ? (t.desc || '') : mt(t.id, 'd', t.desc);
+    if (t.custom && t.autoVerify) {
+      const bd = document.createElement('span');
+      bd.className = 'chip auto'; bd.style.marginTop = '4px';
+      bd.textContent = tr('mission_auto_badge');
+      info.appendChild(bd);
+    }
     top.appendChild(info);
     const rw = document.createElement('div');
     rw.className = 'reward'; rw.textContent = '+' + fmt(t.reward);
@@ -2951,7 +2977,7 @@ function renderMisi() {
       btns.appendChild(b);
     }
     if (t.claimed) { c.className = 'btn ghost small'; c.textContent = tr('done_btn'); c.disabled = true; }
-    else if (t.canClaim && t.custom && t.link && missionGoWaitLeft(t.id) !== 0) {
+    else if (t.canClaim && t.custom && t.link && !t.autoVerify && missionGoWaitLeft(t.id) !== 0) {
       // Misi kustom berlink: klaim terkunci sampai tombol Go ditekan,
       // lalu terbuka setelah jeda ±5 detik (honor system).
       c.className = 'btn ghost small'; c.disabled = true;
@@ -3288,6 +3314,55 @@ $('resetConfirmBtn').onclick = async () => {
 };
 /* ---- Promosi misi berbayar (kartu di tab Missions, tanpa harga di kartu;
    harga 0,2 GRAM hanya tampil di sheet langkah pembayaran) ---- */
+/* ---- Cek channel misi: bot sudah admin? (auto-verified) ----
+   Bot tidak bisa menjadikan dirinya admin; pemilik channel yang harus
+   menambahkan @bot sebagai admin. Status tampil di form promo & form
+   misi pemilik; submit tetap boleh walau belum admin (honor-system). */
+async function checkChannelLink(link) {
+  if (MODE === 'local' || !link) return null;
+  try { return await api('/api/missions/check-channel', { method: 'POST', body: { link } }); }
+  catch (e) { return null; }
+}
+function chanStatusText(det) {
+  const bot = (det && det.botUsername) || (STATE && STATE.promo && STATE.promo.botUsername) || 'orbitmining_bot';
+  if (!det) return { text: t('promo_channel_unknown'), ok: false };
+  if (det.autoVerify) return { text: t('promo_auto_ok', { bot }), ok: true };
+  if (det.verifyKind === 'bot') return { text: t('promo_bot_honor'), ok: false };
+  if (det.verifyKind === 'invite') return { text: t('promo_invite_honor', { bot }), ok: false };
+  if (det.verifyKind === 'channel' && det.channelId) return { text: t('promo_add_admin', { bot }), ok: false };
+  if (det.verifyKind === 'channel') return { text: t('promo_channel_unknown'), ok: false };
+  return null; // link bukan Telegram: tidak ada status channel
+}
+async function refreshChanStatus(inputId, boxId, recheckId) {
+  const input = $(inputId), box = $(boxId);
+  if (!input || !box) return;
+  const link = input.value.trim();
+  const rb = recheckId ? $(recheckId) : null;
+  if (!/t\.me\//i.test(link)) { box.hidden = true; if (rb) rb.hidden = true; return; }
+  box.hidden = false; box.classList.remove('ok');
+  box.textContent = t('promo_checking_channel');
+  const det = await checkChannelLink(link);
+  if (input.value.trim() !== link) return; // link sudah berubah saat cek
+  const st = chanStatusText(det);
+  if (!st) { box.hidden = true; if (rb) rb.hidden = true; return; }
+  box.textContent = st.text;
+  box.classList.toggle('ok', st.ok);
+  if (rb) rb.hidden = st.ok;
+}
+let chanCheckTimer = null;
+function wireChanCheck(inputId, boxId, recheckId) {
+  const input = $(inputId); if (!input) return;
+  input.addEventListener('change', () => refreshChanStatus(inputId, boxId, recheckId));
+  input.addEventListener('input', () => {
+    clearTimeout(chanCheckTimer);
+    chanCheckTimer = setTimeout(() => refreshChanStatus(inputId, boxId, recheckId), 900);
+  });
+  if (recheckId && $(recheckId)) {
+    $(recheckId).onclick = () => { buzz(); refreshChanStatus(inputId, boxId, recheckId); };
+  }
+}
+wireChanCheck('promoLink', 'promoChannelStatus', 'promoRecheckBtn');
+wireChanCheck('cmLink', 'cmChannelStatus', null);
 function myPromo() { return (STATE && STATE.promo && STATE.promo.myRequest) || null; }
 function renderPromo() {
   const box = $('promoStatus'); if (!box) return;
@@ -3310,6 +3385,7 @@ function openPromoSheet() {
   $('promoCheckBtn').hidden = demo || !(r && r.status === 'awaiting_payment');
   $('promoSheet').hidden = false;
   requestAnimationFrame(() => $('promoSheet').classList.add('open'));
+  refreshChanStatus('promoLink', 'promoChannelStatus', 'promoRecheckBtn');
 }
 function closePromoSheet() { $('promoSheet').classList.remove('open'); $('promoSheet').hidden = true; }
 $('promoOpenBtn').onclick = () => { buzz(); openPromoSheet(); };
@@ -3424,7 +3500,8 @@ function renderOwnerPromoRequests(requests) {
     nt.textContent = r.title + ' • ' + r.status;
     const dt = document.createElement('div'); dt.className = 'dt';
     dt.textContent = (r.firstName || r.username || '—') + (r.username ? ' @' + r.username : '') + ' • ID ' + r.userId +
-      ' • ' + r.link + (r.desc ? ' • ' + r.desc : '') + (r.paidAt ? ' • ' + t('promo_paid_label') : '');
+      ' • ' + r.link + (r.desc ? ' • ' + r.desc : '') + (r.paidAt ? ' • ' + t('promo_paid_label') : '') +
+      ' • ' + (r.autoVerify ? t('mission_auto_badge') : t('mission_honor_badge'));
     inf.appendChild(nt); inf.appendChild(dt);
     row.appendChild(ic); row.appendChild(inf);
     box.appendChild(row);
@@ -3474,7 +3551,8 @@ function renderOwnerMissions(missions) {
     nt.textContent = m.title + (m.active ? '' : ' • ' + t('mission_inactive'));
     const dt = document.createElement('div'); dt.className = 'dt';
     dt.textContent = '+' + fmt(m.reward) + ' $ORB • ' + t('mission_claims_count', { count: m.claimCount || 0 }) +
-      (m.link ? ' • ' + m.link : '') + (m.desc ? ' • ' + m.desc : '');
+      (m.link ? ' • ' + m.link : '') + (m.desc ? ' • ' + m.desc : '') +
+      (m.link ? ' • ' + (m.autoVerify ? t('mission_auto_badge') : t('mission_honor_badge')) : '');
     inf.appendChild(nt); inf.appendChild(dt);
     row.appendChild(ic); row.appendChild(inf);
     box.appendChild(row);
@@ -3490,6 +3568,19 @@ function renderOwnerMissions(missions) {
       } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
     };
     btnRow.appendChild(tb);
+    if (m.link && /t\.me\//i.test(m.link)) {
+      const rc = document.createElement('button');
+      rc.className = 'btn ghost small'; rc.style.margin = '2px 0 10px';
+      rc.textContent = '🔄 ' + t('mission_recheck_admin');
+      rc.onclick = async () => {
+        try {
+          await api('/api/admin/missions/' + encodeURIComponent(m.id), { method: 'PATCH', body: { recheck: true } });
+          buzz('success'); renderOwner();
+          fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
+        } catch (e) { toast((e && e.message) || t('error_generic')); buzz('error'); }
+      };
+      btnRow.appendChild(rc);
+    }
     const db2 = document.createElement('button');
     db2.className = 'btn ghost small'; db2.style.margin = '2px 0 10px';
     db2.textContent = '🗑️ ' + t('delete_mission');
@@ -3518,6 +3609,7 @@ $('addMissionBtn').onclick = async () => {
     await api('/api/admin/missions', { method: 'POST', body: payload });
     $('cmTitle').value = ''; $('cmDesc').value = ''; $('cmReward').value = '';
     $('cmLink').value = ''; $('cmBtnLabel').value = '';
+    if ($('cmChannelStatus')) $('cmChannelStatus').hidden = true;
     toast(t('mission_created')); buzz('success');
     renderOwner();
     fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
@@ -3694,6 +3786,7 @@ function handleErr(e) {
   if (e.state) { setState(e.state); renderAll(); }
   const code = e.payload && e.payload.code;
   if (code === 'NOT_CHANNEL_MEMBER') { toast(t('join_channel_first')); return; }
+  if (code === 'NOT_MISSION_CHANNEL_MEMBER') { toast(t('mission_join_first')); return; }
   if (code === 'CHANNEL_CHECK_FAILED' || code === 'CHANNEL_NOT_CONFIGURED') { toast(t('channel_check_failed')); return; }
   toast(e.message || t('error_generic'));
 }
