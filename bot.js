@@ -83,11 +83,12 @@ async function handleMessage(msg) {
     await tg('sendMessage', {
       chat_id: chatId,
       text:
-        `⛏️ Hello ${name}, welcome to *ORBIT*!\n\n` +
-        `Mine $ORB points every day (0.5/day), build your mining station, ` +
-        `complete tasks, invite friends, and climb the ranks.\n\n` +
-        `🔐 Before mining, you need to verify your TON wallet (one time only, anti-bot): ` +
-        `save your wallet address in the app, then follow the verification steps there.\n\nTap the button below to start 👇`,
+        `🪐 Hello ${name}, welcome to *ORBIT*!\n\n` +
+        `Mine *500 $ORB every day*, build your station, complete missions, ` +
+        `invite friends (5% commission), and climb the leagues.\n\n` +
+        `🔐 Before mining, verify your TON wallet once (anti-bot, 0.05 GRAM): ` +
+        `save your wallet address in the app, then follow the verification steps there.\n\n` +
+        `💸 Withdrawals start at 10,000 $ORB — hold on-chain $ORB equal to 25% of your withdrawal, 5% fee applies.\n\nTap the button below to start 👇`,
       parse_mode: 'Markdown',
       reply_markup: {
         inline_keyboard: [[{ text: '⛏️ Open ORBIT', web_app: { url: appUrl } }]],
@@ -119,7 +120,7 @@ async function handleMessage(msg) {
   if (cmd === '/help') {
     await tg('sendMessage', {
       chat_id: chatId,
-      text: '⛏️ *ORBIT*\n\n/start — open the mining app\n/stats — statistics (owner only)\n/help — this help',
+      text: '🪐 *ORBIT* — mine 500 $ORB/day\n\n/start — open the mining app\n/stats — statistics (owner only)\n/help — this help',
       parse_mode: 'Markdown',
     });
   }
@@ -128,6 +129,9 @@ async function handleMessage(msg) {
 async function main() {
   const me = await tg('getMe').catch(e => { console.error('getMe gagal:', e.message); return null; });
   console.log(`🤖 Bot aktif: @${(me && me.username) || BOT_USERNAME || '?'}`);
+  // Samakan deskripsi profil bot dengan ekonomi baru (best-effort).
+  tg('setMyDescription', { description: 'ORBIT — mine 500 $ORB every day in Telegram. Verify your wallet once (0.05 GRAM), claim daily, invite friends for 5% commission. Withdrawals from 10,000 $ORB (hold 25% on-chain, 5% fee).' }).catch(() => {});
+  tg('setMyShortDescription', { short_description: 'Mine 500 $ORB/day. Claim, upgrade, invite.' }).catch(() => {});
   console.log(`🌐 Web App URL: ${WEBAPP_URL || '(belum diisi)'}`);
   let offset = 0;
   for (;;) {

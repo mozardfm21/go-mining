@@ -27,40 +27,42 @@ const CONFIG = {
   REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
 
   /* --- Mining --- */
-  RATE_PER_DAY: 0.5,                 // 0,5 ORB per hari (sebelum boost)
-  RATE_PER_HOUR: 0.5 / 24,
-  STORAGE_CAP: 0.5,                  // storage penuh ±24 jam (sebelum boost)
+  RATE_PER_DAY: 500,                 // 500 ORB per hari (sebelum boost)
+  RATE_PER_HOUR: 500 / 24,
+  STORAGE_CAP: 500,                  // storage penuh ±24 jam (sebelum boost)
 
   /* --- Streak harian: perjalanan 30 hari (pengganti check-in lama) --- */
   STREAK_REWARDS: [
-    0.05, 0.06, 0.08, 0.10, 0.15, 0.20, 0.30,
-    0.32, 0.35, 0.38, 0.42, 0.46, 0.50, 0.60,
-    0.64, 0.68, 0.72, 0.78, 0.84, 0.90, 1.00,
-    1.05, 1.10, 1.15, 1.22, 1.28, 1.35, 1.40, 1.45, 1.50,
+    50, 60, 80, 100, 150, 200, 300,
+    320, 350, 380, 420, 460, 500, 600,
+    640, 680, 720, 780, 840, 900, 1000,
+    1050, 1100, 1150, 1220, 1280, 1350, 1400, 1450, 1500,
   ],
 
   /* --- Referral: komisi 5% dari klaim mining teman TERVERIFIKASI --- */
   COMMISSION_RATE: 0.05,
-  REFERRAL_WELCOME_BONUS: 0.1,       // undangan +0,1 bonus selamat datang
+  REFERRAL_WELCOME_BONUS: 100,       // undangan +100 bonus selamat datang
 
   /* --- Misi (Pusat Misi) --- */
   MISSIONS: [
-    { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman ORBIT.',            reward: 0.1,  link: 'https://t.me/',           kind: 'self', cat: 'sosial',  target: 1 },
-    { id: 'verify_wallet',  title: 'Verifikasi wallet',       desc: 'Selesaikan verifikasi wallet TON kamu.',            reward: 0.1,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
-    { id: 'invite_3',       title: 'Undang 3 teman aktif',    desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 0.25, link: null,                     kind: 'auto', cat: 'tonggak', target: 3 },
-    { id: 'invite_10',      title: 'Undang 10 teman aktif',   desc: '10 teman bergabung & terverifikasi.',               reward: 1,    link: null,                      kind: 'auto', cat: 'tonggak', target: 10 },
-    { id: 'invite_25',      title: 'Undang 25 teman aktif',   desc: '25 teman bergabung & terverifikasi.',               reward: 2.5,  link: null,                      kind: 'auto', cat: 'tonggak', target: 25 },
-    { id: 'reach_level2',   title: 'Capai Level 2',           desc: 'Pegang minimal 1 ORB on-chain di wallet kamu.', reward: 0.2, link: null,                     kind: 'auto', cat: 'tonggak', target: 2 },
-    { id: 'first_withdraw', title: 'Withdraw pertama',        desc: 'Lakukan penarikan pertamamu (min 10).',             reward: 0.2,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
+    { id: 'join_channel',   title: 'Gabung channel Telegram', desc: 'Gabung channel pengumuman ORBIT.',            reward: 100,  link: 'https://t.me/orbitmining_1',           kind: 'self', cat: 'sosial',  target: 1 },
+    { id: 'verify_wallet',  title: 'Verifikasi wallet',       desc: 'Selesaikan verifikasi wallet TON kamu.',            reward: 100,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
+    { id: 'invite_3',       title: 'Undang 3 teman aktif',    desc: '3 teman bergabung & terverifikasi lewat link kamu.', reward: 250, link: null,                     kind: 'auto', cat: 'tonggak', target: 3 },
+    { id: 'invite_10',      title: 'Undang 10 teman aktif',   desc: '10 teman bergabung & terverifikasi.',               reward: 1000, link: null,                      kind: 'auto', cat: 'tonggak', target: 10 },
+    { id: 'invite_25',      title: 'Undang 25 teman aktif',   desc: '25 teman bergabung & terverifikasi.',               reward: 2500, link: null,                      kind: 'auto', cat: 'tonggak', target: 25 },
+    { id: 'reach_level2',   title: 'Capai Level 2',           desc: 'Pegang minimal 116 ORB on-chain di wallet kamu.', reward: 200, link: null,                     kind: 'auto', cat: 'tonggak', target: 2 },
+    { id: 'first_withdraw', title: 'Withdraw pertama',        desc: 'Lakukan penarikan pertamamu (min 10.000).',         reward: 200,  link: null,                      kind: 'auto', cat: 'tonggak', target: 1 },
   ],
 
   /* --- Withdraw --- */
-  MIN_WITHDRAW: 10,
+  MIN_WITHDRAW: 10000,
+  WITHDRAW_FEE_RATE: 0.05,           // fee penarikan 5% (diterima 95%)
+  WITHDRAW_HOLD_RATE: 0.25,          // wajib hold on-chain $ORB >= 25% jumlah penarikan
 
   /* --- Verifikasi wallet (anti-bot) --- */
   VERIFY_WALLET: process.env.VERIFY_WALLET || 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
-  VERIFY_AMOUNT_NANO: 100000000,     // tepat 0,1 GRAM/TON (nano)
-  VERIFY_AMOUNT_LABEL: '0,1 GRAM',
+  VERIFY_AMOUNT_NANO: 50000000,      // tepat 0,05 GRAM/TON (nano)
+  VERIFY_AMOUNT_LABEL: '0,05 GRAM',
 
   /* --- Upgrade stasiun (penampung poin / points sink) --- */
   UPGRADES: {
@@ -68,7 +70,7 @@ const CONFIG = {
     storage: { name: 'Gudang',         max: 20, perLevel: 0.50 }, // +50% storage / level
     cart:    { name: 'Kereta Tambang', max: 10, perLevel: 0.05 }, // +5% semua bonus / level
   },
-  upgradeCost: nextLevel => Math.round(0.5 * nextLevel * 10000) / 10000,
+  upgradeCost: nextLevel => 500 * nextLevel,
 
   /* --- Alat dari Peti (boost permanen, menumpuk per jumlah) --- */
   EQUIPMENT: {
@@ -77,16 +79,19 @@ const CONFIG = {
     kipas_lorong:  { name: 'Kipas Lorong',   icon: '🌀', kind: 'storage', per: 0.05 }, // +5% storage
     gerobak:       { name: 'Gerobak Tambang', icon: '🛒', kind: 'storage', per: 0.05 }, // +5% storage
   },
-  CRATE_COST: 0.5,
+  CRATE_COST: 500,
   CRATE_ITEMS: ['beliung_besi', 'lampu_tambang', 'kipas_lorong', 'gerobak'],
 
-  /* --- Level dari kepemilikan ORB on-chain --- */
-  HOLDING_LEVELS: [0, 1, 5, 10, 25, 50, 100, 250, 500, 1000], // ambang L1..L10
-  LEVEL_BONUS_PER: 0.02,             // +2% boost mining per level di atas 1
+  /* --- Level mining 1..500 dari kepemilikan ORB on-chain (5 liga x 100) --- */
+  LEVEL_MAX: 500,
+  LEVEL_L2_HOLD: 116,                // hold on-chain untuk Level 2 (angka yana)
+  LEVEL_HOLD_GROWTH: 1.025,          // ambang hold naik x1,025 per level
+  LEVEL_BASE_RATE: 500,              // ORB/hari di Level 1 (angka yana)
+  LEVEL_RATE_EXP: 0.15,              // rate(L) = 500 * L^0,15 (naik, melandai)
   LEAGUES: [                          // liga berdasarkan level
-    { name: 'Perunggu', maxLevel: 2 }, { name: 'Perak', maxLevel: 4 },
-    { name: 'Emas', maxLevel: 6 }, { name: 'Platina', maxLevel: 8 },
-    { name: 'Legenda', maxLevel: 10 },
+    { name: 'Perunggu', min: 1, max: 100 }, { name: 'Perak', min: 101, max: 200 },
+    { name: 'Emas', min: 201, max: 300 }, { name: 'Platina', min: 301, max: 400 },
+    { name: 'Legenda', min: 401, max: 500 },
   ],
 };
 /* ========================================================================= */
@@ -102,7 +107,7 @@ const DB_FILE = path.join(DATA_DIR, 'db.json');
 const PUBLIC_DIR = fs.existsSync(path.join(__dirname, 'public', 'index.html')) ? path.join(__dirname, 'public') : __dirname;
 
 /* ------------------------------ Penyimpanan ------------------------------ */
-let db = { users: {}, sessions: {}, payouts: [], ledger: [] };
+let db = { users: {}, sessions: {}, payouts: [], ledger: [], meta: { economyV2: true } };
 function loadDb() {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
@@ -111,7 +116,9 @@ function loadDb() {
         users: parsed.users, sessions: parsed.sessions,
         payouts: Array.isArray(parsed.payouts) ? parsed.payouts : [],
         ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
+        meta: parsed.meta && typeof parsed.meta === 'object' ? parsed.meta : {},
       };
+      migrateEconomyV2();
     }
   } catch (_) { /* mulai kosong */ }
   Object.values(db.users).forEach(ensureUserDefaults);
@@ -121,6 +128,30 @@ function saveDb() {
   const tmp = DB_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(db, null, 1));
   fs.renameSync(tmp, DB_FILE);
+}
+/* Migrasi ekonomi v2 (11 Des 2026): mining 0,5 -> 500/hari, semua saldo &
+   riwayat lama diskala x1000 TEPAT SEKALI (flag meta.economyV2 di db.json).
+   Idempoten: flag ditulis bersama data hasil migrasi dalam satu saveDb()
+   atomik (tmp+rename), jadi redeploy/restart tidak pernah mengulang. */
+function migrateEconomyV2() {
+  if (db.meta && db.meta.economyV2) return;
+  const K = 1000;
+  Object.values(db.users).forEach(u => {
+    u.balance = round4((u.balance || 0) * K);
+    u.totalMined = round4((u.totalMined || 0) * K);
+    u.commissionEarnings = round4((u.commissionEarnings || 0) * K);
+  });
+  db.payouts.forEach(p => {
+    p.amount = round4((p.amount || 0) * K);
+    if (p.fee == null) p.fee = 0;
+    if (p.net == null) p.net = p.amount;
+    if (p.holdRequired === undefined) p.holdRequired = null;
+    if (p.onchainHold === undefined) p.onchainHold = null;
+  });
+  db.ledger.forEach(e => { e.amount = round4((e.amount || 0) * K); });
+  db.meta = { ...(db.meta || {}), economyV2: true, economyV2At: Date.now() };
+  saveDb();
+  console.log('Migrasi ekonomi v2 selesai: saldo lama x1000 (sekali jalan).');
 }
 function ensureUserDefaults(u) {
   if (u.tonAddress === undefined) u.tonAddress = '';
@@ -160,19 +191,40 @@ function ledgerOf(userId, type, limit) {
 }
 
 /* ------------------------- Level & boost (server-side) ------------------------- */
+/* Rumus level (monoton, dihitung — bukan tabel 500 baris):
+   hold(L)  = 0 untuk L1; 116 * 1,025^(L-2) untuk L>=2  (L500 ≈ 25,5 jt ORB)
+   rate(L)  = 500 * L^0,15 ORB/hari                      (L2=555, L500≈1.270)
+   Kapasitas storage = rate harian level user (skala mengikuti rate). */
+function holdForLevel(lvl) {
+  if (lvl <= 1) return 0;
+  return Math.round(CONFIG.LEVEL_L2_HOLD * Math.pow(CONFIG.LEVEL_HOLD_GROWTH, lvl - 2));
+}
+function rateForLevel(lvl) {
+  return Math.round(CONFIG.LEVEL_BASE_RATE * Math.pow(lvl, CONFIG.LEVEL_RATE_EXP));
+}
+function levelForHold(b) {
+  if (!(b >= CONFIG.LEVEL_L2_HOLD)) return 1;
+  let lvl = 2 + Math.floor(Math.log(b / CONFIG.LEVEL_L2_HOLD) / Math.log(CONFIG.LEVEL_HOLD_GROWTH));
+  lvl = Math.max(1, Math.min(CONFIG.LEVEL_MAX, lvl));
+  while (lvl < CONFIG.LEVEL_MAX && holdForLevel(lvl + 1) <= b) lvl++;
+  while (lvl > 1 && holdForLevel(lvl) > b) lvl--;
+  return lvl;
+}
+function leagueForLevel(lvl) {
+  return CONFIG.LEAGUES.find(l => lvl >= l.min && lvl <= l.max) || CONFIG.LEAGUES[0];
+}
 function holdingsLevel(user) {
   const b = (user.onchain && user.onchain.gomining) || 0;
-  const TH = CONFIG.HOLDING_LEVELS;
-  let lvl = 1;
-  for (let i = 0; i < TH.length; i++) if (b >= TH[i]) lvl = i + 1;
-  const league = CONFIG.LEAGUES.find(l => lvl <= l.maxLevel).name;
-  const next = lvl < TH.length ? TH[lvl] : null;
-  const cur = TH[lvl - 1];
+  const lvl = levelForHold(b);
+  const cur = holdForLevel(lvl);
+  const next = lvl < CONFIG.LEVEL_MAX ? holdForLevel(lvl + 1) : null;
+  const rate = rateForLevel(lvl);
   return {
-    level: lvl, league, balance: round4(b),
+    level: lvl, league: leagueForLevel(lvl).name, balance: round4(b),
     threshold: cur, nextThreshold: next,
-    mult: 1 + CONFIG.LEVEL_BONUS_PER * (lvl - 1),
-    progress: next ? Math.round(Math.min(1, (b - cur) / (next - cur)) * 1000) / 1000 : 1,
+    ratePerDay: rate,
+    mult: Math.round((rate / CONFIG.LEVEL_BASE_RATE) * 1000) / 1000,
+    progress: next ? Math.round(Math.min(1, Math.max(0, (b - cur) / (next - cur))) * 1000) / 1000 : 1,
   };
 }
 function equipMult(user, kind) {
@@ -185,8 +237,8 @@ function equipMult(user, kind) {
 function pickaxeMult(user) { return 1 + CONFIG.UPGRADES.pickaxe.perLevel * user.upgrades.pickaxe; }
 function storageUpgradeMult(user) { return 1 + CONFIG.UPGRADES.storage.perLevel * user.upgrades.storage; }
 function cartMult(user) { return 1 + CONFIG.UPGRADES.cart.perLevel * user.upgrades.cart; }
-function effRate(user) { return CONFIG.RATE_PER_HOUR * pickaxeMult(user) * equipMult(user, 'rate') * holdingsLevel(user).mult; }
-function effCap(user) { return CONFIG.STORAGE_CAP * storageUpgradeMult(user) * equipMult(user, 'storage'); }
+function effRate(user) { return rateForLevel(holdingsLevel(user).level) / 24 * pickaxeMult(user) * equipMult(user, 'rate'); }
+function effCap(user) { return rateForLevel(holdingsLevel(user).level) * storageUpgradeMult(user) * equipMult(user, 'storage'); }
 function bonusMult(user) { return cartMult(user) * equipMult(user, 'bonus'); }
 
 function accrued(user, now) {
@@ -381,7 +433,7 @@ async function getMarket() {
 
 /* ------------------------------- State API -------------------------------- */
 function inviteLinkFor(user) {
-  const uname = BOT_USERNAME || 'gominin9_bot'; // fallback bot lama; set env BOT_USERNAME ke bot ORBIT baru
+  const uname = BOT_USERNAME || 'orbitmining_bot';
   return `https://t.me/${uname}?start=ref_${user.id}`;
 }
 function streakNext(user, now) {
@@ -467,7 +519,7 @@ function buildState(user) {
     .filter(p => p.userId === user.id)
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 10)
-    .map(p => ({ id: p.id, amount: p.amount, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt }));
+    .map(p => ({ id: p.id, amount: p.amount, fee: p.fee != null ? p.fee : 0, net: p.net != null ? p.net : p.amount, holdRequired: p.holdRequired != null ? p.holdRequired : null, onchainHold: p.onchainHold != null ? p.onchainHold : null, status: p.status, createdAt: p.createdAt, paidAt: p.paidAt }));
   const notices = [];
   notices.push({ kind: 'info', key: 'welcome' });
   if (!user.verified) notices.push({ kind: 'verify', key: 'verify' });
@@ -484,7 +536,7 @@ function buildState(user) {
     totalMined: round4(user.totalMined),
     level: lvl,
     boosts: {
-      basePerDay: CONFIG.RATE_PER_DAY,
+      basePerDay: lvl.ratePerDay,
       ratePerHour: rate, ratePerDay: round4(rate * 24),
       pickaxeMult: Math.round(pickaxeMult(user) * 1000) / 1000,
       equipRateMult: Math.round(equipMult(user, 'rate') * 1000) / 1000,
@@ -532,6 +584,8 @@ function buildState(user) {
     commissionRate: CONFIG.COMMISSION_RATE,
     inviteLink: inviteLinkFor(user),
     minWithdraw: CONFIG.MIN_WITHDRAW,
+    withdrawFeeRate: CONFIG.WITHDRAW_FEE_RATE,
+    withdrawHoldRate: CONFIG.WITHDRAW_HOLD_RATE,
     payouts: myPayouts,
     notices,
     totalUsers: Object.keys(db.users).length,
@@ -550,7 +604,10 @@ function payoutPublic(p) {
   return {
     id: p.id, userId: p.userId,
     username: u ? u.username : p.username || '', firstName: u ? u.firstName : '',
-    amount: p.amount, tonAddress: p.tonAddress,
+    amount: p.amount, fee: p.fee != null ? p.fee : 0, net: p.net != null ? p.net : p.amount,
+    holdRequired: p.holdRequired != null ? p.holdRequired : null,
+    onchainHold: p.onchainHold != null ? p.onchainHold : null,
+    tonAddress: p.tonAddress,
     status: p.status, createdAt: p.createdAt, paidAt: p.paidAt,
   };
 }
@@ -816,24 +873,34 @@ async function handleApi(req, res, pathname) {
     if (!isFinite(amount) || amount <= 0) return sendJson(res, 400, { error: 'Jumlah penarikan tidak valid.', state: buildState(user) });
     if (amount < CONFIG.MIN_WITHDRAW) return sendJson(res, 400, { error: 'Minimal penarikan ' + CONFIG.MIN_WITHDRAW + ' $ORB.', state: buildState(user) });
     if (amount > user.balance) return sendJson(res, 400, { error: 'Saldo tidak cukup untuk penarikan ini.', state: buildState(user) });
+    // Syarat hold: saldo on-chain $ORB di wallet terverifikasi >= 25% jumlah penarikan.
+    await refreshOnchain(user);
+    const onchainHold = round4((user.onchain && user.onchain.gomining) || 0);
+    const holdRequired = round4(amount * CONFIG.WITHDRAW_HOLD_RATE);
+    if (onchainHold < holdRequired) {
+      return sendJson(res, 400, { error: 'Hold on-chain belum cukup: penarikan ' + amount + ' $ORB wajib hold minimal ' + holdRequired + ' $ORB on-chain (25%) di wallet kamu. Hold kamu saat ini ' + onchainHold + ' $ORB.', state: buildState(user) });
+    }
+    const fee = round4(amount * CONFIG.WITHDRAW_FEE_RATE);
+    const net = round4(amount - fee);
     user.balance = round4(user.balance - amount);
     const payout = {
       id: 'po_' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex'),
       userId: user.id, username: user.username,
-      amount, tonAddress: user.tonAddress,
+      amount, fee, net, holdRequired, onchainHold, tonAddress: user.tonAddress,
       status: 'pending', createdAt: Date.now(), paidAt: null,
     };
     db.payouts.push(payout);
-    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (menunggu dibayar pemilik)');
+    addLedger(user.id, 'withdraw', -amount, 'Penarikan ke wallet TON (fee 5%: ' + fee + ' $ORB, diterima ' + net + ' $ORB; menunggu dibayar pemilik)');
     saveDb();
     if (ADMIN_TG_ID) {
       const who = user.username ? '@' + user.username : (user.firstName || 'User');
       notifyTelegram(ADMIN_TG_ID,
         '💸 Withdrawal request baru!\n' +
         'User: ' + who + ' (' + user.id + ')\n' +
-        'Jumlah: ' + amount + ' $ORB\n' +
+        'Kotor: ' + amount + ' $ORB • Fee 5%: ' + fee + ' $ORB • Bersih dibayar: ' + net + ' $ORB\n' +
+        'Hold on-chain: ' + onchainHold + ' $ORB (syarat 25%: ' + holdRequired + ' $ORB)\n' +
         'Wallet: ' + user.tonAddress + '\n' +
-        'Bayar manual dari wallet payout, lalu tandai lunas di Panel Owner dalam aplikasi.');
+        'Bayar manual ' + net + ' $ORB dari wallet payout, lalu tandai lunas di Panel Owner dalam aplikasi.');
     }
     return sendJson(res, 200, { ok: true, payout: payoutPublic(payout), state: buildState(user) });
   }
@@ -944,9 +1011,9 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/admin/export-payouts') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
-    const rows = [['payout_id', 'telegram_id', 'username', 'amount', 'ton_address', 'status', 'created_at', 'paid_at']];
+    const rows = [['payout_id', 'telegram_id', 'username', 'gross', 'fee', 'net', 'hold_required', 'onchain_hold', 'ton_address', 'status', 'created_at', 'paid_at']];
     db.payouts.slice().sort((a, b) => a.createdAt - b.createdAt).forEach(p => {
-      rows.push([p.id, p.userId, p.username || '', p.amount, p.tonAddress, p.status, new Date(p.createdAt).toISOString(), p.paidAt ? new Date(p.paidAt).toISOString() : '']);
+      rows.push([p.id, p.userId, p.username || '', p.amount, p.fee != null ? p.fee : 0, p.net != null ? p.net : p.amount, p.holdRequired != null ? p.holdRequired : '', p.onchainHold != null ? p.onchainHold : '', p.tonAddress, p.status, new Date(p.createdAt).toISOString(), p.paidAt ? new Date(p.paidAt).toISOString() : '']);
     });
     res.writeHead(200, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="orbit-payouts.csv"' });
     return res.end(rows.map(r => r.map(escCsv).join(',')).join('\n') + '\n');
@@ -983,7 +1050,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`⛏️  ORBIT ($${CONFIG.COIN}) jalan di http://localhost:${PORT}`);
-  console.log(`   Ekonomi: ${CONFIG.RATE_PER_DAY} $ORB/hari • storage ${CONFIG.STORAGE_CAP} • komisi referral ${CONFIG.COMMISSION_RATE * 100}% • min withdraw ${CONFIG.MIN_WITHDRAW}`);
+  console.log(`   Ekonomi: ${CONFIG.RATE_PER_DAY} $ORB/hari • storage ${CONFIG.STORAGE_CAP} • komisi referral ${CONFIG.COMMISSION_RATE * 100}% • min withdraw ${CONFIG.MIN_WITHDRAW} • fee withdraw ${CONFIG.WITHDRAW_FEE_RATE * 100}% • hold wajib ${CONFIG.WITHDRAW_HOLD_RATE * 100}%`);
   console.log(`   Wallet verifikasi: ${CONFIG.VERIFY_WALLET} (transfer ${CONFIG.VERIFY_AMOUNT_LABEL})`);
   if (DEMO_MODE) {
     console.log('⚠️  DEMO MODE: BOT_TOKEN belum diisi — /api/auth menerima user demo & verifikasi bisa disimulasikan.');
