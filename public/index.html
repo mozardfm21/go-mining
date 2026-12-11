@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<script>try{document.documentElement.dataset.theme=(localStorage.getItem('gm_theme')==='light')?'light':'dark';}catch(e){document.documentElement.dataset.theme='dark';}</script>
 <title>ORBIT — $ORB</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
@@ -245,6 +246,94 @@
   .lvlTable .perHour{display:block;font-size:11px;color:var(--hint);font-weight:400}
   .wdRules{margin-top:10px;background:rgba(99,102,241,.06);border:1px dashed rgba(99,102,241,.3);border-radius:12px;padding:11px 13px;font-size:13px}
   .wdRules .breakRow{padding:5px 0}
+
+  /* ===== Daily streak bottom sheet ===== */
+  #streakDots{cursor:pointer}
+  .sheetOverlay{position:fixed;inset:0;z-index:60;background:rgba(22,35,63,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+  .sheetOverlay.open{opacity:1;pointer-events:auto}
+  .sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:linear-gradient(180deg,#ffffff 0,#eef3ff 55%,#e6edff 100%);border:1px solid rgba(99,102,241,.25);border-bottom:none;border-radius:26px 26px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(76,29,149,.22);transform:translateY(24px);transition:transform .28s ease}
+  .sheetOverlay.open .sheet{transform:none}
+  .sheetHead{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .sheetHead h3{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  .sheetClose{margin-left:auto;width:36px;height:36px;flex:none;border-radius:50%;border:1px solid var(--card-brd);background:rgba(255,255,255,.85);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .streakGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .streakCell{border:1px solid rgba(99,102,241,.2);background:rgba(255,255,255,.78);border-radius:14px;padding:10px 2px 8px;text-align:center;color:var(--hint)}
+  .streakCell .sd{font-size:11px;font-weight:600;letter-spacing:.04em}
+  .streakCell .sa{font-size:16px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.25}
+  .streakCell .su{font-size:10px;font-weight:600;letter-spacing:.05em}
+  .streakCell.milestone{border-color:rgba(217,119,6,.45);background:linear-gradient(160deg,rgba(253,230,138,.55),rgba(255,255,255,.85))}
+  .streakCell.milestone .su{color:#b45309}
+  .streakCell.claimed{opacity:.55;background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.35)}
+  .streakCell.claimed .sd{color:#15803d}
+  .streakCell.current{border:2px solid #16a34a;background:linear-gradient(160deg,rgba(220,252,231,.95),rgba(255,255,255,.9));box-shadow:0 4px 16px rgba(22,163,74,.22);color:#15803d}
+  .streakCell.current .sa{color:#15803d}
+  /* ===== Tema gelap: deep space orbit ===== */
+  #themeBtn{margin-left:auto}
+  #bellBtn{margin-left:8px}
+  html[data-theme="dark"]{
+    --bg:#070b1d; --bg2:#0b1128;
+    --card:rgba(21,29,58,.88); --card-brd:rgba(129,140,248,.3);
+    --text:#eef2ff; --hint:#a5b4d9;
+    --gold:#a78bfa; --gold2:#c4b5fd; --gold-deep:#ddd6fe;
+    --violet-soft:#818cf8;
+    --green:#4ade80; --red:#f87171; --blue:#60a5fa;
+    color-scheme:dark;
+  }
+  html[data-theme="dark"] body{
+    background:
+      radial-gradient(560px 300px at 85% -60px, rgba(56,189,248,.22), transparent 65%),
+      radial-gradient(520px 320px at -10% 120px, rgba(124,58,237,.3), transparent 65%),
+      radial-gradient(420px 260px at 110% 55%, rgba(217,70,239,.14), transparent 65%),
+      radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,255,255,.8), transparent 60%),
+      radial-gradient(1px 1px at 78% 8%, rgba(255,255,255,.7), transparent 60%),
+      radial-gradient(1.2px 1.2px at 42% 32%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(1px 1px at 92% 42%, rgba(255,255,255,.6), transparent 60%),
+      radial-gradient(1.4px 1.4px at 25% 68%, rgba(255,255,255,.5), transparent 60%),
+      linear-gradient(180deg, #0a1030 0, var(--bg2) 340px, var(--bg) 100%);
+    background-attachment:fixed;
+  }
+  html[data-theme="dark"] .card{box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  html[data-theme="dark"] #tab-beranda .card:has(.balance){background:linear-gradient(150deg, rgba(124,58,237,.28), rgba(56,189,248,.16) 60%, rgba(21,29,58,.9));border-color:rgba(129,140,248,.4)}
+  html[data-theme="dark"] .iconBtn,html[data-theme="dark"] .profileChip,html[data-theme="dark"] .fchip,html[data-theme="dark"] .leagueCard{background:rgba(30,41,82,.82)}
+  html[data-theme="dark"] .logo,html[data-theme="dark"] .avatar,html[data-theme="dark"] .avatarBig{background:#1e2a52;border-color:rgba(129,140,248,.45);color:#c4b5fd}
+  html[data-theme="dark"] .scene{background:#0b1128}
+  html[data-theme="dark"] .scene svg{filter:brightness(.48) saturate(1.35)}
+  html[data-theme="dark"] .heroTag{color:#eef2ff;text-shadow:0 1px 10px rgba(0,0,0,.75)}
+  html[data-theme="dark"] .heroTag span{color:#c7d2fe}
+  html[data-theme="dark"] .statChip,html[data-theme="dark"] .tile,html[data-theme="dark"] .leagueBdg,html[data-theme="dark"] .invCard{background:rgba(129,140,248,.1)}
+  html[data-theme="dark"] .steps,html[data-theme="dark"] .wdRules{background:rgba(129,140,248,.08);border-color:rgba(129,140,248,.4)}
+  html[data-theme="dark"] .entryCard .ic,html[data-theme="dark"] .upg .ic{background:#1e2a52}
+  html[data-theme="dark"] .task,html[data-theme="dark"] .ledRow,html[data-theme="dark"] .breakRow,html[data-theme="dark"] .payRow,html[data-theme="dark"] .setRow,html[data-theme="dark"] .lvlTable td{border-bottom-color:rgba(129,140,248,.16)}
+  html[data-theme="dark"] .bar{background:rgba(129,140,248,.22)}
+  html[data-theme="dark"] .dots i{background:rgba(129,140,248,.12);border-color:rgba(129,140,248,.25)}
+  html[data-theme="dark"] .dots i.on{background:rgba(124,58,237,.32);color:#ddd6fe;border-color:rgba(167,139,250,.65)}
+  html[data-theme="dark"] .dots i.today{border-color:rgba(167,139,250,.8)}
+  html[data-theme="dark"] .fchip.active,html[data-theme="dark"] .leagueBdg.on{background:rgba(124,58,237,.3);color:#ddd6fe;border-color:rgba(167,139,250,.55)}
+  html[data-theme="dark"] input[type=text],html[data-theme="dark"] input[type=number]{background:#0d1531;border-color:rgba(129,140,248,.4);color:var(--text)}
+  html[data-theme="dark"] input[type=text]:focus,html[data-theme="dark"] input[type=number]:focus{border-color:rgba(167,139,250,.8);box-shadow:0 0 0 3px rgba(124,58,237,.35)}
+  html[data-theme="dark"] .bigbtn.locked{background:rgba(129,140,248,.16)}
+  html[data-theme="dark"] .statusChip.aktif,html[data-theme="dark"] .verifiedBadge,html[data-theme="dark"] .chip.paid,html[data-theme="dark"] .am.pos,html[data-theme="dark"] .chgPos{color:#4ade80}
+  html[data-theme="dark"] .verifiedBadge{background:rgba(22,163,74,.16);border-color:rgba(74,222,128,.45)}
+  html[data-theme="dark"] .statusChip.penuh,html[data-theme="dark"] .statusLine.warn,html[data-theme="dark"] .am.neg,html[data-theme="dark"] .chgNeg{color:#f87171}
+  html[data-theme="dark"] .chip.pending{background:rgba(124,58,237,.3)}
+  html[data-theme="dark"] nav#tabbar{background:rgba(9,13,32,.92);border-top-color:rgba(129,140,248,.3)}
+  html[data-theme="dark"] nav#tabbar button{color:#8fa3cc}
+  html[data-theme="dark"] nav#tabbar button.active{color:var(--gold)}
+  html[data-theme="dark"] #toast{background:#1e2a52;border-color:rgba(129,140,248,.45);color:#eef2ff}
+  html[data-theme="dark"] .shimmer{background:linear-gradient(100deg,rgba(30,41,82,.8) 40%,rgba(129,140,248,.25) 50%,rgba(30,41,82,.8) 60%);background-size:200% 100%}
+  html[data-theme="dark"] .leagueCard.active{background:linear-gradient(150deg, rgba(124,58,237,.38), rgba(56,189,248,.24));border-color:rgba(167,139,250,.65);box-shadow:0 4px 18px rgba(124,58,237,.35)}
+  html[data-theme="dark"] .yourLevel{background:linear-gradient(135deg, rgba(124,58,237,.32), rgba(56,189,248,.2));border-color:rgba(129,140,248,.45)}
+  html[data-theme="dark"] .lvlTable tr.me td{background:linear-gradient(90deg, rgba(124,58,237,.4), rgba(56,189,248,.24))}
+  html[data-theme="dark"] .lvlTable tr.flash td{background:rgba(56,189,248,.32)}
+  html[data-theme="dark"] .sheet{background:linear-gradient(180deg,#141d42 0,#0d1531 55%,#0b1128 100%);border-color:rgba(129,140,248,.4);box-shadow:0 -12px 44px rgba(0,0,0,.55)}
+  html[data-theme="dark"] .sheetClose{background:rgba(30,41,82,.9)}
+  html[data-theme="dark"] .streakCell{background:rgba(30,41,82,.72);border-color:rgba(129,140,248,.3)}
+  html[data-theme="dark"] .streakCell.milestone{border-color:rgba(245,158,11,.55);background:linear-gradient(160deg,rgba(120,72,10,.5),rgba(30,41,82,.85))}
+  html[data-theme="dark"] .streakCell.milestone .su{color:#fbbf24}
+  html[data-theme="dark"] .streakCell.claimed{background:rgba(22,163,74,.14);border-color:rgba(74,222,128,.4)}
+  html[data-theme="dark"] .streakCell.claimed .sd{color:#4ade80}
+  html[data-theme="dark"] .streakCell.current{border-color:#4ade80;background:linear-gradient(160deg,rgba(20,83,45,.85),rgba(30,41,82,.9));box-shadow:0 4px 18px rgba(74,222,128,.3);color:#4ade80}
+  html[data-theme="dark"] .streakCell.current .sa{color:#4ade80}
 </style>
 </head>
 <body>
@@ -255,6 +344,7 @@
     <h1>ORBIT</h1>
     <div class="sub" data-i18n="tagline">Your digital gold mine</div>
   </div>
+  <button class="iconBtn" id="themeBtn" aria-label="Theme"></button>
   <button class="iconBtn" id="bellBtn"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="bdg" id="bellBadge" hidden>0</span></button>
   <button class="profileChip" id="profileChip">
     <span class="avatar" id="avatarInit">?</span>
@@ -318,6 +408,7 @@
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.8 3-1.2 4.7-2.6 6.2C8 9.2 7 10.7 7 13a5 5 0 0 0 10 0c0-1.8-.8-3.2-1.7-4.5-.3 1-1 1.8-2 2.3.3-2.7-.3-5.3-1.3-7.3Z"/></svg><span data-i18n="streak_title">30-Day Streak Journey</span></h2>
       <div style="font-size:14px" id="streakLine"></div>
       <div class="dots" id="streakDots"></div>
+      <button class="btn ghost" id="streakOpenBtn" style="width:100%;margin-top:8px"><span data-i18n="daily_streak">Daily streak</span> ›</button>
       <div class="note" data-i18n="streak_note">Claim once a day. Miss just one day and the journey restarts from day 1 — don't break it!</div>
       <button class="bigbtn" id="streakBtn" style="margin-top:10px" data-i18n="streak_claim">Claim Streak Reward</button>
     </div>
@@ -619,6 +710,11 @@
       <div class="setRow" id="setMisi"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span> <span data-i18n="tasks_rewards">Tasks &amp; Rewards</span> <span class="arr" style="margin-left:auto">›</span></div>
       <div class="setRow" id="setBahasa"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/></svg></span> <span data-i18n="language">Language</span> <span class="val" id="langVal">English</span><span class="arr">›</span></div>
       <div id="langList" hidden></div>
+      <div class="setRow" id="setTema"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.2 8.2 0 1 1 10.8 4 6.6 6.6 0 0 0 20 13.2Z"/></svg></span> <span data-i18n="theme">Theme</span> <span class="val" id="themeVal">Dark</span><span class="arr">›</span></div>
+      <div id="themeList" hidden>
+        <div class="setRow" data-theme-opt="dark"><span data-i18n="theme_dark">Dark</span><span class="val" data-theme-check="dark" style="margin-left:auto">✓</span></div>
+        <div class="setRow" data-theme-opt="light"><span data-i18n="theme_light">Light</span><span class="val" data-theme-check="light" style="margin-left:auto"></span></div>
+      </div>
       <div class="setRow" data-goto="dompet"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span> <span data-i18n="tab_wallet">Wallet</span> <span class="val" id="setWalletVal">Not connected</span><span class="arr">›</span></div>
       <div class="setRow" data-textpage="dukungan"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5Z"/></svg></span> <span data-i18n="support">Support</span> <span class="arr" style="margin-left:auto">›</span></div>
       <div class="setRow" data-textpage="syarat"><span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span> <span data-i18n="terms">Terms &amp; Conditions</span> <span class="arr" style="margin-left:auto">›</span></div>
@@ -681,6 +777,17 @@
   <button data-tab="dompet"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2H5a2 2 0 0 1-2-2"/><circle cx="16.5" cy="14.5" r=".6"/></svg></span><span data-i18n="tab_wallet">Wallet</span></button>
 </nav>
 
+<div class="sheetOverlay" id="streakSheet" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheetHead">
+      <h3 data-i18n="daily_streak">Daily streak</h3>
+      <button class="sheetClose" id="streakSheetClose" aria-label="Close">✕</button>
+    </div>
+    <div class="streakGrid" id="streakGrid"></div>
+    <button class="bigbtn" id="streakSheetBtn" style="margin-top:16px" data-i18n="streak_claim">Claim Streak Reward</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -691,7 +798,8 @@ const CFG = {
   LEVEL_MAX: 500, LEVEL_L2_HOLD: 116, LEVEL_HOLD_GROWTH: 1.025, LEVEL_BASE_RATE: 500, LEVEL_RATE_EXP: 0.15,
   VERIFY_WALLET: 'UQDX__R9Z__kIXezmxyoZpFTZXQUiP1mk8iLDaqncwL2QLRX',
   REWARD_TOKEN: 'EQAYGX0ca5msjBUxEBFuyi0k6X4hYhpfavg5Jip1974m_umJ',
-  STREAK_REWARDS: [50,60,80,100,150,200,300,320,350,380,420,460,500,600,640,680,720,780,840,900,1000,1050,1100,1150,1220,1280,1350,1400,1450,1500],
+  STREAK_REWARDS: [8,12,20,32,48,68,125,80,95,112,132,155,180,300,210,240,275,310,350,400,600,475,525,575,650,725,800,1200,1000,1500],
+  STREAK_MILESTONES: [3,5,7,10,12,14,21,28,30],
   UPGRADES: {
     pickaxe: { name: 'Beliung', icon: '⛏️', max: 20, perLevel: 0.10 },
     storage: { name: 'Gudang', icon: '🏠', max: 20, perLevel: 0.50 },
@@ -1532,6 +1640,34 @@ function t(key, vars) {
   if (vars) for (const k in vars) s = s.split('{' + k + '}').join(String(vars[k]));
   return s;
 }
+/* Tema: gelap (default) / terang, tersimpan di localStorage seperti bahasa */
+let theme = 'dark';
+try { theme = localStorage.getItem('gm_theme') === 'light' ? 'light' : 'dark'; } catch (e) {}
+const THEME_ICONS = {
+  moon: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13.2A8.2 8.2 0 1 1 10.8 4 6.6 6.6 0 0 0 20 13.2Z"/></svg>',
+  sun: '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.2 5.2l1.7 1.7M17.1 17.1l1.7 1.7M18.8 5.2l-1.7 1.7M6.9 17.1l-1.7 1.7"/></svg>',
+};
+function updateThemeUI() {
+  const btn = document.getElementById('themeBtn');
+  if (btn) btn.innerHTML = theme === 'dark' ? THEME_ICONS.sun : THEME_ICONS.moon;
+  const val = document.getElementById('themeVal');
+  if (val) val.textContent = t(theme === 'dark' ? 'theme_dark' : 'theme_light');
+  document.querySelectorAll('[data-theme-check]').forEach(el => { el.textContent = el.dataset.themeCheck === theme ? '✓' : ''; });
+}
+function applyTheme(name, save) {
+  theme = name === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  if (save) { try { localStorage.setItem('gm_theme', theme); } catch (e) {} }
+  updateThemeUI();
+  const tgApp = window.Telegram && window.Telegram.WebApp;
+  if (tgApp) {
+    try {
+      const c = theme === 'dark' ? '#0b1128' : '#eef3ff';
+      if (tgApp.setHeaderColor) tgApp.setHeaderColor(c);
+      if (tgApp.setBackgroundColor) tgApp.setBackgroundColor(c);
+    } catch (e) {}
+  }
+}
 function mt(id, part, fallback) {
   const k = 'm_' + id + '_' + part;
   const v = (STRINGS[lang] && STRINGS[lang][k]) || STRINGS.en[k];
@@ -1562,6 +1698,7 @@ function applyStaticI18n() {
   const native = (LANGS.find(l => l[0] === lang) || LANGS[0])[1];
   if ($('langVal')) $('langVal').textContent = native;
   if ($('profLangVal')) $('profLangVal').textContent = native;
+  updateThemeUI();
   buildLangList();
 }
 function buildLangList() {
@@ -1586,6 +1723,26 @@ function setLang(code) {
   if (STATE) { renderAll(); if (!$('scr-levels').hidden) renderLevels(); if (!$('scr-misi').hidden) renderMisi(); if (!$('scr-profil').hidden) renderProfil(); if (!$('scr-notif').hidden) renderNotices(); if (!$('scr-owner').hidden) renderOwner(); }
 }
 /* ========================================================================== */
+Object.assign(STRINGS.en, { theme: 'Theme', theme_dark: 'Dark', theme_light: 'Light' });
+Object.assign(STRINGS.id, { theme: 'Tema', theme_dark: 'Gelap', theme_light: 'Terang' });
+Object.assign(STRINGS.ru, { theme: 'Тема', theme_dark: 'Тёмная', theme_light: 'Светлая' });
+Object.assign(STRINGS.hi, { theme: 'थीम', theme_dark: 'डार्क', theme_light: 'लाइट' });
+Object.assign(STRINGS.bn, { theme: 'থিম', theme_dark: 'ডার্ক', theme_light: 'লাইট' });
+Object.assign(STRINGS.pl, { theme: 'Motyw', theme_dark: 'Ciemny', theme_light: 'Jasny' });
+Object.assign(STRINGS.pt, { theme: 'Tema', theme_dark: 'Escuro', theme_light: 'Claro' });
+Object.assign(STRINGS.es, { theme: 'Tema', theme_dark: 'Oscuro', theme_light: 'Claro' });
+Object.assign(STRINGS.de, { theme: 'Design', theme_dark: 'Dunkel', theme_light: 'Hell' });
+Object.assign(STRINGS.fr, { theme: 'Thème', theme_dark: 'Sombre', theme_light: 'Clair' });
+Object.assign(STRINGS.en, { daily_streak: 'Daily streak' });
+Object.assign(STRINGS.id, { daily_streak: 'Streak Harian' });
+Object.assign(STRINGS.ru, { daily_streak: 'Ежедневная серия' });
+Object.assign(STRINGS.hi, { daily_streak: 'दैनिक स्ट्रीक' });
+Object.assign(STRINGS.bn, { daily_streak: 'দৈনিক স্ট্রিক' });
+Object.assign(STRINGS.pl, { daily_streak: 'Codzienna seria' });
+Object.assign(STRINGS.pt, { daily_streak: 'Sequência diária' });
+Object.assign(STRINGS.es, { daily_streak: 'Racha diaria' });
+Object.assign(STRINGS.de, { daily_streak: 'Täglicher Streak' });
+Object.assign(STRINGS.fr, { daily_streak: 'Série quotidienne' });
 Object.assign(STRINGS.en, { active_chip: 'Active ✓', plain_balance: 'App Balance' });
 Object.assign(STRINGS.id, { active_chip: 'Aktif ✓', plain_balance: 'Saldo Aplikasi' });
 Object.assign(STRINGS.ru, { active_chip: 'Активно ✓', plain_balance: 'Баланс приложения' });
@@ -1772,7 +1929,7 @@ const Local = {
       wallet: { address: u.tonAddress || '', connected: !!u.tonAddress, gomining: r4(u.onchain.gomining || 0), gram: u.onchain.gram, fetchedAt: u.onchain.fetchedAt || 0 },
       verified: !!u.verified, verifiedAt: u.verifiedAt, verifyTx: u.verifyTx,
       verifyWallet: CFG.VERIFY_WALLET, verifyAmountLabel: fmt(0.05) + ' GRAM', verifyComment: 'GM-' + u.id,
-      streak: { day: u.streakDay, nextDay: sn.nextDay, claimedToday: sn.claimedToday, nextReward: sn.claimedToday ? 0 : r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * mult), rewards: CFG.STREAK_REWARDS },
+      streak: { day: u.streakDay, nextDay: sn.nextDay, claimedToday: sn.claimedToday, claimedUpTo: sn.claimedToday ? u.streakDay : (sn.nextDay > 1 ? sn.nextDay - 1 : 0), currentDay: sn.claimedToday ? u.streakDay : sn.nextDay, nextReward: sn.claimedToday ? 0 : r4(CFG.STREAK_REWARDS[sn.nextDay - 1] * mult), rewards: CFG.STREAK_REWARDS, milestones: CFG.STREAK_MILESTONES },
       tasks, claimableCount: claimable,
       upgrades: Object.fromEntries(Object.entries(CFG.UPGRADES).map(([k, d]) => [k, { type: k, name: d.name, level: u.upgrades[k], max: d.max, nextCost: u.upgrades[k] >= d.max ? null : 500 * (u.upgrades[k] + 1) }])),
       inventory: Object.entries(CFG.EQUIPMENT).map(([id, it]) => ({ id, name: it.name, icon: it.icon, kind: it.kind, per: it.per, count: u.inventory[id] || 0 })),
@@ -1943,6 +2100,10 @@ $('exportPayoutsBtn').onclick = () => downloadCsv('/api/admin/export-payouts', '
 $('gotoPengaturan').onclick = () => openScreen('scr-atur');
 $('setMisi').onclick = () => { renderMisi(); openScreen('scr-misi'); };
 $('setBahasa').onclick = () => { buzz(); const l = $('langList'); l.hidden = !l.hidden; };
+$('setTema').onclick = () => { buzz(); const l = $('themeList'); l.hidden = !l.hidden; };
+document.querySelectorAll('[data-theme-opt]').forEach(el => { el.onclick = () => { buzz(); applyTheme(el.dataset.themeOpt, true); }; });
+$('themeBtn').onclick = () => { buzz(); applyTheme(theme === 'dark' ? 'light' : 'dark', true); };
+applyTheme(theme, false);
 $('profLangRow').onclick = () => { openScreen('scr-atur'); const l = $('langList'); if (l) l.hidden = false; };
 const TEXTPAGE_KEYS = { bantuan: 'help', dukungan: 'support', syarat: 'terms', privasi: 'privacy' };
 document.querySelectorAll('[data-textpage]').forEach(el => {
@@ -2015,13 +2176,50 @@ function renderStreak() {
     dots.appendChild(wrap);
   }
   const btn = $('streakBtn');
+  const sheetBtn = $('streakSheetBtn');
   if (s.streak.claimedToday) {
     btn.disabled = true;
     btn.textContent = t('streak_claimed', { day });
+    if (sheetBtn) { sheetBtn.disabled = true; sheetBtn.textContent = t('streak_claimed', { day }); }
   } else {
     btn.disabled = false;
     btn.textContent = t('streak_claim_day', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) });
+    if (sheetBtn) { sheetBtn.disabled = false; sheetBtn.textContent = t('streak_claim_day', { day: s.streak.nextDay, reward: fmt(s.streak.nextReward) }); }
   }
+  renderStreakSheet();
+}
+function renderStreakSheet() {
+  const s = STATE; const grid = $('streakGrid');
+  if (!s || !grid) return;
+  const st = s.streak;
+  const rewards = st.rewards || CFG.STREAK_REWARDS;
+  const milestones = st.milestones || CFG.STREAK_MILESTONES;
+  const claimedUpTo = st.claimedUpTo != null ? st.claimedUpTo : (st.claimedToday ? st.day : Math.max(0, st.nextDay - 1));
+  const currentDay = st.currentDay != null ? st.currentDay : (st.claimedToday ? st.day : st.nextDay);
+  grid.innerHTML = '';
+  for (let d = 1; d <= 30; d++) {
+    const cell = document.createElement('div');
+    const isMilestone = milestones.indexOf(d) !== -1;
+    const isClaimed = d <= claimedUpTo;
+    const isCurrent = d === currentDay;
+    cell.className = 'streakCell' + (isMilestone ? ' milestone' : '') + (isClaimed && !isCurrent ? ' claimed' : '') + (isCurrent ? ' current' : '');
+    cell.innerHTML = '<div class="sd"></div><div class="sa"></div><div class="su"></div>';
+    cell.querySelector('.sd').textContent = 'D' + d + (isClaimed ? ' ✓' : '');
+    cell.querySelector('.sa').textContent = fmt(rewards[d - 1]);
+    cell.querySelector('.su').textContent = 'ORB' + (isMilestone ? ' ◇' : '');
+    grid.appendChild(cell);
+  }
+}
+function openStreakSheet() {
+  renderStreakSheet();
+  const ov = $('streakSheet');
+  ov.hidden = false;
+  requestAnimationFrame(() => ov.classList.add('open'));
+}
+function closeStreakSheet() {
+  const ov = $('streakSheet');
+  ov.classList.remove('open');
+  setTimeout(() => { ov.hidden = true; }, 260);
 }
 function displayStorage() {
   const s = STATE;
@@ -2628,7 +2826,7 @@ async function mineAction() {
   } catch (e) { handleErr(e); }
 }
 document.querySelectorAll('.mineAction').forEach(b => { b.onclick = mineAction; });
-$('streakBtn').onclick = async () => {
+async function claimStreak() {
   buzz();
   try {
     const r = await act('streak');
@@ -2636,7 +2834,13 @@ $('streakBtn').onclick = async () => {
     buzz('success');
     toast(t('streak_toast', { day: r.day, amt: fmt(r.reward) }));
   } catch (e) { handleErr(e); }
-};
+}
+$('streakBtn').onclick = claimStreak;
+$('streakSheetBtn').onclick = claimStreak;
+$('streakOpenBtn').onclick = () => { buzz(); openStreakSheet(); };
+$('streakDots').onclick = () => { buzz(); openStreakSheet(); };
+$('streakSheetClose').onclick = closeStreakSheet;
+$('streakSheet').addEventListener('click', e => { if (e.target === e.currentTarget) closeStreakSheet(); });
 async function claimTask(taskId) {
   buzz();
   try {
