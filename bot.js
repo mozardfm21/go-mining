@@ -148,6 +148,13 @@ async function main() {
   // Samakan deskripsi profil bot dengan ekonomi baru (best-effort).
   tg('setMyDescription', { description: 'ORBIT — mine 500 $ORB every day in Telegram. Complete missions, check in daily, invite friends.' }).catch(() => {});
   tg('setMyShortDescription', { short_description: 'Mine 500 $ORB every day.' }).catch(() => {});
+  // Tombol menu biru di kiri kolom chat: arahkan ke Web App yang benar.
+  if (WEBAPP_URL) {
+    tg('setChatMenuButton', {
+      menu_button: { type: 'web_app', text: 'Open ORBIT', web_app: { url: WEBAPP_URL } },
+    }).then(() => console.log('🔘 Menu button diperbarui ke', WEBAPP_URL))
+      .catch(e => console.error('setChatMenuButton gagal:', e.message));
+  }
   console.log(`🌐 Web App URL: ${WEBAPP_URL || '(belum diisi)'}`);
   let offset = 0;
   for (;;) {
