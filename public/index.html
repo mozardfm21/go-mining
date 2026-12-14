@@ -973,6 +973,17 @@ setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.dataset.
       <div id="ownerPromoRequests"></div>
     </div>
     <div class="card">
+      <h2 class="sec">🎁 <span data-i18n="send_balance_title">Send ORB Balance</span></h2>
+      <div class="note" data-i18n="send_balance_note">Send any amount of $ORB straight to a user's in-app balance. They get a bot DM. Use a negative amount to deduct.</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+        <input type="text" id="sbTarget" maxlength="64" data-i18n-ph="send_balance_target_ph" placeholder="Username or Telegram ID (e.g. @username)">
+        <input type="number" id="sbAmount" step="1" data-i18n-ph="send_balance_amount_ph" placeholder="Amount in ORB (e.g. 1000)">
+        <input type="text" id="sbNote" maxlength="200" data-i18n-ph="send_balance_note_ph" placeholder="Note (optional, shown to user)">
+      </div>
+      <button class="bigbtn" id="sendBalanceBtn" style="margin-top:12px">🎁 <span data-i18n="send_balance_btn">Send Balance</span></button>
+      <div class="note" id="sendBalanceStatus" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
       <h2 class="sec"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg><span data-i18n="manage_missions">Manage Missions</span></h2>
       <div class="note" data-i18n="manage_missions_note">Add your own missions. Active ones appear in the Missions tab for every user; each user can claim once.</div>
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
@@ -2238,7 +2249,9 @@ Object.assign(STRINGS.fr, { mining_levels: 'Niveaux de Minage', your_level: 'Vot
 
 /* Misi kustom pemilik: tombol Go + tunggu klaim (10 bahasa); kelola misi en/id */
 Object.assign(STRINGS.en, { mission_go_btn: 'Go', mission_claim_wait: 'Wait {s}s', manage_missions: 'Manage Missions', manage_missions_note: 'Add your own missions. Active ones appear in the Missions tab for every user; each user can claim once.', mission_title_ph: 'Mission title (e.g. Follow us on X)', mission_desc_ph: 'Description (optional)', mission_reward_ph: 'Reward in ORB (e.g. 250)', mission_link_ph: 'Link (optional, https://…)', mission_btnlabel_ph: 'Button label (optional, default Go)', add_mission: 'Add Mission', mission_active: 'Active', mission_inactive: 'Inactive', mission_claims_count: '{count} claims', delete_mission: 'Delete', confirm_delete_mission: 'Delete mission "{title}"? Users who have not claimed it will no longer see it.', mission_created: 'Mission added!', mission_deleted: 'Mission deleted.', no_custom_missions: 'No custom missions yet. Add your first one above.' });
+Object.assign(STRINGS.en, { send_balance_title: 'Send ORB Balance', send_balance_note: "Send any amount of $ORB straight to a user's in-app balance. They get a bot DM. Use a negative amount to deduct.", send_balance_target_ph: 'Username or Telegram ID (e.g. @username)', send_balance_amount_ph: 'Amount in ORB (e.g. 1000)', send_balance_note_ph: 'Note (optional, shown to user)', send_balance_btn: 'Send Balance', send_balance_confirm: 'Send {amount} $ORB to {target}?', send_balance_done: '✅ Sent {amount} $ORB to {target}. Their balance is now {balance} $ORB.', send_balance_fill: 'Fill in the target and a non-zero amount first.' });
 Object.assign(STRINGS.id, { mission_go_btn: 'Buka', mission_claim_wait: 'Tunggu {s} dtk', manage_missions: 'Kelola Misi', manage_missions_note: 'Tambah misi buatanmu sendiri. Misi aktif tampil di tab Missions semua user; tiap user bisa klaim sekali.', mission_title_ph: 'Judul misi (mis. Follow X kami)', mission_desc_ph: 'Deskripsi (opsional)', mission_reward_ph: 'Reward dalam ORB (mis. 250)', mission_link_ph: 'Link (opsional, https://…)', mission_btnlabel_ph: 'Label tombol (opsional, default Buka)', add_mission: 'Tambah Misi', mission_active: 'Aktif', mission_inactive: 'Nonaktif', mission_claims_count: '{count} klaim', delete_mission: 'Hapus', confirm_delete_mission: 'Hapus misi "{title}"? User yang belum klaim tidak akan melihatnya lagi.', mission_created: 'Misi ditambahkan!', mission_deleted: 'Misi dihapus.', no_custom_missions: 'Belum ada misi kustom. Tambah yang pertama di atas.' });
+Object.assign(STRINGS.id, { send_balance_title: 'Kirim Saldo ORB', send_balance_note: 'Kirim $ORB berapa pun langsung ke saldo in-app user. User dapat DM bot. Pakai jumlah negatif untuk mengurangi.', send_balance_target_ph: 'Username atau ID Telegram (mis. @username)', send_balance_amount_ph: 'Jumlah ORB (mis. 1000)', send_balance_note_ph: 'Catatan (opsional, tampil ke user)', send_balance_btn: 'Kirim Saldo', send_balance_confirm: 'Kirim {amount} $ORB ke {target}?', send_balance_done: '✅ Terkirim {amount} $ORB ke {target}. Saldo mereka sekarang {balance} $ORB.', send_balance_fill: 'Isi tujuan dan jumlah bukan nol dulu.' });
 Object.assign(STRINGS.ru, { mission_go_btn: 'Перейти', mission_claim_wait: 'Подождите {s} с' });
 Object.assign(STRINGS.hi, { mission_go_btn: 'जाएँ', mission_claim_wait: '{s} सेकंड रुकें' });
 Object.assign(STRINGS.bn, { mission_go_btn: 'যান', mission_claim_wait: '{s} সেকেন্ড অপেক্ষা করুন' });
@@ -3997,6 +4010,26 @@ $('addMissionBtn').onclick = async () => {
     if ($('cmChannelStatus')) $('cmChannelStatus').hidden = true;
     toast(t('mission_created')); buzz('success');
     renderOwner();
+    fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
+  } catch (e) { toast(errText(e)); buzz('error'); }
+};
+
+/* ---- Panel Owner: kirim saldo ORB ke user ---- */
+if ($('sendBalanceBtn')) $('sendBalanceBtn').onclick = async () => {
+  if (MODE === 'local' || !(STATE && STATE.isAdmin)) { toast(t('error_generic')); return; }
+  const target = $('sbTarget').value.trim();
+  const amount = parseFloat($('sbAmount').value);
+  const note = $('sbNote').value.trim();
+  if (!target || !isFinite(amount) || amount === 0) { toast(t('send_balance_fill')); buzz('error'); return; }
+  const ok = await confirmDialog(t('send_balance_confirm', { amount: fmt(amount), target }));
+  if (!ok) return;
+  try {
+    const r = await api('/api/admin/send-balance', { method: 'POST', body: { target, amount, note } });
+    const who = r.username ? '@' + r.username : r.userId;
+    $('sendBalanceStatus').textContent = t('send_balance_done', { amount: fmt(r.amount), target: who, balance: fmt(r.balance) });
+    $('sbAmount').value = ''; $('sbNote').value = '';
+    toast(t('send_balance_done', { amount: fmt(r.amount), target: who, balance: fmt(r.balance) }));
+    buzz('success'); renderOwner();
     fetchState().then(st => { setState(st); renderAll(); }).catch(() => {});
   } catch (e) { toast(errText(e)); buzz('error'); }
 };
