@@ -3427,7 +3427,7 @@ function renderMisi() {
       };
       row.appendChild(cp);
     }
-    if (t.verifyKind === 'xpost' && !t.claimed) {
+    if (t.verifyKind === 'xpost' && !t.claimed && missionGoWaitLeft(t.id) !== null) {
       const inp = document.createElement('input');
       inp.type = 'text'; inp.placeholder = tr('xpost_proof_ph');
       inp.style.cssText = 'width:100%;margin-top:8px;box-sizing:border-box';
