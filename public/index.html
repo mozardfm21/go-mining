@@ -2252,9 +2252,11 @@ Object.assign(STRINGS.fr, { mining_levels: 'Niveaux de Minage', your_level: 'Vot
 Object.assign(STRINGS.en, { mission_go_btn: 'Go', mission_claim_wait: 'Wait {s}s', manage_missions: 'Manage Missions', manage_missions_note: 'Add your own missions. Active ones appear in the Missions tab for every user; each user can claim once.', mission_title_ph: 'Mission title (e.g. Follow us on X)', mission_desc_ph: 'Description (optional)', mission_reward_ph: 'Reward in ORB (e.g. 250)', mission_link_ph: 'Link (optional, https://…)', mission_btnlabel_ph: 'Button label (optional, default Go)', add_mission: 'Add Mission', mission_active: 'Active', mission_inactive: 'Inactive', mission_claims_count: '{count} claims', delete_mission: 'Delete', confirm_delete_mission: 'Delete mission "{title}"? Users who have not claimed it will no longer see it.', mission_created: 'Mission added!', mission_deleted: 'Mission deleted.', no_custom_missions: 'No custom missions yet. Add your first one above.' });
 Object.assign(STRINGS.en, { send_balance_title: 'Send ORB Balance', send_balance_note: "Send any amount of $ORB straight to a user's in-app balance. They get a bot DM. Use a negative amount to deduct.", send_balance_target_ph: 'Username or Telegram ID (e.g. @username)', send_balance_amount_ph: 'Amount in ORB (e.g. 1000)', send_balance_note_ph: 'Note (optional, shown to user)', send_balance_btn: 'Send Balance', send_balance_confirm: 'Send {amount} $ORB to {target}?', send_balance_done: '✅ Sent {amount} $ORB to {target}. Their balance is now {balance} $ORB.', send_balance_fill: 'Fill in the target and a non-zero amount first.' });
 Object.assign(STRINGS.en, { mission_posttext_ph: "Ready-made post text (optional) — {ref} becomes each user's referral link", copy_post_btn: 'Copy Post', post_copied: 'Post copied! Paste it on X.' });
+Object.assign(STRINGS.en, { xpost_proof_ph: 'Paste your X post link here', xpost_verify_btn: 'Verify & Claim', xpost_need_link: 'Paste your X post link first.' });
 Object.assign(STRINGS.id, { mission_go_btn: 'Buka', mission_claim_wait: 'Tunggu {s} dtk', manage_missions: 'Kelola Misi', manage_missions_note: 'Tambah misi buatanmu sendiri. Misi aktif tampil di tab Missions semua user; tiap user bisa klaim sekali.', mission_title_ph: 'Judul misi (mis. Follow X kami)', mission_desc_ph: 'Deskripsi (opsional)', mission_reward_ph: 'Reward dalam ORB (mis. 250)', mission_link_ph: 'Link (opsional, https://…)', mission_btnlabel_ph: 'Label tombol (opsional, default Buka)', add_mission: 'Tambah Misi', mission_active: 'Aktif', mission_inactive: 'Nonaktif', mission_claims_count: '{count} klaim', delete_mission: 'Hapus', confirm_delete_mission: 'Hapus misi "{title}"? User yang belum klaim tidak akan melihatnya lagi.', mission_created: 'Misi ditambahkan!', mission_deleted: 'Misi dihapus.', no_custom_missions: 'Belum ada misi kustom. Tambah yang pertama di atas.' });
 Object.assign(STRINGS.id, { send_balance_title: 'Kirim Saldo ORB', send_balance_note: 'Kirim $ORB berapa pun langsung ke saldo in-app user. User dapat DM bot. Pakai jumlah negatif untuk mengurangi.', send_balance_target_ph: 'Username atau ID Telegram (mis. @username)', send_balance_amount_ph: 'Jumlah ORB (mis. 1000)', send_balance_note_ph: 'Catatan (opsional, tampil ke user)', send_balance_btn: 'Kirim Saldo', send_balance_confirm: 'Kirim {amount} $ORB ke {target}?', send_balance_done: '✅ Terkirim {amount} $ORB ke {target}. Saldo mereka sekarang {balance} $ORB.', send_balance_fill: 'Isi tujuan dan jumlah bukan nol dulu.' });
 Object.assign(STRINGS.id, { mission_posttext_ph: 'Teks postingan siap salin (opsional) — {ref} jadi link referral tiap user', copy_post_btn: 'Salin Postingan', post_copied: 'Postingan tersalin! Tempel di X.' });
+Object.assign(STRINGS.id, { xpost_proof_ph: 'Tempel link postingan X kamu di sini', xpost_verify_btn: 'Verifikasi & Klaim', xpost_need_link: 'Tempel link postingan X kamu dulu.' });
 Object.assign(STRINGS.ru, { mission_go_btn: 'Перейти', mission_claim_wait: 'Подождите {s} с' });
 Object.assign(STRINGS.hi, { mission_go_btn: 'जाएँ', mission_claim_wait: '{s} सेकंड रुकें' });
 Object.assign(STRINGS.bn, { mission_go_btn: 'যান', mission_claim_wait: '{s} সেকেন্ড অপেক্ষা করুন' });
@@ -3394,6 +3396,7 @@ function renderMisi() {
         tick();
       }
     }
+    else if (t.canClaim && t.verifyKind === 'xpost') { c.className = 'btn ghost small'; c.textContent = tr('claim_btn'); c.disabled = true; }
     else if (t.canClaim) { c.className = 'btn green small'; c.textContent = tr('claim_btn'); c.onclick = () => claimTask(t.id); }
     else { c.className = 'btn ghost small'; c.textContent = tr('cannot_btn'); c.disabled = true; }
     btns.appendChild(c);
@@ -3421,6 +3424,24 @@ function renderMisi() {
         if (t.custom) { markMissionGo(t.id); setTimeout(renderMisi, 350); }
       };
       row.appendChild(cp);
+    }
+    if (t.verifyKind === 'xpost' && !t.claimed) {
+      const inp = document.createElement('input');
+      inp.type = 'text'; inp.placeholder = tr('xpost_proof_ph');
+      inp.style.cssText = 'width:100%;margin-top:8px;box-sizing:border-box';
+      row.appendChild(inp);
+      const vb = document.createElement('button');
+      vb.className = 'btn green small'; vb.style.marginTop = '8px';
+      vb.textContent = '✅ ' + tr('xpost_verify_btn');
+      vb.onclick = () => {
+        const v = inp.value.trim();
+        if (!v) { toast(tr('xpost_need_link')); buzz('error'); return; }
+        const wl = missionGoWaitLeft(t.id);
+        if (wl === null || wl > 0) { toast(tr('mission_claim_wait', { s: wl || 5 })); buzz('error'); return; }
+        vb.disabled = true;
+        claimTask(t.id, v).finally(() => { vb.disabled = false; });
+      };
+      row.appendChild(vb);
     }
     if (t.target > 1 || t.cat === 'tonggak') {
       const bar = document.createElement('div');
@@ -4438,10 +4459,10 @@ $('streakToggle').onclick = () => {
   try { localStorage.setItem('gm_streak_open', open ? '1' : '0'); } catch (e) {}
   applyStreakOpen();
 };
-async function claimTask(taskId) {
+async function claimTask(taskId, proofUrl) {
   buzz();
   try {
-    const r = await act('tasks/claim', { taskId });
+    const r = await act('tasks/claim', { taskId, proofUrl: proofUrl || '' });
     setState(r.state); renderAll(); renderMisi();
     buzz('success');
     toast(t('mission_done_toast', { amt: fmt(r.reward) }));
