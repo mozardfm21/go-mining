@@ -174,17 +174,19 @@ function loadDb() {
         id: 'cm_post_x_orb',
         title: 'Post on X about ORBIT',
         desc: 'Copy the ready-made post below (your own referral link is already inside), post it on X, then claim your reward.',
-        reward: 100,
+        reward: 200,
         link: 'https://x.com/compose/post',
         buttonLabel: 'Post on X',
         postText: '🚀 Mining $ORB every day on ORBIT — 500 ORB/day straight from my phone, no hardware needed! ⛏️\n\nJoin with my link and start earning:\n{ref}\n\n#ORBIT #ORB #TON #CryptoMining',
         active: true, claimCount: 0, createdAt: Date.now(),
         channelId: null, channelUsername: null, channelTitle: null,
-        botIsAdmin: false, autoVerify: false, verifyKind: 'honor', botStatus: null,
+        botIsAdmin: false, autoVerify: true, verifyKind: 'xpost', botStatus: null,
       });
     }
     saveDb();
   }
+  const px = (db.customMissions || []).find(m => m.id === 'cm_post_x_orb');
+  if (px && (px.verifyKind !== 'xpost' || px.reward !== 200)) { px.verifyKind = 'xpost'; px.autoVerify = true; px.reward = 200; saveDb(); }
   Object.values(db.users).forEach(ensureUserDefaults);
 }
 function saveDb() {
@@ -759,6 +761,43 @@ async function detectChannelMission(link) {
    { ok:true } = boleh klaim (termasuk fallback honor bila bot kehilangan
    admin / Bot API bermasalah — jangan hukum semua user).
    { ok:false } = user terbukti belum join channel. */
+/* Verifikasi misi Post on X: user tempel link postingannya; server ambil
+   isi postingan via oEmbed resmi X (fallback api.fxtwitter.com), lalu cek
+   teksnya mengandung link referral user sendiri. Satu link postingan
+   hanya bisa dipakai sekali (db.xPostClaims). */
+async function verifyXPost(user, rawUrl) {
+  const url = String(rawUrl || '').trim();
+  const m = url.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/i);
+  if (!m) return { ok: false, error: 'Link postingan X tidak valid. Tempel link postinganmu, contoh: https://x.com/username/status/123456789' };
+  const statusId = m[2];
+  if (!db.xPostClaims) db.xPostClaims = {};
+  if (db.xPostClaims[statusId]) return { ok: false, error: 'Link postingan ini sudah pernah dipakai untuk klaim.' };
+  let text = '';
+  try {
+    const r = await fetch('https://api.fxtwitter.com/' + m[1] + '/status/' + statusId, { signal: AbortSignal.timeout(8000) });
+    if (r.ok) {
+      const j = await r.json();
+      const tw = j.tweet || {};
+      const facets = (tw.raw_text && tw.raw_text.facets) || [];
+      text = String(tw.text || '') + ' ' + facets.map(f => f.expanded_url || f.original || '').join(' ');
+      if (!tw.text) text = '';
+    }
+  } catch (_) {}
+  if (!text.trim()) {
+    try {
+      const r = await fetch('https://publish.twitter.com/oembed?url=' + encodeURIComponent('https://x.com/' + m[1] + '/status/' + statusId), { signal: AbortSignal.timeout(8000) });
+      if (r.ok) { const j = await r.json(); text = String(j.html || ''); }
+    } catch (_) {}
+  }
+  if (!text) return { ok: false, error: 'Postingan tidak ditemukan atau akunnya privat. Pastikan postingan publik, lalu coba lagi.' };
+  const plain = text.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&');
+  const ref = inviteLinkFor(user);
+  const refShort = 'ref_' + user.id;
+  if (!plain.includes(ref) && !plain.includes(refShort)) {
+    return { ok: false, error: 'Postinganmu belum mengandung link referral kamu sendiri. Salin teks misi apa adanya, posting, lalu tempel linknya di sini.' };
+  }
+  return { ok: true, statusId, author: m[1] };
+}
 async function verifyMissionJoin(custom, user) {
   if (!custom.autoVerify || !custom.channelId || !BOT_TOKEN) return { ok: true, mode: 'honor' };
   const me = await getBotInfo();
@@ -1727,6 +1766,12 @@ async function handleApi(req, res, pathname) {
           error: 'Kamu belum bergabung di channel misi ini. Gabung dulu, lalu klaim lagi.',
           code: 'NOT_MISSION_CHANNEL_MEMBER', state: buildState(user),
         });
+      }
+      if (custom.verifyKind === 'xpost') {
+        const xv = await verifyXPost(user, body && body.proofUrl);
+        if (!xv.ok) return sendJson(res, 400, { error: xv.error, code: 'X_POST_NOT_VERIFIED', state: buildState(user) });
+        if (!db.xPostClaims) db.xPostClaims = {};
+        db.xPostClaims[xv.statusId] = { userId: user.id, missionId: custom.id, author: xv.author, at: Date.now() };
       }
       const reward = round4(custom.reward * bonusMult(user));
       user.customClaimed[custom.id] = Date.now();
