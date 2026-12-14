@@ -163,6 +163,28 @@ function loadDb() {
   if (typeof db.settings.adsgramBlockId !== 'string') db.settings.adsgramBlockId = '';
   if (!isFinite(db.settings.adsTotalClaims)) db.settings.adsTotalClaims = 0;
   maybeResetOnBoot();
+  // Misi "Post on X" (diminta pemilik 14 Des 2026): reward 100 ORB,
+  // teks postingan siap salin, {ref} otomatis jadi link referral user.
+  // Sekali seed saja (flag meta) — kalau pemilik menghapusnya, tidak balik.
+  if (!db.meta.seededPostXMission) {
+    db.meta.seededPostXMission = true;
+    if (!(db.customMissions || []).some(m => m.id === 'cm_post_x_orb')) {
+      db.customMissions = db.customMissions || [];
+      db.customMissions.push({
+        id: 'cm_post_x_orb',
+        title: 'Post on X about ORBIT',
+        desc: 'Copy the ready-made post below (your own referral link is already inside), post it on X, then claim your reward.',
+        reward: 100,
+        link: 'https://x.com/compose/post',
+        buttonLabel: 'Post on X',
+        postText: '🚀 Mining $ORB every day on ORBIT — 500 ORB/day straight from my phone, no hardware needed! ⛏️\n\nJoin with my link and start earning:\n{ref}\n\n#ORBIT #ORB #TON #CryptoMining',
+        active: true, claimCount: 0, createdAt: Date.now(),
+        channelId: null, channelUsername: null, channelTitle: null,
+        botIsAdmin: false, autoVerify: false, verifyKind: 'honor', botStatus: null,
+      });
+    }
+    saveDb();
+  }
   Object.values(db.users).forEach(ensureUserDefaults);
 }
 function saveDb() {
@@ -1027,6 +1049,7 @@ function customMissionState(user, m) {
     id: m.id, custom: true, title: m.title, desc: m.desc || '',
     reward: round4(m.reward * bonusMult(user)), baseReward: m.reward,
     link: m.link || null, buttonLabel: m.buttonLabel || '',
+    postText: m.postText ? String(m.postText).split('{ref}').join(inviteLinkFor(user)).split('{username}').join(user.username || '') : '',
     autoVerify: !!m.autoVerify, verifyKind: m.verifyKind || 'honor',
     cat: 'sosial', progress: claimed ? 1 : 0, target: 1, claimed, canClaim: !claimed,
   };
@@ -1035,6 +1058,7 @@ function adminMissionView(m) {
   return {
     id: m.id, title: m.title, desc: m.desc || '', reward: m.reward,
     link: m.link || '', buttonLabel: m.buttonLabel || '',
+    postText: m.postText || '',
     active: m.active !== false, claimCount: m.claimCount || 0, createdAt: m.createdAt,
     channelId: m.channelId || null, channelUsername: m.channelUsername || null,
     channelTitle: m.channelTitle || null, botIsAdmin: !!m.botIsAdmin,
@@ -1070,6 +1094,7 @@ function parseMissionInput(body, partial) {
     fields.link = link;
   }
   if (!partial || has('buttonLabel')) fields.buttonLabel = String(body.buttonLabel || '').trim().slice(0, 24);
+  if (!partial || has('postText')) fields.postText = String(body.postText || '').trim().slice(0, 500);
   if (has('active')) fields.active = !!body.active;
   return { fields };
 }
