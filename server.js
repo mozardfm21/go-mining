@@ -768,10 +768,10 @@ async function detectChannelMission(link) {
 async function verifyXPost(user, rawUrl) {
   const url = String(rawUrl || '').trim();
   const m = url.match(/^https?:\/\/(?:www\.|mobile\.)?(?:x\.com|twitter\.com)\/([A-Za-z0-9_]{1,15})\/status\/(\d+)/i);
-  if (!m) return { ok: false, error: 'Link postingan X tidak valid. Tempel link postinganmu, contoh: https://x.com/username/status/123456789' };
+  if (!m) return { ok: false, code: 'X_POST_LINK_INVALID', error: 'Link postingan X tidak valid. Tempel link postinganmu, contoh: https://x.com/username/status/123456789' };
   const statusId = m[2];
   if (!db.xPostClaims) db.xPostClaims = {};
-  if (db.xPostClaims[statusId]) return { ok: false, error: 'Link postingan ini sudah pernah dipakai untuk klaim.' };
+  if (db.xPostClaims[statusId]) return { ok: false, code: 'X_POST_ALREADY_USED', error: 'Link postingan ini sudah pernah dipakai untuk klaim.' };
   let text = '';
   try {
     const r = await fetch('https://api.fxtwitter.com/' + m[1] + '/status/' + statusId, { signal: AbortSignal.timeout(8000) });
@@ -789,12 +789,12 @@ async function verifyXPost(user, rawUrl) {
       if (r.ok) { const j = await r.json(); text = String(j.html || ''); }
     } catch (_) {}
   }
-  if (!text) return { ok: false, error: 'Postingan tidak ditemukan atau akunnya privat. Pastikan postingan publik, lalu coba lagi.' };
+  if (!text) return { ok: false, code: 'X_POST_NOT_FOUND', error: 'Postingan tidak ditemukan atau akunnya privat. Pastikan postingan publik, lalu coba lagi.' };
   const plain = text.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&');
   const ref = inviteLinkFor(user);
   const refShort = 'ref_' + user.id;
   if (!plain.includes(ref) && !plain.includes(refShort)) {
-    return { ok: false, error: 'Postinganmu belum mengandung link referral kamu sendiri. Salin teks misi apa adanya, posting, lalu tempel linknya di sini.' };
+    return { ok: false, code: 'X_POST_NO_REF', error: 'Postinganmu belum mengandung link referral kamu sendiri. Salin teks misi apa adanya, posting, lalu tempel linknya di sini.' };
   }
   return { ok: true, statusId, author: m[1] };
 }
@@ -1769,7 +1769,7 @@ async function handleApi(req, res, pathname) {
       }
       if (custom.verifyKind === 'xpost') {
         const xv = await verifyXPost(user, body && body.proofUrl);
-        if (!xv.ok) return sendJson(res, 400, { error: xv.error, code: 'X_POST_NOT_VERIFIED', state: buildState(user) });
+        if (!xv.ok) return sendJson(res, 400, { error: xv.error, code: xv.code || 'X_POST_NOT_VERIFIED', state: buildState(user) });
         if (!db.xPostClaims) db.xPostClaims = {};
         db.xPostClaims[xv.statusId] = { userId: user.id, missionId: custom.id, author: xv.author, at: Date.now() };
       }
