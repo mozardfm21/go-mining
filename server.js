@@ -1168,8 +1168,10 @@ function buildState(user) {
   const rate = effRate(user);
   const storage = accrued(user, now);
   const streak = streakNext(user, now);
-  const missions = visibleMissions().map(m => missionState(user, m))
-    .concat((db.customMissions || []).filter(m => m.active !== false).map(m => customMissionState(user, m)));
+  const missions = (db.customMissions || []).filter(m => m.active !== false)
+    .slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .map(m => customMissionState(user, m))
+    .concat(visibleMissions().map(m => missionState(user, m)));
   const claimableCount = missions.filter(m => m.canClaim).length;
   const refs = referralsOf(user.id);
   const myPayouts = db.payouts
@@ -1873,7 +1875,7 @@ async function handleApi(req, res, pathname) {
       const hu = db.users[m.userId];
       return { number: m.number, userId: m.userId, username: hu ? hu.username : m.username || '', firstName: hu ? hu.firstName : '', tonAddress: m.tonAddress || '', mintedAt: m.mintedAt, tx: m.tx || null };
     });
-    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic), ads: adsStats(), announce: { recipients: announceRecipientInfo(), sendingId: announceSendingId, recent: (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(announcementView) } });
+    return sendJson(res, 200, { users, totals, nftHolders, nftReview: db.nftReview, customMissions: (db.customMissions || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(adminMissionView), promoRequests: (db.promoRequests || []).slice().sort((a, b) => b.createdAt - a.createdAt).map(promoRequestView), payouts: db.payouts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 100).map(payoutPublic), ads: adsStats(), announce: { recipients: announceRecipientInfo(), sendingId: announceSendingId, recent: (db.announcements || []).slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, 5).map(announcementView) } });
   }
 
   if (req.method === 'GET' && pathname === '/api/admin/payouts') {
@@ -1956,7 +1958,7 @@ async function handleApi(req, res, pathname) {
   if (req.method === 'GET' && pathname === '/api/admin/missions') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
-    return sendJson(res, 200, { missions: (db.customMissions || []).map(adminMissionView) });
+    return sendJson(res, 200, { missions: (db.customMissions || []).slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(adminMissionView) });
   }
 
   if (req.method === 'POST' && pathname === '/api/admin/missions') {
