@@ -1955,6 +1955,31 @@ async function handleApi(req, res, pathname) {
     return sendJson(res, 200, { ok: true, ads: adsStats() });
   }
 
+  /* ---- Kirim saldo ORB ke user (Panel Owner, bebas jumlah) ---- */
+  if (req.method === 'POST' && pathname === '/api/admin/send-balance') {
+    const admin = requireAdmin(req, res);
+    if (!admin) return;
+    const body = await readBody(req);
+    const target = String((body && body.target) || '').trim().replace(/^@/, '');
+    const amount = round4(Number(body && body.amount));
+    const note = String((body && body.note) || '').trim().slice(0, 200);
+    if (!target) return sendJson(res, 400, { error: 'Isi username atau ID user tujuan.' });
+    if (!isFinite(amount) || amount === 0) return sendJson(res, 400, { error: 'Jumlah ORB tidak valid.' });
+    const user = db.users[target] || Object.values(db.users).find(u => u.username && u.username.toLowerCase() === target.toLowerCase());
+    if (!user) return sendJson(res, 404, { error: 'User tidak ditemukan: ' + target });
+    ensureUserDefaults(user);
+    if (user.balance + amount < 0) return sendJson(res, 400, { error: 'Saldo user tidak cukup untuk dikurangi sebesar itu. Saldo sekarang: ' + round4(user.balance) + ' ORB.' });
+    user.balance = round4(user.balance + amount);
+    addLedger(user.id, 'owner_send', amount, note || 'Sent by owner');
+    saveDb();
+    const amtTxt = Math.abs(amount).toLocaleString('en-US');
+    const dm = normLang(user.lang) === 'id'
+      ? (amount > 0 ? '🎁 Kamu menerima *' + amtTxt + ' $ORB* dari owner ORBIT!' : 'ℹ️ Saldo ORBIT kamu disesuaikan owner sebesar *-' + amtTxt + ' $ORB*.') + (note ? '\nCatatan: ' + note : '') + '\nSaldo sekarang: *' + user.balance.toLocaleString('en-US') + ' $ORB*'
+      : (amount > 0 ? '🎁 You received *' + amtTxt + ' $ORB* from the ORBIT owner!' : 'ℹ️ Your ORBIT balance was adjusted by the owner by *-' + amtTxt + ' $ORB*.') + (note ? '\nNote: ' + note : '') + '\nNew balance: *' + user.balance.toLocaleString('en-US') + ' $ORB*';
+    notifyTelegram(user.id, dm);
+    return sendJson(res, 200, { ok: true, userId: user.id, username: user.username || '', amount, balance: user.balance });
+  }
+
   if (req.method === 'GET' && pathname === '/api/admin/missions') {
     const admin = requireAdmin(req, res);
     if (!admin) return;
